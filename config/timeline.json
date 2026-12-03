@@ -1,5 +1,5 @@
 {
- "covered_pr": 109,
+ "covered_pr": 110,
  "phases": [
   {
    "key": "foundation",
@@ -812,6 +812,18 @@
    "title": "Lists ranked by replayed evidence",
    "what": "The pattern tables and the Ranges table are ordered by what past breaks of the same kind went on to do in the replays, shown in a new column, instead of by the 0 to 5 conviction score, which now only breaks ties. Today's three charts and the session digest use the same order.",
    "insight": "A pattern's edge is its average move against Nifty about a month after past breaks, less the average stock; a range's is its expectancy in R. Fewer than 30 replayed breaks gives no edge, so thinly tested kinds (weekly rectangles) sort last within their status. Every break of one kind shares one edge, so this ranks kinds of break, not individual stocks."
+  },
+  {
+   "date": "2026-12-03",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Today",
+   "prs": [
+    110
+   ],
+   "title": "Every readout beyond ±2 on Today",
+   "what": "Today's Stock readouts section now lists every stock scoring above +2 or below −2, strongest first, with the count each way, instead of the top six. The first 12 each way show, and the rest open with one click. F&O stocks are marked, and stocks whose screens point both ways are kept with a MIXED tag.",
+   "insight": "These readouts also feed the 'since your last visit' box, so a stock newly crossing +2 or −2 is flagged as new the next time you open the page."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
