@@ -47,3 +47,14 @@ def test_earlier_touches_get_a_whole_history_strip_only_when_some_fall_before_th
     assert n == 2 and "2 before it" in html and "4 touches in all" in html                 # two touches lie before the drawn part (negative = before the bars the chart carries)
     n, html = webpage.earlier_touches(ch, dict(lines=lines, touches=[[35, 105.0], [140, 106.0]]), start=20)
     assert n == 0 and html == ""
+
+
+def test_today_lists_every_item_once_with_a_stable_key_for_the_last_visit_strip():
+    import pandas as pd
+    br = [({"sym": "AAA", "status": "BREAKOUT", "brk_ratio": 2.0}, "daily", "ascending"), ({"sym": "AAA", "status": "BREAKOUT", "brk_ratio": 2.0}, "daily", "ascending")]
+    M = {"shorts": {"screens": {"lag": {"title": "LAGGARDS", "rows": pd.DataFrame([dict(sym="BBB", fo=True), dict(sym="CCC", fo=False)])}}},
+         "cash_accumulation": pd.DataFrame([dict(sym="DDD", days=3, ratio=1.5)]), "breakout_bases": pd.DataFrame([dict(sym="EEE", stage="fresh", base_days=40), dict(sym="FFF", stage="near", base_days=30)]),
+         "sector_clusters": [{"group": "Cables", "members": [1, 2, 3]}]}
+    rows = webpage.visit_items(M, br)
+    assert [r[0] for r in rows] == ["b|AAA|ascending|daily|breakout", "s|BBB", "c|DDD", "f|EEE", "g|Cables"]     # F&O shorts only, fresh bases only, no duplicates
+    assert "renderVisit()" in webpage.JS and 'id="td-visit"' in __import__("inspect").getsource(webpage.tab_today)
