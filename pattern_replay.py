@@ -1,4 +1,4 @@
-"""Replay of the pattern scans over the sessions the desk holds. Run locally, not in the daily build:  python pattern_replay.py
+"""Replay of the pattern scans over the sessions the desk holds. Run locally (python pattern_replay.py) or on GitHub with the Replays workflow, not in the daily build.
 
 For every fifth session (every week for the weekly scan) from deep enough into the history that the rules have something to see, the same detectors that
 run on the page are run on the data up to that session only. Each fresh BREAKOUT or BREAKDOWN, counted once, is recorded at the moment it would have been
@@ -128,6 +128,7 @@ def build_panels(root="data"):
     import glob
     import corp_feed, metrics, nse, universes
     days = sorted(pd.Timestamp(os.path.basename(f)[:8]) for f in glob.glob(os.path.join(root, "raw", "cm", "*.zip")))
+    if not days: days = sorted(nse.load_parsed(root))          # on a runner with only the build's cache: every day it has already parsed
     parsed = nse.parse_all(root, days)
     here = os.path.dirname(os.path.abspath(__file__))
     ov = pd.read_csv(os.path.join(here, "corp_actions.csv")) if os.path.exists(os.path.join(here, "corp_actions.csv")) else None
