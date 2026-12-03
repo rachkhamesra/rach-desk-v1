@@ -1,7 +1,7 @@
 name: Replays
 
 # Re-runs the pattern and range replays on the daily build's cached data (no re-download) and commits
-# config/pattern_replay.json and config/range_replay.json to the branch it was started on.
+# config/pattern_replay.json and config/range_replay.json to the branch replay-results, to be merged through a pull request.
 on:
   workflow_dispatch:
 
@@ -55,4 +55,4 @@ jobs:
           git add config/pattern_replay.json config/range_replay.json
           git diff --cached --quiet && { echo "no change"; exit 0; }
           git commit -m "Replays re-run on the build's cached data"
-          git push origin HEAD:${{ github.ref_name }}
+          git push -f origin HEAD:replay-results
