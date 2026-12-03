@@ -377,7 +377,7 @@ def cluster_html(M, compact=False, limit=None, charts=None):
 
 
 def _breaks(M):
-    """Fresh breakouts and breakdowns that came on high delivery, best first: those that broke on the latest session, then by conviction and by delivery multiple."""
+    """Fresh breakouts and breakdowns that came on high delivery, best first: those that broke on the latest session, then by the replayed edge of their kind of break (evidence.py), then by conviction and delivery multiple."""
     P = M.get("patterns") or {}; out = []
     for tf in ("daily", "weekly"):
         XX = P.get(tf)
@@ -386,7 +386,7 @@ def _breaks(M):
             for r in XX["found"][kind]:
                 x = r.get("brk_ratio")
                 if r["status"] in ("BREAKOUT", "BREAKDOWN") and r.get("confirmed") and x is not None and not pd.isna(x): out.append((r, tf, kind))
-    out.sort(key=lambda t: (t[0].get("event") != "BROKE", -t[0].get("conv", 0), -t[0]["brk_ratio"]))
+    out.sort(key=lambda t: (t[0].get("event") != "BROKE", t[0].get("edge") is None, -(t[0].get("edge") or 0), -t[0].get("conv", 0), -t[0]["brk_ratio"]))
     return out
 
 
@@ -1608,7 +1608,8 @@ def tab_ranges(M):
     head = ('<div class="expnote"><b>New rectangle set-up, shown beside the old one.</b> A horizontal range whose breaking boundary has at least three touches (the other side two), spaced apart, each within 12% of the range height of the level, '
             'with the touches alternating between the two sides, the closes crossing the middle at least four times, and no earlier excursion through the boundary. Pure price action: no volume, no delivery. '
             'Each set-up is a trade: entry at the boundary, stop at the middle of the range, the measured-move target, and the prior trend, so a break is read as continuing that trend or reversing it. '
-            'The replay below runs every past break as a trade and reports win rate, average win and loss in R (the distance to the stop) and expectancy, beside the same numbers for the old rectangle scan.</div>')
+            'The replay below runs every past break as a trade and reports win rate, average win and loss in R (the distance to the stop) and expectancy, beside the same numbers for the old rectangle scan. '
+            'The table is ordered by status, then by that replayed expectancy for breaks of the same timeframe and side (split by continuation or reversal of the prior trend where at least 30 trades were replayed), shown in the last column.</div>')
 
     def replay():
         if not RP: return '<div class="card rempty">The replay has not been run yet (python range_replay.py).</div>'
@@ -1651,6 +1652,13 @@ def tab_ranges(M):
     cls_ = {"BREAKOUT": "up", "BREAKDOWN": "down", "AT TOP": "near", "AT BOTTOM": "near"}
     arrow = {"up": "▲", "down": "▼", "flat": "▬", "none": "–"}
 
+    def redge(r):
+        e = r.get("edge")
+        if e is None: return '<td class="mut" title="Fewer than 30 past breaks of this kind were replayed">–</td>'
+        tip = f'{r["edge_n"]} past {r["tf"]} breaks {"up" if r["side"] > 0 else "down"} ({r["edge_basis"]}) taken as trades, stop at the middle, trailing exit: average R per trade' + ("" if r["status"] in ("BREAKOUT", "BREAKDOWN") else ". Not broken yet: the replay of the break it would make")
+        attr = ' class="mut"' if r["status"] not in ("BREAKOUT", "BREAKDOWN") else heat(e * 10, 4)
+        return f'<td{attr} title="{esc(tip)}"><b>{f"{e:+.2f}R".replace("-", MINUS)}</b> <span class="mut">{r["edge_n"]}</span></td>'
+
     def tf_block(tf, XX):
         rows, cards = [], []
         unit = XX["cfg"].unit
@@ -1661,13 +1669,13 @@ def tab_ranges(M):
             ext = f'{r["ext_r"]:+.1f}R' if r["status"] in ("BREAKOUT", "BREAKDOWN") else f'{(r["close"] - r["level"]) / r["level"] * 100:+.1f}%'
             rows.append(f'<tr data-fo="{int(r["fo"])}" data-status="{r["status"]}"><td class="l">{stk(r["sym"], M)}{fo}</td><td class="l"><span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}</td><td>{prior}</td>'
                         f'<td>{r["bottom"]:,.0f} – {r["top"]:,.0f} <span class="mut">({r["height_pct"]:.0f}%)</span></td><td>{r["nt"]} / {r["nb"]}</td><td>{r["days"]}</td><td>{r["close"]:,.2f}</td><td>{ext}</td>'
-                        f'<td>{r["level"]:,.0f}</td><td>{r["mid"]:,.0f}</td><td>{r["target"]:,.0f} <span class="mut">({(r["target"] / r["level"] - 1) * 100:+.0f}%)</span></td></tr>')
+                        f'<td>{r["level"]:,.0f}</td><td>{r["mid"]:,.0f}</td><td>{r["target"]:,.0f} <span class="mut">({(r["target"] / r["level"] - 1) * 100:+.0f}%)</span></td>{redge(r)}</tr>')
             if len(cards) < 30 and r["status"] in ("BREAKOUT", "BREAKDOWN", "AT TOP", "AT BOTTOM"):
                 cards.append(f'<div class="card shcard" data-fo="{int(r["fo"])}" data-status="{r["status"]}"><div class="shhead"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span>'
                              f'<span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}<span class="mut shdays">PRIOR {prior}</span></div>'
                              f'<div class="shzones">{r["nt"]} touches on top · {r["nb"]} at the bottom · {r["days"]} {unit} · {r["height_pct"]:.0f}% tall · {r["switches"]} side changes · {r["crossings"]} crossings of the middle · '
                              f'entry {r["level"]:,.0f}, stop {r["mid"]:,.0f}, target {r["target"]:,.0f}</div>{range_svg(r)}</div>')
-        tbl = table([("STOCK", "l"), ("STATUS", "l"), ("PRIOR TREND", ""), ("RANGE", ""), ("TOUCHES TOP / BOTTOM", ""), (unit.upper(), ""), ("CLOSE", ""), ("VS ENTRY", ""), ("ENTRY", ""), ("STOP", ""), ("TARGET", "")], rows, "cashwatch rangetable") if rows else \
+        tbl = table([("STOCK", "l"), ("STATUS", "l"), ("PRIOR TREND", ""), ("RANGE", ""), ("TOUCHES TOP / BOTTOM", ""), (unit.upper(), ""), ("CLOSE", ""), ("VS ENTRY", ""), ("ENTRY", ""), ("STOP", ""), ("TARGET", ""), ("REPLAY · R PER TRADE", "")], rows, "cashwatch rangetable") if rows else \
             '<div class="card rempty">No stock has a well-defined range with a break or a setup at this timeframe today.</div>'
         return tbl + (f'<h3 class="fuh">CHARTS</h3><div class="shgrid">{"".join(cards)}</div>' if cards else "")
 
@@ -1700,6 +1708,14 @@ def tab_patterns(M):
                 else f'<span class="ptst mut" title="Delivery on the break session against its own recent average">DELIVERY {x:.1f}×</span>')
 
     def start_on_confirmed(rows): return any(r.get("confirmed") for r in rows)
+
+    def edge_td(r):
+        e = r.get("edge")
+        if e is None: return '<td class="mut" title="Fewer than 30 past breaks of this kind were replayed, or the row is not at a trigger">–</td>'
+        setup = r["status"] not in ("BREAKOUT", "BREAKDOWN")
+        tip = f'Past {r["edge_basis"]} breaks of this pattern ({r["edge_n"]}): average move the break\'s way against Nifty after about a month, less the average stock' + (". This row has not broken yet: the edge of the break it would make" if setup else "")
+        attr = ' class="mut"' if setup else heat(e, 4)
+        return f'<td{attr} title="{esc(tip)}"><b>{pc(e, 1)}</b> <span class="mut">{r["edge_n"]}</span></td>'
 
     RP = M.get("pattern_replay")
 
@@ -1745,7 +1761,7 @@ def tab_patterns(M):
         cash = M.get("cash_accumulation"); n_cash = int(cash["new"].sum()) if cash is not None and len(cash) and "new" in cash else 0
         bases = M.get("breakout_bases"); n_fresh = int((bases["stage"] == "fresh").sum()) if bases is not None and len(bases) else 0
         if not parts and not n_short and not n_cash: return ""
-        rows.sort(key=lambda x: (x[0]["event"] != "BROKE", -x[0].get("conv", 0)))
+        rows.sort(key=lambda x: (x[0]["event"] != "BROKE", x[0].get("edge") is None, -(x[0].get("edge") or 0), -x[0].get("conv", 0)))
         chips = " ".join(f'<span class="ptdchip">{stk(r["sym"], M)} <span class="mut">{esc(title.title())} · {tf}</span> <span class="ptst {cls.get(r["status"], "mut")}">{"BROKE OUT" if r["status"] == "BREAKOUT" else "BROKE DOWN"} · {r["brk_ratio"]:.1f}× DELIVERY</span></span>' for r, tf, title in rows[:16])
         more = f' <span class="mut">and {len(rows) - 16} more</span>' if len(rows) > 16 else ""
         return ('<div class="card ptdigest"><div class="ititle">SINCE THE PREVIOUS SESSION</div>'
@@ -1773,8 +1789,8 @@ def tab_patterns(M):
             body.append(f'<tr data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><td class="mut">{i + 1}</td><td class="l">{stk(r["sym"], M)}{" <span class=\"mut\">F&amp;O</span>" if r["fo"] else ""}</td>'
                         f'<td class="l"><span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span> {ev_badge(r)} {dv_badge(r)} {regime_badge(M, r["status"])}</td><td>{r["days"]}</td><td>{lvl}</td><td{heat(dist, 8)}>{pc(dist)}</td><td>{r["height_pct"]:.0f}%</td>'
                         f'<td>{r["touches_flat"]} / {r["touches_line"]}</td><td>{r["target"]:,.0f} <span class="mut">({pc((r["target"] / r["close"] - 1) * 100, 0)})</span></td>'
-                        f'<td{heat(r["rs3m"], 30)}>{pc(r["rs3m"])}</td><td>{"–" if pd.isna(r["ratio"]) else f"{r["ratio"]:.2f}×"}</td><td>{"–" if r["status"] not in ("BREAKOUT", "BREAKDOWN") or pd.isna(r.get("brk_ratio", np.nan)) else f"{r["brk_ratio"]:.2f}×"}</td><td><b>{r.get("conv", 0)}</b><span class="mut">/5</span></td></tr>')
-        headr = [("#", "mut"), ("STOCK", "l"), ("STATUS", "l"), (unit.upper(), ""), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("HEIGHT", ""), ("TOUCHES", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY NOW ÷ 20D", ""), ("DELIVERY ON THE BREAK", ""), ("SCORE", "")]
+                        f'<td{heat(r["rs3m"], 30)}>{pc(r["rs3m"])}</td><td>{"–" if pd.isna(r["ratio"]) else f"{r["ratio"]:.2f}×"}</td><td>{"–" if r["status"] not in ("BREAKOUT", "BREAKDOWN") or pd.isna(r.get("brk_ratio", np.nan)) else f"{r["brk_ratio"]:.2f}×"}</td>{edge_td(r)}<td><b>{r.get("conv", 0)}</b><span class="mut">/5</span></td></tr>')
+        headr = [("#", "mut"), ("STOCK", "l"), ("STATUS", "l"), (unit.upper(), ""), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("HEIGHT", ""), ("TOUCHES", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY NOW ÷ 20D", ""), ("DELIVERY ON THE BREAK", ""), ("REPLAY EDGE · BREAKS", ""), ("SCORE", "")]
         return table(headr, body, "cashwatch ptable")
 
     def cards_for(kind, rows, XX, cap=30):
@@ -1805,7 +1821,7 @@ def tab_patterns(M):
                  + "".join(f'<button type="button" class="ptchip" data-st="{st}">{st} {sum(1 for r in rows if r["status"] == st)}</button>' for st in statuses)
                  + ('<button type="button" class="ptchip" data-ev="1">NEW / JUST BROKE</button>' if any(r.get("event") for r in rows) else "")
                  + '<button type="button" class="ptchip" data-fo="1">F&amp;O ONLY</button></div>') if rows else ""
-        return (f'<p class="desc">{len(rows)} found among {XX["scanned"]} stocks scanned on {tf} candles. Breaks with high delivery on the break session (at least 1.25× its own recent average) are shown first and are the default view; the other patterns are one click away. Ordered by status, then by a 0 to 5 score: a fresh break or a setup near the trigger, delivery at least 1.25× its average, relative strength leaning the pattern\'s way, and the other timeframe agreeing.</p>{replay_html(kind, tf)}{chips}{table_for(kind, rows, unit)}'
+        return (f'<p class="desc">{len(rows)} found among {XX["scanned"]} stocks scanned on {tf} candles. Breaks with high delivery on the break session (at least 1.25× its own recent average) are shown first and are the default view; the other patterns are one click away. Ordered by status (breaks, then setups at the trigger, then the rest), then by the <b>replay edge</b>: how far past breaks of the same pattern, timeframe and direction went their way against Nifty in about a month, less the average stock, from the high-delivery breaks for a high-delivery break (at least 30 replayed, otherwise from all breaks; the small number is how many). Within the same edge, by a 0 to 5 score: a fresh break or a setup near the trigger, delivery at least 1.25× its average, relative strength leaning the pattern\'s way, and the other timeframe agreeing.</p>{replay_html(kind, tf)}{chips}{table_for(kind, rows, unit)}'
                 + (f'<h3 class="fuh">CHARTS</h3>{cards_for(kind, rows, XX)}' if rows else ""))
 
     subs, views = [], ""

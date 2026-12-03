@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import readout, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
+import evidence, readout, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -86,6 +86,8 @@ def main():
     except Exception as e: M["readout"] = {}; print(f"stock readouts skipped: {type(e).__name__}: {e}")
     M["range_replay"] = ranges.load_replay()
     M["pattern_replay"] = pattern_replay.load_saved()       # results of `python pattern_replay.py`, run locally
+    try: evidence.rank(M)                                   # order the pattern and range lists by what the replays say, not by the conviction score
+    except Exception as e: print(f"ranking by evidence skipped: {type(e).__name__}: {e}")
     try: M["timeline"] = timeline.build()                 # the story of how the page evolved, from config/timeline.json and the repository's history
     except Exception as e: M["timeline"] = None; print(f"timeline skipped: {type(e).__name__}: {e}")
     M["backtest"] = backtest.load_saved()      # results of `python backtest.py`, run locally; the build never fetches prices for it
