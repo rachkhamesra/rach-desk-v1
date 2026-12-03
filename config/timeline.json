@@ -1,5 +1,5 @@
 {
- "covered_pr": 106,
+ "covered_pr": 107,
  "phases": [
   {
    "key": "foundation",
@@ -776,6 +776,18 @@
    "title": "Since your last visit",
    "what": "A box under the Today headline lists what is new on the page since the last build you opened on this device: high-delivery breaks, F&O short ideas, cash accumulation, fresh bases and sector clusters, plus the names that dropped off. New names elsewhere on Today carry a NEW tag.",
    "insight": "The browser keeps only the keys of the last build it showed (nothing leaves the device), and the comparison stays the same for every reload of one build, so the box does not empty itself on a second look."
+  },
+  {
+   "date": "2026-12-03",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "Stocks · Today",
+   "prs": [
+    107
+   ],
+   "title": "One readout per stock",
+   "what": "Each stock's page now opens with a readout that adds up what every screen says about it: pattern, breakout base, cash accumulation, five-session open interest with price (F&O), short-idea screens and sector cluster, with one line per reason. Today lists the six strongest each way.",
+   "insight": "Each kind of evidence counts once (short screens up to two), so a stock flagged by three short screens cannot outweigh everything else; lines that are not added are shown greyed. Falling open interest is listed but not scored, because it is positions closing. A tally, not a forecast."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
