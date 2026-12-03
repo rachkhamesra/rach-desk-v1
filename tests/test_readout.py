@@ -27,11 +27,20 @@ def test_each_kind_of_evidence_counts_once_and_shorts_cap_at_two():
     flt = r["FLT"]; assert flt["score"] == -1 and any(w[0] == 0 and "tracking" in w[2] for w in flt["why"])                 # a descending setup; tracking listed with no points
 
 
-def test_conflicting_readouts_are_named_and_left_out_of_the_top_lists():
+def test_conflicting_readouts_are_named_and_kept_when_their_total_clears_the_bar():
     M = world(); M["shorts"]["screens"]["a"]["rows"] = pd.DataFrame([dict(sym="UPP"), dict(sym="DWN")]); M["shorts"]["screens"]["b"]["rows"] = pd.DataFrame([dict(sym="UPP")])
     M["patterns"]["daily"]["found"]["descending"].append(dict(sym="UPP", status="BREAKDOWN", confirmed=True))
     r = R.build(M); assert r["UPP"]["lean"] == "CONFLICTING" and r["UPP"]["bull"] == 6 and r["UPP"]["bear"] == -4
-    ups, downs = R.top(r); assert "UPP" not in [s for s, _ in ups] and [s for s, _ in downs] == ["DWN"]
+    ups, downs = R.top(r); assert ups == [] and [s for s, _ in downs] == ["DWN"]                                   # UPP nets +2, not above it
+    assert [s for s, _ in R.top(r, beyond=1)[0]] == ["UPP"]                                                       # a conflicting stock still counts when its total clears the bar
+
+
+def test_today_lists_every_stock_beyond_plus_or_minus_two_and_nothing_at_exactly_two():
+    mk = lambda sc: dict(score=sc, bull=max(sc, 0), bear=min(sc, 0), lean="", why=[])
+    R_ = {f"S{i}": mk(sc) for i, sc in enumerate([5, 3, 2, 1, 0, -2, -3, -4, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13])}
+    ups, downs = R.top(R_)
+    assert [r["score"] for _, r in ups] == [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 3] and [r["score"] for _, r in downs] == [-4, -3]
+    assert len(R.top(R_, n=3)[0]) == 3
 
 
 def test_open_interest_needs_both_moves_and_falling_interest_is_not_scored():

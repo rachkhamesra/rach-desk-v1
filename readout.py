@@ -97,10 +97,11 @@ def build(M):
     return out
 
 
-def top(R, n=6, fo=None):
-    """The n strongest readouts each way, ties broken by how many groups agree: (ups, downs) as lists of (sym, readout)."""
+def top(R, n=None, fo=None, beyond=2):
+    """Readouts scoring above +beyond and below -beyond, strongest first, ties broken by how many kinds of evidence agree: (ups, downs) as lists of (sym, readout).
+    A stock whose screens point both ways is kept if its total clears the bar; its lean says CONFLICTING. n caps each list (None for all)."""
     items = [(s, r) for s, r in (R or {}).items() if fo is None or s in fo]
     agree = lambda r, sign: len({w[1] for w in r["why"] if w[0] * sign > 0 and w[3]})
-    ups = sorted([x for x in items if x[1]["score"] >= 2 and x[1]["lean"] != "CONFLICTING"], key=lambda x: (-x[1]["score"], -agree(x[1], 1), x[0]))[:n]
-    downs = sorted([x for x in items if x[1]["score"] <= -2 and x[1]["lean"] != "CONFLICTING"], key=lambda x: (x[1]["score"], -agree(x[1], -1), x[0]))[:n]
-    return ups, downs
+    ups = sorted([x for x in items if x[1]["score"] > beyond], key=lambda x: (-x[1]["score"], -agree(x[1], 1), x[0]))
+    downs = sorted([x for x in items if x[1]["score"] < -beyond], key=lambda x: (x[1]["score"], -agree(x[1], -1), x[0]))
+    return (ups, downs) if n is None else (ups[:n], downs[:n])
