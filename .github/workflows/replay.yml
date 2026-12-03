@@ -1,0 +1,58 @@
+name: Replays
+
+# Re-runs the pattern and range replays on the daily build's cached data (no re-download) and commits
+# config/pattern_replay.json and config/range_replay.json to the branch it was started on.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/parsed.pkl
+            data/parsed.version
+            data/base_events.pkl
+            data/holidays.txt
+            data/results_calendar.csv
+            data/results_actual.csv
+            data/universes.json
+            data/call_intelligence.json
+            data/bse_premium_turnover.csv
+            data/mcx_turnover.csv
+            data/published.json
+            data/heat
+            data/power
+            data/corp_feed.csv
+            data/corp_feed.from
+            data/nse_options_daily.csv
+            data/nse_commodity_daily.csv
+            data/nse_options_nofile.csv
+            data/nse_share_price.csv
+          key: desk-data-replay-${{ github.run_id }}
+          restore-keys: desk-data-
+      - name: Pattern replay
+        run: python pattern_replay.py
+        env: { PYTHONUNBUFFERED: "1" }
+      - name: Range replay
+        run: python range_replay.py
+        env: { PYTHONUNBUFFERED: "1" }
+      - name: Commit the results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/pattern_replay.json config/range_replay.json
+          git diff --cached --quiet && { echo "no change"; exit 0; }
+          git commit -m "Replays re-run on the build's cached data"
+          git push origin HEAD:${{ github.ref_name }}
