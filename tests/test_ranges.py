@@ -68,3 +68,11 @@ def test_a_drifting_series_and_a_range_with_one_touch_are_not_ranges():
     assert R.find_range(drift + 0.4, drift - 0.4, drift, P.DAILY) is None
     c = np.concatenate([np.full(60, 100.0), np.linspace(100, 112, 40), np.full(70, 112.0)])
     assert R.find_range(c + 0.3, c - 0.3, c, P.DAILY) is None
+
+
+def test_a_range_whose_boundary_was_crossed_and_fell_back_is_not_found():
+    c, h, l = synthetic_range()
+    assert R.find_range(h, l, c, P.DAILY) is not None
+    c2, h2 = c.copy(), h.copy(); k = 100                                                              # a close well through the top (115 + 12% of the range height is 116.8) in the middle of the range
+    c2[k] = 119.0; h2[k] = 119.4
+    assert R.find_range(h2, l, c2, P.DAILY) is None

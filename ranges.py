@@ -8,7 +8,8 @@ What makes a range well defined, beyond patterns.rectangle():
     (patterns.py uses a fixed 2% of price, which is loose on a tight range and means little on a wide one);
   * the touches alternate between the two sides (top, bottom, top, bottom): price travelled across the range, it did not just sit against one edge;
   * the closes cross the middle of the range several times, and stay inside it;
-  * no excursion beyond a boundary before the break (an earlier one means the level did not hold).
+  * price never closed through a boundary after its first touch (patterns.level_held), and there was no wick far beyond it either: a level that was crossed and fell back did not hold, so the
+    touches before the crossing and the retests after it do not qualify.
 Each setup carries a trade plan: entry at the boundary, a stop at the middle of the range (or at its far side), the measured-move target, and the prior trend, so a break is read as
 continuing the trend into the range or reversing it. range_replay.py replays every break as a trade (see simulate) and reports win rate, average win and loss in R, and expectancy.
 """
@@ -81,6 +82,7 @@ def find_range(H, L, C, cfg=P.DAILY):
             top = float(np.median([p for _, p in tops])); bottom = float(np.median([p for _, p in bots]))
             if bottom >= top: continue
             height = top - bottom; mid = (top + bottom) / 2
+            if not P.level_held(C, top, True, tops[0][0], n - cfg.recent, tol / top) or not P.level_held(C, bottom, False, bots[0][0], n - cfg.recent, tol / bottom): continue         # a boundary that price already crossed did not hold
             i0 = min(tops[0][0], bots[0][0])
             if not (cfg.min_bars <= n - i0 <= cfg.max_bars): continue
             sw = _alternations(tops, bots)

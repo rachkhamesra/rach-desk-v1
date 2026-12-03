@@ -27,6 +27,7 @@ RECENT = 10           # a break is fresh for this many sessions (the same window
 FORMING_MAX = 0.10    # a standing pattern whose price is further than 10% from the trigger level is not listed
 NEAR = 0.04
 BREAK = 0.01          # a close 1% beyond the level counts as through it
+CROSS = TOL           # a close beyond a flat level by more than its touches' own tolerance has crossed it: the level did not hold
 PIERCE = 0.03         # an earlier excursion this far beyond the level before the last RECENT sessions invalidates the pattern
 CONFIRM = 1.25        # delivery on the break session at least this multiple of its own 20-session average (10-week for weekly) is high-delivery
 MIN_TURNOVER_CR = 2.0 # median daily rupee turnover, so thin circuit-bound names do not fill the lists
@@ -76,6 +77,16 @@ def spaced(members, sep):
     return out
 
 
+def level_held(C, level, up, start, stop, tol=None):
+    """True when price never closed beyond a flat level between its first touch and the start of the fresh-break window: no close above a resistance (up=True) or below a support by more than
+    tol (a share of the level; CROSS by default, the same tolerance within which swing points count as touches). A level that price has already crossed, then fallen back from, is not a level
+    that held, so the touches before the crossing and the retests after it do not qualify."""
+    tol = CROSS if tol is None else tol
+    seg = np.asarray(C[start:stop], float)
+    if seg.size == 0: return True
+    return not bool(((seg > level * (1 + tol)) if up else (seg < level * (1 - tol))).any())
+
+
 def _line(points):
     """The trendline as you would draw it: through the first and last point of the chain. Points between that sit well beyond it on the wrong side disqualify the pattern."""
     (x0, y0), (x1, y1) = points[0], points[-1]
@@ -121,6 +132,7 @@ def triangle(H, L, C, up, cfg=DAILY):
         run = [(i, p) for i, p in chain([q for q in slope_pts if q[0] >= mem[0][0] - cfg.pad], up) if ((p < level * .97) if up else (p > level * 1.03))]
         mem = spaced(mem, cfg.gap)
         if len(mem) < (2 if len(mem) >= 2 and mem[-1][0] - mem[0][0] >= cfg.wide else MIN_TOUCHES): continue          # touches far apart are evidence enough: two will do
+        if not level_held(C, level, up, mem[0][0], n - cfg.recent): continue                  # price crossed this level after a touch and came back: those touches do not qualify
         if len(run) < 3: continue                                                              # three points on the sloped side, so it is a line and not just two dots
         i_s = run[0][0]; touches = mem
         if mem[-1][0] < i_s - cfg.retest or not (cfg.min_bars <= n - i_s <= cfg.max_bars): continue            # the flat level must be tested again once the sloped side has started
@@ -156,6 +168,7 @@ def rectangle(H, L, C, cfg=DAILY):
             if s_level >= r_level: continue
             i0 = min(r_mem[0][0], s_mem[0][0])
             if not (cfg.min_bars <= n - i0 <= cfg.max_bars): continue
+            if not level_held(C, r_level, True, r_mem[0][0], n - cfg.recent) or not level_held(C, s_level, False, s_mem[0][0], n - cfg.recent): continue         # a boundary that price already crossed did not hold
             h = r_level - s_level; hp = h / s_level
             if not (RANGE_MIN <= hp <= RANGE_MAX): continue
             if H[i0:n - cfg.recent].max() > r_level * (1 + PIERCE) or L[i0:n - cfg.recent].min() < s_level * (1 - PIERCE): continue
