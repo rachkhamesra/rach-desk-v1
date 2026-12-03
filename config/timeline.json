@@ -1,5 +1,5 @@
 {
- "covered_pr": 103,
+ "covered_pr": 106,
  "phases": [
   {
    "key": "foundation",
@@ -751,6 +751,31 @@
    "title": "A flat level price already crossed no longer qualifies",
    "what": "A flat boundary now has to have held: if price closed through it (by more than the 2% a touch may be off by) between its first touch and the start of the break window, then fell back, its touches do not count and neither do the retests after the crossing. It applies to the flat side of ascending and descending triangles, both boundaries of the old rectangle, and the new Ranges.",
    "insight": "The earlier rules only rejected a spike of more than 3% beyond the level, and only from the start of the sloped side, so a level crossed by 2% to 3% and retested could still be counted as three touches. The replays have not been re-run on the new rule."
+  },
+  {
+   "date": "2026-12-03",
+   "phase": "efficiency",
+   "kind": "infra",
+   "tab": "Technical Patterns",
+   "prs": [
+    104,
+    105
+   ],
+   "title": "The replays run on GitHub from the build's own data",
+   "what": "A Replays workflow, started by hand, re-runs the pattern and range replays on the daily build's cached data and commits the results to a branch for a pull request.",
+   "insight": "The replays no longer need the full history downloaded to a laptop, so they can be refreshed whenever a rule changes."
+  },
+  {
+   "date": "2026-12-03",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "Today",
+   "prs": [
+    106
+   ],
+   "title": "Since your last visit",
+   "what": "A box under the Today headline lists what is new on the page since the last build you opened on this device: high-delivery breaks, F&O short ideas, cash accumulation, fresh bases and sector clusters, plus the names that dropped off. New names elsewhere on Today carry a NEW tag.",
+   "insight": "The browser keeps only the keys of the last build it showed (nothing leaves the device), and the comparison stays the same for every reload of one build, so the box does not empty itself on a second look."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
