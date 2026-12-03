@@ -324,3 +324,30 @@ def test_two_touches_far_apart_are_enough_for_a_flat_level_but_two_close_ones_ar
     assert cfg.wide == 60 and P.WEEKLY.wide == 12
     assert not (near and near["touches_flat"] < 3)                                           # two touches 15 bars apart still do not make a triangle
     assert far is None or far["touches_flat"] == 2                                           # two touches 80 bars apart may
+
+
+def test_a_flat_level_that_price_already_crossed_does_not_qualify_and_neither_do_its_retests(monkeypatch):
+    # a flat top at 100 that price closed 2.6% through in the middle of the pattern and then fell back from: the touches before it and the retests after it are not a level that held
+    H, L, C = ascending(); assert P.triangle(H, L, C, True)
+    C2, H2 = C.copy(), H.copy(); j = 100
+    C2[j] = 102.6; H2[j] = 102.9                                                                        # through the level by more than the touch tolerance, under the 3% spike rule
+    assert P.triangle(H2, L, C2, True) is None
+    monkeypatch.setattr(P, "CROSS", float("inf"))                                                      # with the rule off the same series is a triangle again: the new rule is what rejects it
+    assert P.triangle(H2, L, C2, True) is not None
+
+
+def test_a_close_inside_the_touch_tolerance_is_not_a_crossing_and_the_helper_reads_both_sides():
+    C = np.array([98, 99, 101.5, 99, 100, 99.0])
+    assert P.level_held(C, 100.0, True, 0, len(C))                                                     # 1.5% above: within the 2% a touch may be off by
+    assert not P.level_held(np.array([98, 99, 102.5, 99.0]), 100.0, True, 0, 4)                        # 2.5% above: crossed
+    assert not P.level_held(np.array([102, 101, 97.5, 101.0]), 100.0, False, 0, 4)                     # a support closed 2.5% under
+    assert P.level_held(np.array([102, 101, 97.5, 101.0]), 100.0, False, 0, 2)                         # the window ends before the cross
+    assert P.level_held(C, 100.0, True, 0, 0)
+
+
+def test_a_rectangle_whose_top_was_crossed_and_fell_back_is_not_a_rectangle(monkeypatch):
+    n = 170; H, L, C = osc(n, lambda t: np.full(n, 100.0), lambda t: np.full(n, 78.0), period=30, noise=.15)
+    assert P.rectangle(H, L, C)
+    C2, H2 = C.copy(), H.copy(); C2[80] = 102.6; H2[80] = 102.9
+    assert P.rectangle(H2, L, C2) is None
+    monkeypatch.setattr(P, "CROSS", float("inf")); assert P.rectangle(H2, L, C2) is not None
