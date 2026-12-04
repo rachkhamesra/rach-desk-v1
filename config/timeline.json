@@ -1,5 +1,5 @@
 {
- "covered_pr": 110,
+ "covered_pr": 111,
  "phases": [
   {
    "key": "foundation",
@@ -824,6 +824,18 @@
    "title": "Every readout beyond ±2 on Today",
    "what": "Today's Stock readouts section now lists every stock scoring above +2 or below −2, strongest first, with the count each way, instead of the top six. The first 12 each way show, and the rest open with one click. F&O stocks are marked, and stocks whose screens point both ways are kept with a MIXED tag.",
    "insight": "These readouts also feed the 'since your last visit' box, so a stock newly crossing +2 or −2 is flagged as new the next time you open the page."
+  },
+  {
+   "date": "2026-12-04",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Today",
+   "prs": [
+    111
+   ],
+   "title": "F&O-only toggle on the readout lists",
+   "what": "The Stock readouts section on Today has an All / F&O only switch. The counts in each column follow it, the first 12 stay visible with the rest one click away, and the choice is remembered on the device.",
+   "insight": "Filtering happens in the browser on lists already in the page, so the switch adds no data and works offline."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
