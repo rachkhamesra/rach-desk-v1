@@ -318,7 +318,9 @@ def build(eq, co, prices, status="", mcx=None):                # prices: NSE's o
     eq["equity"] = eq["idx_premium_cr"].fillna(0) + eq["stk_premium_cr"].fillna(0)
     cod = co.groupby("date")["premium_cr"].sum() if co is not None and len(co) else pd.Series(dtype=float)
     series_eq = eq.set_index("date")["equity"]
-    allv = series_eq.add(cod, fill_value=0)
+    # sessions of the equity market only: on an equity holiday NSE's commodity options can still trade (₹50-100 cr), and such a day would read as an all-NSE session down ~100%.
+    # Those sessions stay in the commodity view.
+    allv = series_eq + cod.reindex(series_eq.index).fillna(0)
     px = pd.Series(prices).copy(); px.index = pd.to_datetime(px.index).normalize()
 
     def tracker(values, label, what):

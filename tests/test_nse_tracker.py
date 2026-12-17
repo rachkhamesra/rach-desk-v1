@@ -78,3 +78,14 @@ def test_a_fresh_build_server_with_no_cache_still_builds_the_tracker(tmp_path):
     px = pd.Series([2000.0, 2010.0], index=pd.to_datetime(["2026-11-24", "2026-11-25"]))
     N = T.build(eq, co, px, status)
     assert N["available"] and N["all"]["available"] and N["equity"]["available"] and N["commodity"]["available"] and len(N["equity_monthly"]) > 20
+
+
+def test_a_commodity_session_on_an_equity_holiday_is_not_an_all_nse_session(tmp_path):
+    # 24 Nov 2026 was an equity holiday (Guru Nanak Jayanti) on which commodity options still traded about Rs 70 cr; it once showed as an all-NSE session down ~100%.
+    eq, co, status = T.load(str(tmp_path), pd.Timestamp("2026-11-25"), budget=0)
+    hol = pd.Timestamp("2026-11-24"); assert hol not in set(eq["date"]) and hol in set(co["date"])
+    N = T.build(eq, co, pd.Series(dtype=float), status)
+    s = N["all"]["series"]; assert hol not in set(s["date"]) and set(s["date"]) == set(eq["date"][eq["idx_premium_cr"] + eq["stk_premium_cr"] > 0])
+    assert s["premium_turnover_cr"].min() > 1000                                                    # no near-empty bars (the muhurat sessions are the smallest, about Rs 7,000 cr)
+    day = pd.Timestamp("2026-11-23"); e = eq[eq["date"] == day].iloc[0]
+    assert abs(s[s["date"] == day]["premium_turnover_cr"].iloc[0] - (e["idx_premium_cr"] + e["stk_premium_cr"] + co[co["date"] == day]["premium_cr"].sum())) < 1e-6

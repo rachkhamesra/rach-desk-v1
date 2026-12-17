@@ -940,7 +940,7 @@ def tab_nse(M):
                   [f'<tr><td class="l">{pd.Timestamp(r.month + "-01"):%b %Y}</td><td>{r.idx:,.0f}</td><td>{r.stk:,.0f}</td><td>{r.idx_share:.0f}%</td><td>{r.idx_c / 1e5:,.1f} L</td><td>{r.stk_c / 1e5:,.1f} L</td></tr>' for r in m.iloc[::-1].itertuples()])
     equity = e + '<h3 class="fuh">INDEX AND SINGLE-STOCK OPTIONS, BY MONTH · DAILY AVERAGE</h3>' + split
     return ('<div class="nsegroup">' + _subtabs([("all", "ALL NSE OPTIONS"), ("equity", "EQUITY OPTIONS"), ("commodity", "COMMODITY OPTIONS")])
-            + f'<div class="subview" data-sub="all">{a}<p class="desc">Equity options (index and single-stock) plus commodity options. Currency options are not included. {esc(N["status"])}.</p></div>'
+            + f'<div class="subview" data-sub="all">{a}<p class="desc">Equity options (index and single-stock) plus commodity options, on the sessions the equity market traded. Commodity options that trade on an equity holiday are left out here and shown under Commodity Options. Currency options are not included. {esc(N["status"])}.</p></div>'
             + f'<div class="subview" data-sub="equity" hidden>{equity}</div><div class="subview" data-sub="commodity" hidden>{_nse_commodity(N["commodity"], N.get("share"))}</div></div>')
 
 
