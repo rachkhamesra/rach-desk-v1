@@ -1,5 +1,5 @@
 {
- "covered_pr": 111,
+ "covered_pr": 112,
  "phases": [
   {
    "key": "foundation",
@@ -836,6 +836,18 @@
    "title": "F&O-only toggle on the readout lists",
    "what": "The Stock readouts section on Today has an All / F&O only switch. The counts in each column follow it, the first 12 stay visible with the rest one click away, and the choice is remembered on the device.",
    "insight": "Filtering happens in the browser on lists already in the page, so the switch adds no data and works offline."
+  },
+  {
+   "date": "2026-12-17",
+   "phase": "efficiency",
+   "kind": "fixed",
+   "tab": "Exchange Tracker · NSE",
+   "prs": [
+    112
+   ],
+   "title": "NSE options: equity holidays no longer show as empty sessions",
+   "what": "The All NSE options series now counts only sessions the equity market traded, adding that day's commodity option premium. Commodity options that trade on an equity holiday stay in the Commodity Options view.",
+   "insight": "On equity holidays such as 24 Nov 2026 (Guru Nanak Jayanti), 14 Sep 2026, 26 Mar 2026 and 17 Apr and 20 May 2024, NSE's commodity options still traded ₹50 to ₹70 crore, so the all-NSE series had a session about 99.9% below normal. That put near-empty bars on the weekday charts, made the latest Tuesday read −100% against its average, and dragged the five-session average from ₹84,321 crore to ₹69,327 crore."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
