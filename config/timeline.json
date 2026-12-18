@@ -1,5 +1,5 @@
 {
- "covered_pr": 114,
+ "covered_pr": 115,
  "phases": [
   {
    "key": "foundation",
@@ -872,6 +872,18 @@
    "title": "Banks and lenders: total income and ROE in the quarterly charts",
    "what": "For the 40 F&O banks, NBFCs and insurers, the quarterly charts now show revenue as interest income plus other income, and an ROE chart where non-lenders show EBITDA. PAT and EPS stay as before.",
    "insight": "ROE is StockScans' trailing twelve-month figure, read two months after each quarter once the result was in. Its history starts in April 2025, so each bank shows seven quarters of ROE, and ICICI Prudential Life has none yet. Pre-provision operating profit is not shown, because StockScans does not split provisions out of expenses."
+  },
+  {
+   "date": "2026-12-18",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Stocks · Chart",
+   "prs": [
+    115
+   ],
+   "title": "Quarterly results shrunk to a side panel",
+   "what": "The four quarterly charts moved from a full-width block under the price charts to a compact 2×2 panel in the right-hand column, beside the price chart. Bars carry no value labels; grid lines give the scale, and hovering or tapping a bar shows that quarter's figure, its change from a year earlier, and the EBITDA margin.",
+   "insight": "The block had been taller than 700 px on a desktop screen and pushed Call Intelligence out of view; the side panel is about 275 px tall, so all four charts are visible next to the price chart."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
