@@ -1,5 +1,5 @@
 {
- "covered_pr": 113,
+ "covered_pr": 114,
  "phases": [
   {
    "key": "foundation",
@@ -860,6 +860,18 @@
    "title": "Quarterly results under every F&O stock's charts",
    "what": "Each F&O stock's page now shows four bar charts of the last eight quarters, under the price charts: revenue, EBITDA with an EBITDA-margin line, PAT and EPS. Each card shows the latest quarter and its change from a year earlier.",
    "insight": "All 218 F&O stocks are covered. The figures were pulled by hand from StockScans on 18 Dec 2026 and are consolidated where StockScans had them; 17 stocks the batch pull skipped use standalone figures and say so. Banks, NBFCs and insurers report no EBITDA, so that card says so instead."
+  },
+  {
+   "date": "2026-12-18",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Stocks · Chart",
+   "prs": [
+    114
+   ],
+   "title": "Banks and lenders: total income and ROE in the quarterly charts",
+   "what": "For the 40 F&O banks, NBFCs and insurers, the quarterly charts now show revenue as interest income plus other income, and an ROE chart where non-lenders show EBITDA. PAT and EPS stay as before.",
+   "insight": "ROE is StockScans' trailing twelve-month figure, read two months after each quarter once the result was in. Its history starts in April 2025, so each bank shows seven quarters of ROE, and ICICI Prudential Life has none yet. Pre-provision operating profit is not shown, because StockScans does not split provisions out of expenses."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
