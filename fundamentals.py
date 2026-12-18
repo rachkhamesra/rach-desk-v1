@@ -7,6 +7,7 @@ import os
 import re
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "fundamentals_q.txt")
+LENDERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "fundamentals_lenders.txt")
 
 
 def _quarters_ending(last, n=8):
@@ -24,8 +25,17 @@ def _nums(field, n):
     return [int(round(x)) if abs(x) >= 100 else round(x, 2) for x in v]
 
 
-def load(path=PATH):
-    """{symbol: dict(q=[quarter labels], r=revenue, e=EBITDA or None for lenders, p=PAT, s=EPS, st=standalone?)} plus '_asof'."""
+def _opt(field, n):
+    """Like _nums, but blanks inside the list stay None (ROE the source does not have)."""
+    v = field.split(",")
+    if len(v) != n: raise ValueError(f"expected {n} values, got {len(v)}")
+    return [None if x.strip() == "" else round(float(x), 2) for x in v]
+
+
+def load(path=PATH, lenders=LENDERS):
+    """{symbol: dict(q=[quarter labels], r=revenue, e=EBITDA or None for lenders, p=PAT, s=EPS, st=standalone?)} plus '_asof'.
+
+    Banks, NBFCs and insurers (no EBITDA) also get lend=True, r = revenue + other income, and roe (a list, None where missing)."""
     out, asof = {}, None
     if not os.path.exists(path): return out
     for line in open(path, encoding="utf-8"):
@@ -45,5 +55,19 @@ def load(path=PATH):
             print(f"fundamentals: skipped {sym}: {ex}"); continue
         if r is None or p is None or s is None: continue
         out[sym] = dict(q=q, r=r, e=e, p=p, s=s, st=len(f) > 6 and f[6].strip() == "S")
+    if lenders and os.path.exists(lenders):
+        for line in open(lenders, encoding="utf-8"):
+            if line.startswith("#") or not line.strip(): continue
+            g = line.rstrip("\n").split("|")
+            d = out.get(g[0].strip())
+            if d is None or d["e"] is not None: continue
+            n = len(d["q"])
+            try:
+                oi = _nums(g[1], n); roe = _opt(g[2], n) if len(g) > 2 and g[2].strip() else None
+            except ValueError as ex:
+                print(f"fundamentals: lender extras skipped for {g[0]}: {ex}"); continue
+            d["lend"] = True
+            if oi: d["r"] = [a + b for a, b in zip(d["r"], oi)]
+            d["roe"] = roe if roe and any(x is not None for x in roe) else None
     if out and asof: out["_asof"] = asof
     return out

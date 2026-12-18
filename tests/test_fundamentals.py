@@ -31,3 +31,18 @@ def test_shipped_file_covers_every_line_with_eight_quarters():
         n = len(v["q"])
         assert all(len(v[k]) == n for k in ("r", "p", "s")), sym
         assert v["e"] is None or len(v["e"]) == n, sym
+
+
+def test_lenders_get_total_income_and_roe(tmp_path):
+    q = tmp_path / "q.txt"; l = tmp_path / "l.txt"
+    q.write_text("BNK|Q1 FY27;Q2 FY27|100,200||10,20|1,2\nCO|Q1 FY27;Q2 FY27|5,6|1,2|1,1|0.1,0.2\n")
+    l.write_text("# x\nBNK|10,20|,12.5\nCO|1,1|9,9\n")
+    d = F.load(str(q), str(l))
+    assert d["BNK"]["lend"] is True and d["BNK"]["r"] == [110, 220] and d["BNK"]["roe"] == [None, 12.5]
+    assert "lend" not in d["CO"] and d["CO"]["r"] == [5, 6]          # a company that reports EBITDA is left alone
+
+
+def test_shipped_lender_file_matches_the_no_ebitda_stocks():
+    d = F.load()
+    no_e = {k for k, v in d.items() if k != "_asof" and v["e"] is None}
+    assert {k for k, v in d.items() if k != "_asof" and v.get("lend")} == no_e
