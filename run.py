@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import evidence, readout, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
+import evidence, fundamentals, readout, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -72,6 +72,7 @@ def main():
     calendar, actual = results.load(a.root, end)
     M["results"] = results.build_signals(M, calendar, actual)
     M["calls"] = calls.load(a.root, end, memberships.get("fo", []))
+    M["fundq"] = fundamentals.load()                       # eight quarters of revenue, EBITDA, PAT and EPS for the F&O stocks (StockScans, pulled by hand)
     M["power"] = power.load_and_build(a.root, end)         # experimental alternative data; each build loads what its time budget allows
     M["heat"] = heat.load_and_build(a.root, end)
     try: M["shorts"] = shorts.build(M)                      # experimental price-action short screens; a failure here never stops the build

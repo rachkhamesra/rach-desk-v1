@@ -1,5 +1,5 @@
 {
- "covered_pr": 112,
+ "covered_pr": 113,
  "phases": [
   {
    "key": "foundation",
@@ -848,6 +848,18 @@
    "title": "NSE options: equity holidays no longer show as empty sessions",
    "what": "The All NSE options series now counts only sessions the equity market traded, adding that day's commodity option premium. Commodity options that trade on an equity holiday stay in the Commodity Options view.",
    "insight": "On equity holidays such as 24 Nov 2026 (Guru Nanak Jayanti), 14 Sep 2026, 26 Mar 2026 and 17 Apr and 20 May 2024, NSE's commodity options still traded ₹50 to ₹70 crore, so the all-NSE series had a session about 99.9% below normal. That put near-empty bars on the weekday charts, made the latest Tuesday read −100% against its average, and dragged the five-session average from ₹84,321 crore to ₹69,327 crore."
+  },
+  {
+   "date": "2026-12-18",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "Stocks · Chart",
+   "prs": [
+    113
+   ],
+   "title": "Quarterly results under every F&O stock's charts",
+   "what": "Each F&O stock's page now shows four bar charts of the last eight quarters, under the price charts: revenue, EBITDA with an EBITDA-margin line, PAT and EPS. Each card shows the latest quarter and its change from a year earlier.",
+   "insight": "All 218 F&O stocks are covered. The figures were pulled by hand from StockScans on 18 Dec 2026 and are consolidated where StockScans had them; 17 stocks the batch pull skipped use standalone figures and say so. Banks, NBFCs and insurers report no EBITDA, so that card says so instead."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
