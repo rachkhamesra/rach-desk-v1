@@ -1,5 +1,5 @@
 {
- "covered_pr": 116,
+ "covered_pr": 117,
  "phases": [
   {
    "key": "foundation",
@@ -891,7 +891,8 @@
   "kind": "added",
   "tab": "Catalysts (new tab; also a page at /catalysts)",
   "prs": [
-   116
+   116,
+   117
   ],
   "title": "Pharma catalyst tracker",
   "what": "A new Catalysts tab (the same content is also a standalone page at /catalysts) listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data, the page and an emailed summary where colour shows direction: green tailwind, red headwind.",
