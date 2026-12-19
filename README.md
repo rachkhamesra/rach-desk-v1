@@ -44,6 +44,9 @@ Under the company chart, two bar charts total the selected company's generation 
 ## Management outlook (six labels)
 `outlook.py` turns the tagged next-quarter points of a call into one of six labels, shown as a row above the stock chart (and as a Watchlist column): **bullish, optimistic, positive, muted, cautious, bearish**. Each point's tone is scored (positive +1, neutral 0, cautious −0.75, negative −1.5) and averaged; an explicit guidance raise or cut adds or subtracts 0.25 each (capped at ±0.5). Score ≥ 0.9 with strong language ("accelerating", "record", "raised"...) or a guidance raise is bullish (≥ 0.75 needs three strong points or two raises); ≥ 0.5 optimistic; ≥ 0.25 positive; down to −0.1 muted (no clear direction); down to −0.55 cautious; below that bearish, but only if at least one point is explicitly negative. Fewer than three points gives no label. It is a reading aid built from those tags, not an independent view; open the transcript before relying on it. It needs no model call, so new transcript batches are labelled automatically.
 
+## Switched-off tabs
+Call Library (with its Guidance Shifts and Upcoming Results views), Peer Radar and Timeline are switched off, as is Signal Confluence below. Their code stays in `webpage.py`; to bring one back, remove its key (`calls`, `credit`, `timeline`, `signals`) from `ARCHIVED_TABS` at the top of that file and rebuild. The page lists the switched-off tabs at the bottom. `config/timeline.json` is still kept up to date so the Timeline can come back complete.
+
 ## Signal Confluence (archived)
 **This tab is switched off.** The code is still in `webpage.py`; to bring it back, remove `"signals"` from `ARCHIVED_TABS` at the top of that file and rebuild. While archived it is neither built nor shown.
 
