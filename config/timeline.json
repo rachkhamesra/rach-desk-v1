@@ -889,13 +889,13 @@
   "date": "2026-12-19",
   "phase": "efficiency",
   "kind": "added",
-  "tab": "Catalysts (new page at /catalysts)",
+  "tab": "Catalysts (new tab; also a page at /catalysts)",
   "prs": [
    116
   ],
   "title": "Pharma catalyst tracker",
-  "what": "A separate page listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data and the page.",
-  "insight": "First edition has 18 catalysts. The page is copied into the Pages build by one new workflow step and is not covered by the password lock, so it is public even when SITE_LOCK is on."
+  "what": "A new Catalysts tab (the same content is also a standalone page at /catalysts) listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data, the page and an emailed summary where colour shows direction: green tailwind, red headwind.",
+  "insight": "First edition has 18 catalysts. The page is copied into the Pages build by one new workflow step and is not covered by the password lock, so it is public even when SITE_LOCK is on. The tab shows that page in a frame, so it only fills in after the catalyst page has been deployed."
  }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
