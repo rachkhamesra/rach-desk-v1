@@ -1,5 +1,5 @@
 {
- "covered_pr": 116,
+ "covered_pr": 118,
  "phases": [
   {
    "key": "foundation",
@@ -904,7 +904,7 @@
    "kind": "removed",
    "tab": "All tabs",
    "prs": [
-    116
+    118
    ],
    "title": "Tabs renamed; Call Library, Peer Radar and Timeline switched off",
    "what": "Technical Patterns is now Technicals, Cash Accumulation is Accumulation, and Alternative Data is Alternatives. Call Library (with Guidance Shifts and Upcoming Results), Peer Radar and Timeline are switched off and listed at the bottom of the page as tabs that can be enabled if needed.",
