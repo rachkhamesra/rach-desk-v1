@@ -569,6 +569,13 @@ def tab_today(M):
 
 
 def tab_catalysts(M):
+    """Catalysts: the pharma tracker, plus upcoming result meetings and explicit guidance changes (moved here from the switched-off Call Library)."""
+    return (_subtabs([("pharma", "PHARMA"), ("results", "UPCOMING RESULTS"), ("guidance", "GUIDANCE SHIFTS")])
+            + f'<div class="subview" data-sub="pharma">{_tab_pharma_catalysts(M)}</div>'
+            f'<div class="subview" data-sub="results" hidden>{tab_upcoming_results(M)}</div><div class="subview" data-sub="guidance" hidden>{tab_guidance_shifts(M)}</div>')
+
+
+def _tab_pharma_catalysts(M):
     """Pharma catalyst tracker: its own page (catalysts/index.html, written by catalysts/build.py and copied into the Pages build), shown here in a frame."""
     return ('<h2>Catalysts<span class="sub">PHARMA &middot; UPDATED WEEKLY</span></h2>'
             '<p class="desc">Dated catalysts for Indian pharma above 30,000 cr, with what each could mean for FY28E revenue, EBITDA or PAT. '
@@ -1870,8 +1877,7 @@ def tab_patterns(M):
 
 
 def tab_calls(M):
-    return (_subtabs([("calls", "CALLS"), ("guidance", "GUIDANCE SHIFTS"), ("results", "UPCOMING RESULTS")]) + f'<div class="subview" data-sub="calls">{tab_call_library(M)}</div>'
-            f'<div class="subview" data-sub="guidance" hidden>{tab_guidance_shifts(M)}</div><div class="subview" data-sub="results" hidden>{tab_upcoming_results(M)}</div>')
+    return tab_call_library(M)                                # Upcoming Results and Guidance Shifts now live under Catalysts
 
 
 def render(M, asof_text):
@@ -1892,7 +1898,7 @@ def render(M, asof_text):
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
     nav = "".join(f'<button class="tab{" on" if i == 0 else ""}{" exp" if k in ("alt", "shorts", "patterns") else ""}" data-t="{k}"{" title=\"Experimental\"" if k in ("alt", "shorts", "patterns") else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
-    LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
+    LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
     opts = "".join(f'<option value="{k}">{label}</option>' for k, label in choices)

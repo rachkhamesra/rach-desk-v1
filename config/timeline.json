@@ -1,5 +1,5 @@
 {
- "covered_pr": 118,
+ "covered_pr": 120,
  "phases": [
   {
    "key": "foundation",
@@ -909,6 +909,18 @@
    "title": "Tabs renamed; Call Library, Peer Radar and Timeline switched off",
    "what": "Technical Patterns is now Technicals, Cash Accumulation is Accumulation, and Alternative Data is Alternatives. Call Library (with Guidance Shifts and Upcoming Results), Peer Radar and Timeline are switched off and listed at the bottom of the page as tabs that can be enabled if needed.",
    "insight": "The tab bar drops from 11 tabs to 8. Switched-off tabs are not built, so the page is lighter; call summaries still show on each stock's page, and upcoming-result flags still show on each stock's page."
+  },
+  {
+   "date": "2026-12-19",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Catalysts",
+   "prs": [
+    120
+   ],
+   "title": "Upcoming Results and Guidance Shifts move to Catalysts",
+   "what": "The Catalysts tab now has three views: Pharma (the catalyst tracker), Upcoming Results and Guidance Shifts. The last two came from the Call Library, which is switched off.",
+   "insight": "Switching off the Call Library had taken the result calendar and the guidance-change list off the page with it; they are back under the tab about upcoming events."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
