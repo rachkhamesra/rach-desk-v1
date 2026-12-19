@@ -2,3 +2,5 @@ data/
 site/
 __pycache__/
 .venv/
+
+catalysts/out/
