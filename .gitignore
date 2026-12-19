@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 
 catalysts/out/
+
+# the catalyst tracker registry is source data, not a cache
+!/catalysts/data/
