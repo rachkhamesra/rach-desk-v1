@@ -568,6 +568,15 @@ def tab_today(M):
     return f'<div class="today">{hero}{focus_html}{act_html}{short_html}{rd_html}{clus_html}{call_html}{rest}</div>'
 
 
+def tab_catalysts(M):
+    """Pharma catalyst tracker: its own page (catalysts/index.html, written by catalysts/build.py and copied into the Pages build), shown here in a frame."""
+    return ('<h2>Catalysts<span class="sub">PHARMA &middot; UPDATED WEEKLY</span></h2>'
+            '<p class="desc">Dated catalysts for Indian pharma above 30,000 cr, with what each could mean for FY28E revenue, EBITDA or PAT. '
+            'Open the <a class="stk" href="catalysts/index.html" target="_blank" rel="noopener">full page</a>.</p>'
+            '<iframe src="catalysts/index.html?embed=1" loading="lazy" title="Pharma catalyst tracker" '
+            'style="width:100%;height:calc(100vh - 190px);min-height:620px;border:0;background:#0a0a0a"></iframe>')
+
+
 def tab_timeline(M):
     """How the page evolved: a strip of numbers, the commit activity, what was removed, and the timeline itself, phase by phase."""
     T = M.get("timeline")
@@ -1879,7 +1888,7 @@ def render(M, asof_text):
                   ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICAL PATTERNS", lambda: tab_patterns(M)),
                   ("cash", "CASH ACCUMULATION", lambda: tab_cash_accumulation(M)), ("calls", "CALL LIBRARY", lambda: tab_calls(M)),
                   ("exchange", "EXCHANGE TRACKER", lambda: tab_exchange(M)), ("credit", "PEER RADAR", lambda: tab_credit(M)),
-                  ("alt", "ALTERNATIVE DATA", lambda: tab_alt_data(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
+                  ("alt", "ALTERNATIVE DATA", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
     nav = "".join(f'<button class="tab{" on" if i == 0 else ""}{" exp" if k in ("alt", "shorts", "patterns") else ""}" data-t="{k}"{" title=\"Experimental\"" if k in ("alt", "shorts", "patterns") else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
