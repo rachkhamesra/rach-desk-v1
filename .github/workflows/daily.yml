@@ -98,6 +98,11 @@ jobs:
         run: python lock.py site/index.html
         env:
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+      - name: Add the catalyst tracker page
+        if: steps.build.outputs.publish != 'false'
+        run: |
+          mkdir -p site/catalysts
+          cp catalysts/index.html site/catalysts/index.html
       - uses: actions/upload-pages-artifact@v3
         if: steps.build.outputs.publish != 'false'
         with:

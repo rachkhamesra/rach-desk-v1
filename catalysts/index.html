@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharma catalyst tracker</title>
+<style>
+:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--line:#e5e5e5;--card:#fafafa}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--fg:#efefef;--mut:#9c9c9c;--line:#303030;--card:#1f1f1f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;font-weight:500;margin:0 0 4px}h2{font-size:16px;font-weight:500;margin:28px 0 8px;color:var(--mut)}
+h3{font-size:16px;font-weight:500;margin:4px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 14px}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.co{font-weight:500;color:var(--fg)}.head{margin:4px 0 6px}.what{color:var(--mut);font-size:13px;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:4px 6px 4px 0;vertical-align:top;border-top:1px solid var(--line)}
+td.m{width:70px;color:var(--mut)}
+.chip{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.watch,.src{font-size:12px;margin:8px 0 0}.src{color:var(--mut)}
+</style></head><body><main>
+<h1>Pharma catalyst tracker</h1>
+<p class="sub">Edition 2026-12-19. Large and mid-cap Indian pharma, FY28E impacts. Guided means management gave the number; derived means my arithmetic on their anchors. Not investment advice.</p>
+<select id="co" aria-label="Filter by company"><option value="">All companies</option><option value="Alkem">Alkem</option><option value="Aurobindo">Aurobindo</option><option value="Biocon">Biocon</option><option value="Cipla">Cipla</option><option value="Dr. Reddy&#x27;s">Dr. Reddy&#x27;s</option><option value="Emcure">Emcure</option><option value="GSK Pharma">GSK Pharma</option><option value="Glenmark">Glenmark</option><option value="Lupin">Lupin</option><option value="OneSource (watch-list)">OneSource (watch-list)</option><option value="Piramal Pharma">Piramal Pharma</option><option value="Sector">Sector</option><option value="Sun Pharma">Sun Pharma</option><option value="Zydus">Zydus</option></select>
+<h2>This week</h2><article class="card" data-co="Dr. Reddy&#x27;s">
+<div class="top"><span class="co">Dr. Reddy&#x27;s</span><span class="when">22 Dec 2026</span></div>
+<h3>Abatacept biosimilar: US FDA decision</h3>
+<p class="head">Approved at base ramp adds about ₹570 cr to FY28E PAT (+₹6.8 EPS, about 12%). A CRL adds nothing in FY28 in my model.</p>
+<p class="what">FDA goal date. Plant inspected; management has said a CRL is possible. Launch is in small quantities at first, with full ramp about 6 months later.</p>
+<table><tr><td class="m">Revenue</td><td>CRL 0 / slow +₹600 cr / base +₹1,400 cr / strong +₹2,200 cr</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">EBITDA</td><td>CRL 0 / slow +₹330 cr / base +₹770 cr / strong +₹1,210 cr (55% margin assumed)</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">PAT</td><td>CRL 0 / slow +₹244 cr / base +₹570 cr / strong +₹895 cr</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">EPS</td><td>CRL 0 / slow +₹2.9 / base +₹6.8 / strong +₹10.7</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">Earnings</td><td>About 30% earnings upside on approval (Nomura, 22 Oct)</td><td><span class="chip" style="--c:#6a4ce2">Analyst</span></td></tr></table>
+<p class="watch"><b>Watch:</b> FDA action letter or company exchange filing. A CRL moves the CRL-and-weak-semaglutide corner to about 25x FY28E P/E.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Dr. Reddy&#x27;s; Moneycontrol, Nomura note, 22 Oct 2026</p>
+</article><h2>In progress now</h2><article class="card" data-co="GSK Pharma">
+<div class="top"><span class="co">GSK Pharma</span><span class="when">December quarter 2026</span></div>
+<h3>Blenrep launch in India</h3>
+<p class="head">Not quantified. Aspiration is about ₹8,000 cr revenue, about double FY26, with margins held flat.</p>
+<p class="what">First ADC in multiple myeloma for the company. Innovation portfolio was 7% of revenue in Q2 versus 3% a year ago.</p>
+<table><tr><td class="m">All</td><td>No product-level number; margins held at the current profile</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Launch confirmation and early prescriptions.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, GSK Pharma</p>
+</article><article class="card" data-co="Glenmark">
+<div class="top"><span class="co">Glenmark</span><span class="when">Axitinib in Q3; two respiratory launches by FY27 end; 3-4 Monroe products in FY28</span></div>
+<h3>US respiratory and Monroe injectable launches</h3>
+<p class="head">Not quantified. Management says the company is on track for FY27 guidance after a Q2 revenue drop of about 30% on last year&#x27;s licensing income.</p>
+<p class="what">Axitinib is an exclusive product. FloVent 110 and ipratropium follow. Oncology products start contributing from FY28.</p>
+<table><tr><td class="m">All</td><td>No product-level figures</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Q3 US revenue; iron-complex approvals.</p>
+<p class="src">Sources: StockScans Q2 FY27 transcript, Glenmark</p>
+</article><article class="card" data-co="Dr. Reddy&#x27;s">
+<div class="top"><span class="co">Dr. Reddy&#x27;s</span><span class="when">Dec 2026 to Jan 2027</span></div>
+<h3>Semaglutide: Canada relaunch and supply ramp</h3>
+<p class="head">Each 1m pens at base economics is about ₹53 cr of PAT (₹0.6 EPS). FY28E semaglutide step: weak +₹259 cr, base +₹592 cr, push +₹1,066 cr PAT.</p>
+<p class="what">API supply resumed 30 Nov (exchange filing). Shelf relaunch in Canada is not confirmed. Finished pens are made by OneSource; Emcure is the Canada partner.</p>
+<table><tr><td class="m">Revenue</td><td>Weak +₹1,000 cr / base +₹2,000 cr / push +₹3,200 cr (8 / 11 / 15m pens)</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">EBITDA</td><td>Weak +₹350 cr / base +₹800 cr / push +₹1,440 cr</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">PAT</td><td>Weak +₹259 cr / base +₹592 cr / push +₹1,066 cr</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">Volume</td><td>6-7m pens in H2 FY27; 12-15m a year later if volumes hold</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr><tr><td class="m">Price</td><td>No per-pen price disclosed. I assume about $13 / $19 / $22.5 net per pen</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Canada shelf availability, OneSource Q3 commentary, and any pen-count update on the Q3 call.</p>
+<p class="src">Sources: Dr. Reddy&#x27;s supply-resumption filing, 30 Nov 2026; StockScans Q2 FY27 concalls, Dr. Reddy&#x27;s and OneSource; Business Standard, 18 Nov 2026</p>
+</article><article class="card" data-co="Cipla">
+<div class="top"><span class="co">Cipla</span><span class="when">Ramp through FY27 exit (Mar 2027)</span></div>
+<h3>US respiratory ramp (albuterol and others)</h3>
+<p class="head">Target is US revenue of about $250m a quarter by exit, from about $170m. That is roughly +₹3,000 cr annualised revenue.</p>
+<p class="what">Four large respiratory approvals and one peptide approval were expected this year. Albuterol launched late because the new US plant&#x27;s first inhaler took longer. Supply is the constraint.</p>
+<table><tr><td class="m">Revenue</td><td>+$80m a quarter, about +₹760 cr a quarter or +₹3,040 cr annualised, if the exit target is met</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">EBITDA</td><td>Q2 margin 18.7% ex other income, guided to expand sequentially</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Albuterol share (22% in the crowded Proventil generics), Q3 US revenue, lanreotide (not in this year&#x27;s run-rate).</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Cipla</p>
+</article><article class="card" data-co="Lupin">
+<div class="top"><span class="co">Lupin</span><span class="when">Ongoing through FY27; apixaban oral suspension in FY28</span></div>
+<h3>Tolvaptan erosion versus new launches</h3>
+<p class="head">FY27 margin guide held at 24-25% despite a 26.1% Q2 because management expects more Tolvaptan competition. US FY27 guide is $1.1-1.2bn.</p>
+<p class="what">Two more generics entered Tolvaptan in Q2. Offsets are base volumes, injectables, pegfilgrastim, and apixaban oral suspension (tentative approval received).</p>
+<table><tr><td class="m">EBITDA</td><td>FY27 margin 24-25%; Q2 was 26.1%</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr><tr><td class="m">Revenue</td><td>US $1.1-1.2bn in FY27</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Q3 margin versus the 24-25% band; apixaban launch timing.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Lupin; CNBC-TV18, 4 Dec 2026</p>
+</article><h2>Recently happened</h2><article class="card" data-co="Sun Pharma">
+<div class="top"><span class="co">Sun Pharma</span><span class="when">Closed 11 Dec 2026; synergies phased, no dated schedule</span></div>
+<h3>Organon integration and synergies</h3>
+<p class="head">$350m synergy target is about ₹3,325 cr, roughly 9% of pro forma TTM EBITDA (about ₹35,200 cr). Timing not given.</p>
+<p class="what">Closed at $14 a share, $11.75bn EV, funded by cash and a bridge loan due Oct 2027. S&amp;P expects adjusted debt to EBITDA of about 1.5x by FY29.</p>
+<table><tr><td class="m">EBITDA</td><td>$350m synergy target, about ₹3,325 cr, about 9.4% of pro forma TTM EBITDA</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr><tr><td class="m">Valuation</td><td>Pro forma TTM EV/EBITDA about 16.9x versus 26.7x standalone</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr></table>
+<p class="watch"><b>Watch:</b> First consolidated quarter, bridge-loan refinancing, synergy phasing.</p>
+<p class="src">Sources: Sun Pharma Organon close, 11 Dec 2026; S&amp;P rating commentary</p>
+</article><h2>Next 30 days</h2><article class="card" data-co="Dr. Reddy&#x27;s">
+<div class="top"><span class="co">Dr. Reddy&#x27;s</span><span class="when">Start of Q4 FY27 (Jan to Mar 2027), no date announced</span></div>
+<h3>Semaglutide: Brazil launch with Aché</h3>
+<p class="head">Part of the semaglutide step above. Brazil&#x27;s diabetes semaglutide market is about $245m a year, with Sandoz already launched.</p>
+<p class="what">ANVISA approval on 5 Nov. Two presentations (2 mg/1.5 mL and 4 mg/3 mL). Launch is with Aché.</p>
+<table><tr><td class="m">Market</td><td>About $245m a year diabetes semaglutide market (IQVIA, as cited by Dr. Reddy&#x27;s)</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr><tr><td class="m">PAT</td><td>Included in the semaglutide step; not separated</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Launch announcement, pricing versus Sandoz.</p>
+<p class="src">Sources: BusinessLine, 5 Nov 2026; Business Standard, 18 Nov 2026</p>
+</article><article class="card" data-co="Biocon">
+<div class="top"><span class="co">Biocon</span><span class="when">Commercial supply from Q4 FY27; full run-rate in FY28</span></div>
+<h3>Pertuzumab Brazil partnership and H2 biosimilar launches</h3>
+<p class="head">The Brazil deal is about $400m over 10 years, about ₹380 cr a year (about 2% of TTM revenue). H2 is the test of the shipment-timing miss in Q2.</p>
+<p class="what">Also ustekinumab and aflibercept in the US, pertuzumab in Europe, aspart, and the second insulin glargine line in Malaysia. Management repeats that H2 is much stronger.</p>
+<table><tr><td class="m">Revenue</td><td>$400m total contract value over 10 years, about $40m a year, about ₹380 cr</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">EBITDA</td><td>Biosimilar margins guided in the mid-20s</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Q3 revenue and the margin recovery after about $20m of shipments slipped in Q2.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Biocon; Business Standard, 4 Nov 2026</p>
+</article><article class="card" data-co="OneSource (watch-list)">
+<div class="top"><span class="co">OneSource (watch-list)</span><span class="when">Line 3 in Q4 FY27 or early FY28</span></div>
+<h3>Third cartridge line and Canada relaunch volumes</h3>
+<p class="head">FY28 guide of $400m revenue and $160m EBITDA is about 2.3x and 3.8x TTM. Below the ₹30,000 cr cut-off; tracked because it is the supplier to the Dr. Reddy&#x27;s pen.</p>
+<p class="what">Line 2 went live in September. Management also says Canada and Brazil markets reach 4-6x current levels.</p>
+<table><tr><td class="m">Revenue</td><td>FY28 guide $400m, about ₹3,803 cr, versus TTM ₹1,684 cr</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr><tr><td class="m">EBITDA</td><td>FY28 guide $160m, about ₹1,523 cr, versus TTM ₹396 cr</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Line 3 qualification, Dr. Reddy&#x27;s relaunch, receivables normalising.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, OneSource</p>
+</article><article class="card" data-co="Emcure">
+<div class="top"><span class="co">Emcure</span><span class="when">Reviews over the next few quarters</span></div>
+<h3>Lenacapavir reviews and Europe launches</h3>
+<p class="head">FY27 revenue growth guide raised to above 20% from mid-teens. Lenacapavir is not quantified.</p>
+<p class="what">Dossiers filed with WHO and the US FDA. Treprostinil in Europe and Amphotericin B across 20 countries. Emcure is also Dr. Reddy&#x27;s Canada partner for semaglutide.</p>
+<table><tr><td class="m">Revenue</td><td>FY27 growth above 20%</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> WHO prequalification and ARV order flow.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Emcure</p>
+</article><article class="card" data-co="Alkem">
+<div class="top"><span class="co">Alkem</span><span class="when">Site status open; Enzene breakeven in 1.5 to 2 years</span></div>
+<h3>US site remediation and Enzene breakeven</h3>
+<p class="head">US stays mid-single-digit while approvals are stalled. Occlutech and Enzene together cost about 100 bps of margin; core pharma margin was about 26% in Q2.</p>
+<p class="what">New product approvals from the remediating site are on hold.</p>
+<table><tr><td class="m">EBITDA</td><td>About 100 bps margin drag from Occlutech (about 80 bps) and Enzene</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> FDA re-inspection, any warning-letter news.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Alkem</p>
+</article><h2>Next 90 days</h2><article class="card" data-co="Aurobindo">
+<div class="top"><span class="co">Aurobindo</span><span class="when">Q3 and Q4 FY27</span></div>
+<h3>FY27 guidance delivery</h3>
+<p class="head">Guide is EBITDA above ₹8,000 cr against TTM ₹7,563 cr, so at least +6%. Margin target is 22%-plus in FY28.</p>
+<p class="what">Double-digit revenue growth, EBITDA margin above 21%, with upside from CuraTeQ biosimilars and Eugia injectables.</p>
+<table><tr><td class="m">EBITDA</td><td>Above ₹8,000 cr in FY27 versus ₹7,563 cr TTM</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Q3 margin versus 21%.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Aurobindo</p>
+</article><article class="card" data-co="Piramal Pharma">
+<div class="top"><span class="co">Piramal Pharma</span><span class="when">FY27 result</span></div>
+<h3>Return to a positive full-year PAT</h3>
+<p class="head">TTM PAT is about -₹209 cr. Management expects FY27 to end with a positive P&amp;L and raised growth guidance to 19-20%.</p>
+<p class="what">Q2 was profitable. CDMO, complex generics, and Kenalog drive H2.</p>
+<table><tr><td class="m">PAT</td><td>FY27 positive versus TTM about -₹209 cr</td><td><span class="chip" style="--c:#257de0">Guided</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Q3 PAT and net debt.</p>
+<p class="src">Sources: CNBC-TV18, 27-28 Oct 2026; Financial Express interview, 28 Oct 2026</p>
+</article><article class="card" data-co="Sector">
+<div class="top"><span class="co">Sector</span><span class="when">Typically late Jan to mid Feb; StockScans has no dates yet</span></div>
+<h3>Q3 FY27 results season</h3>
+<p class="head">This is where most H2-loaded guides are tested: Biocon, Cipla US, DRL pens, Zydus margin, Lupin Tolvaptan.</p>
+<p class="what">Dates will be added as boards announce them.</p>
+<table><tr><td class="m">All</td><td>See each name</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Results calendar on StockScans.</p>
+<p class="src">Sources: StockScans results calendar</p>
+</article><article class="card" data-co="Dr. Reddy&#x27;s">
+<div class="top"><span class="co">Dr. Reddy&#x27;s</span><span class="when">Feb to Mar 2027</span></div>
+<h3>Abatacept: subcutaneous filing</h3>
+<p class="head">Matters for FY29 more than FY28. Not in my FY28E numbers.</p>
+<p class="what">Subcutaneous filing follows the IV approval. Europe follows the US shortly after IV launch.</p>
+<table><tr><td class="m">All</td><td>Not quantified by management; not in my FY28E</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Filing confirmation; timing of the EU filing.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Dr. Reddy&#x27;s</p>
+</article><article class="card" data-co="Zydus">
+<div class="top"><span class="co">Zydus</span><span class="when">Mar to May 2027 (Bernstein, media)</span></div>
+<h3>Saroglitazar: US resubmission after CRL</h3>
+<p class="head">Launch spend costs about 150 bps of margin (about ₹120 cr in Q2). Revenue upside is not quantified.</p>
+<p class="what">CRL on 26 Nov 2026. Management still guides Q3 and Q4 margins to stay near 24% because Saroglitazar spend rises.</p>
+<table><tr><td class="m">EBITDA</td><td>Launch spend about 150 bps of margin, about ₹120 cr in Q2 (₹7,910 cr revenue)</td><td><span class="chip" style="--c:#f47230">Derived</span></td></tr><tr><td class="m">Revenue</td><td>No management figure</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Resubmission date and FDA class; any change to the 24% margin guide.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Zydus; News on the 26 Nov 2026 CRL</p>
+</article><h2>Later</h2><article class="card" data-co="Zydus">
+<div class="top"><span class="co">Zydus</span><span class="when">Sep to Oct 2027</span></div>
+<h3>Generic palbociclib (Ibrance) US launch</h3>
+<p class="head">Falls in FY28 H2. Management has not quantified it; the FY28 guide comes on the Q4 call.</p>
+<p class="what">Management&#x27;s estimate is a Sep to Oct 2027 launch.</p>
+<table><tr><td class="m">All</td><td>Not quantified</td><td><span class="chip" style="--c:#878787">Not quantified</span></td></tr></table>
+<p class="watch"><b>Watch:</b> Paediatric exclusivity outcome; FY28 guidance on the Q4 FY27 call.</p>
+<p class="src">Sources: StockScans Q2 FY27 concall, Zydus</p>
+</article>
+</main>
+<script>
+document.getElementById('co').addEventListener('change',function(){var v=this.value;document.querySelectorAll('.card').forEach(function(c){c.style.display=(!v||c.dataset.co===v)?'':'none';});});
+</script></body></html>

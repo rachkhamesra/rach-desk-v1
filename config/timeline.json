@@ -1,5 +1,5 @@
 {
- "covered_pr": 115,
+ "covered_pr": 116,
  "phases": [
   {
    "key": "foundation",
@@ -884,7 +884,19 @@
    "title": "Quarterly results shrunk to a side panel",
    "what": "The four quarterly charts moved from a full-width block under the price charts to a compact 2×2 panel in the right-hand column, beside the price chart. Bars carry no value labels; grid lines give the scale, and hovering or tapping a bar shows that quarter's figure, its change from a year earlier, and the EBITDA margin.",
    "insight": "The block had been taller than 700 px on a desktop screen and pushed Call Intelligence out of view; the side panel is about 275 px tall, so all four charts are visible next to the price chart."
-  }
+  },
+ {
+  "date": "2026-12-19",
+  "phase": "efficiency",
+  "kind": "added",
+  "tab": "Catalysts (new page at /catalysts)",
+  "prs": [
+   116
+  ],
+  "title": "Pharma catalyst tracker",
+  "what": "A separate page listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data and the page.",
+  "insight": "First edition has 18 catalysts. The page is copied into the Pages build by one new workflow step and is not covered by the password lock, so it is public even when SITE_LOCK is on."
+ }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
 }
