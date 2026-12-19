@@ -1,5 +1,5 @@
 {
- "covered_pr": 117,
+ "covered_pr": 116,
  "phases": [
   {
    "key": "foundation",
@@ -885,19 +885,31 @@
    "what": "The four quarterly charts moved from a full-width block under the price charts to a compact 2×2 panel in the right-hand column, beside the price chart. Bars carry no value labels; grid lines give the scale, and hovering or tapping a bar shows that quarter's figure, its change from a year earlier, and the EBITDA margin.",
    "insight": "The block had been taller than 700 px on a desktop screen and pushed Call Intelligence out of view; the side panel is about 275 px tall, so all four charts are visible next to the price chart."
   },
- {
-  "date": "2026-12-19",
-  "phase": "efficiency",
-  "kind": "added",
-  "tab": "Catalysts (new tab; also a page at /catalysts)",
-  "prs": [
-   116,
-   117
-  ],
-  "title": "Pharma catalyst tracker",
-  "what": "A new Catalysts tab (the same content is also a standalone page at /catalysts) listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data, the page and an emailed summary where colour shows direction: green tailwind, red headwind.",
-  "insight": "First edition has 18 catalysts. The page is copied into the Pages build by one new workflow step and is not covered by the password lock, so it is public even when SITE_LOCK is on. The tab shows that page in a frame, so it only fills in after the catalyst page has been deployed."
- }
+  {
+   "date": "2026-12-19",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "Catalysts (new tab; also a page at /catalysts)",
+   "prs": [
+    116,
+    117
+   ],
+   "title": "Pharma catalyst tracker",
+   "what": "A new Catalysts tab (the same content is also a standalone page at /catalysts) listing dated catalysts for Indian pharma names above 30,000 cr, each with its FY28E effect on revenue, EBITDA or PAT, tagged guided, derived, analyst or not quantified. A weekly scheduled run updates the data, the page and an emailed summary where colour shows direction: green tailwind, red headwind.",
+   "insight": "First edition has 18 catalysts. The page is copied into the Pages build by one new workflow step and is not covered by the password lock, so it is public even when SITE_LOCK is on. The tab shows that page in a frame, so it only fills in after the catalyst page has been deployed."
+  },
+  {
+   "date": "2026-12-19",
+   "phase": "efficiency",
+   "kind": "removed",
+   "tab": "All tabs",
+   "prs": [
+    116
+   ],
+   "title": "Tabs renamed; Call Library, Peer Radar and Timeline switched off",
+   "what": "Technical Patterns is now Technicals, Cash Accumulation is Accumulation, and Alternative Data is Alternatives. Call Library (with Guidance Shifts and Upcoming Results), Peer Radar and Timeline are switched off and listed at the bottom of the page as tabs that can be enabled if needed.",
+   "insight": "The tab bar drops from 11 tabs to 8. Switched-off tabs are not built, so the page is lighter; call summaries still show on each stock's page, and upcoming-result flags still show on each stock's page."
+  }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
 }

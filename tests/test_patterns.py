@@ -92,10 +92,10 @@ def test_the_tab_has_three_subtabs_with_rules_filters_tables_and_charts():
 
 
 def test_signal_confluence_is_archived_and_credit_desk_renamed():
-    assert "signals" in webpage.ARCHIVED_TABS
-    html = webpage.render.__doc__ or ""
+    assert {"signals", "calls", "credit", "timeline"} <= webpage.ARCHIVED_TABS
     import inspect; src = inspect.getsource(webpage.render)
-    assert "PEER RADAR" in src and "TECHNICAL PATTERNS" in src and "k not in archived" in src
+    assert "PEER RADAR" in src and '"TECHNICALS"' in src and '"ACCUMULATION"' in src and '"ALTERNATIVES"' in src and "k not in archived" in src
+    assert "These tabs can be enabled if needed." in src
 
 
 def test_a_flat_level_touched_only_twice_is_not_enough():
@@ -154,7 +154,7 @@ def test_every_screen_that_flags_a_stock_is_listed_for_its_page():
     M["breakout_bases"] = pd.DataFrame([dict(sym="ASC", stage="near")]); M["high52"] = pd.DataFrame([dict(sym="ASC", close_from_high=-1.5)])
     out = webpage.screen_flags(M)
     labels = [f["l"] for f in out["ASC"]["fl"]]
-    assert any(l.startswith("ASCENDING TRIANGLE · DAILY") for l in labels) and "SHORT IDEAS · LAGGARDS" in labels and "CASH ACCUMULATION · CONFIRMED" in labels
+    assert any(l.startswith("ASCENDING TRIANGLE · DAILY") for l in labels) and "SHORT IDEAS · LAGGARDS" in labels and "ACCUMULATION · CONFIRMED" in labels
     assert "BREAKOUT BASE · NEAR" in labels and "52-WEEK HIGH" in labels
     pat = [f for f in out["ASC"]["fl"] if f["g"] == "pattern"][0]; assert pat["tab"] == "patterns" and pat["sub"] == "ascending" and pat["tf"] == "daily" and pat["d"]
     g = out["ASC"]["pt"][0]; assert g["tf"] == "d" and g["k"] == "ascending" and len(g["lines"]) == 2 and g["th"] and g["tg"] > 0        # geometry for the side-panel chart

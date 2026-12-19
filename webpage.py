@@ -9,7 +9,7 @@ import metrics
 from guidance import validated_changes
 import outlook
 
-ARCHIVED_TABS = {"signals"}     # tab keys switched off. Remove "signals" from this set to bring Signal Confluence back.
+ARCHIVED_TABS = {"signals", "calls", "credit", "timeline"}     # tab keys switched off (not built or shown). Remove a key from this set to bring that tab back.
 MINUS = "\u2212"
 esc = html.escape
 
@@ -470,7 +470,7 @@ def tab_today(M):
                 + f'. <b>{len(newshort)}</b> stocks are newly flagged as short ideas and <b>{0 if newcash is None else len(newcash)}</b> began cash accumulation.')
     tile = lambda big, lab, cls="": f'<div class="tdtile"><b class="{cls}">{big}</b><span>{lab}</span></div>'
     tiles = (tile(pc(nchg, 2) if nchg is not None else "–", "NIFTY TODAY", "pup" if (nchg or 0) >= 0 else "pdn") + tile(str(len(ups)), "HIGH-DELIVERY BREAKOUTS", "pup") + tile(str(len(downs)), "HIGH-DELIVERY BREAKDOWNS", "pdn")
-             + tile(str(len(newshort)), "NEW SHORT IDEAS") + tile("–" if newcash is None else str(len(newcash)), "NEW CASH ACCUMULATION") + tile("–" if fresh is None else str(len(fresh)), "FRESH BASES"))
+             + tile(str(len(newshort)), "NEW SHORT IDEAS") + tile("–" if newcash is None else str(len(newcash)), "NEW ACCUMULATION") + tile("–" if fresh is None else str(len(fresh)), "FRESH BASES"))
     hero = (f'<section class="tdhero"><div class="tdkick">{date:%A · %d %B %Y}</div><h1>What is moving<br>in the market.</h1><p class="tdlead">{headline}</p>{regime_banner(M)}<div class="tdtiles">{tiles}</div><div id="td-visit" class="tdvisit"></div></section>')
 
     clus = cluster_html(M, limit=5, charts=3)
@@ -550,7 +550,7 @@ def tab_today(M):
     if avail:
         s_, c = avail[0]; a = c["analysis"]; lab = outlook.classify(a, ()).get("label", "")
         pts = a.get("next_quarter_outlook") or []; pt = pts[0] if pts else None; foc = (a.get("analyst_focus") or [None])[0]; risk = (a.get("key_risks") or [None])[0]
-        call_html = ('<section class="tdsec"><div class="tdsech"><h2>From a call</h2><a class="tdlink" data-go="calls">OPEN THE CALL LIBRARY →</a></div>'
+        call_html = ('<section class="tdsec"><div class="tdsech"><h2>From a call</h2>' + ('' if "calls" in ARCHIVED_TABS else '<a class="tdlink" data-go="calls">OPEN THE CALL LIBRARY →</a>') + '</div>'
                      f'<div class="tdcall"><div class="tdcallh"><h3>{stk(s_, M)} <span class="mut">{esc(c.get("company_name", ""))}</span></h3><span class="tdlab">{esc(a.get("call_period", ""))} · {esc(lab.upper())}</span></div>'
                      + (f'<blockquote><b>{esc(pt["topic"])}</b><br>{esc(pt.get("summary", ""))}<cite>{esc(pt.get("speaker", ""))}, {esc(pt.get("role", ""))}</cite></blockquote>' if pt else "")
                      + '<div class="tdcallf">' + (f'<div><span class="tdlab">ANALYSTS PRESSED ON</span>{esc(foc["topic"])}</div>' if foc else "") + (f'<div><span class="tdlab">KEY RISK</span>{esc(risk)}</div>' if risk else "") + '</div></div></section>')
@@ -562,7 +562,7 @@ def tab_today(M):
     morebr = [f'{stk(r["sym"], M)} <span class="mut">{kinds[k].title()} · {tf} · {r["brk_ratio"]:.1f}×</span>' for r, tf, k in br[:40] if r["sym"] not in [f["s"] for f in focus]][:14]
     rest = ('<section class="tdsec"><div class="tdsech"><h2>Also new today</h2></div><div class="tdrest">'
             f'<div><span class="tdlab">MORE HIGH-DELIVERY BREAKS</span><p>{pills(morebr) or "<span class=mut>None today.</span>"}</p><a class="tdlink" data-go="patterns">ALL OF THEM →</a></div>'
-            f'<div><span class="tdlab">NEW CASH ACCUMULATION</span><p>{pills(cashp) or "<span class=mut>None today.</span>"}</p><a class="tdlink" data-go="cash">OPEN →</a></div>'
+            f'<div><span class="tdlab">NEW ACCUMULATION</span><p>{pills(cashp) or "<span class=mut>None today.</span>"}</p><a class="tdlink" data-go="cash">OPEN →</a></div>'
             f'<div><span class="tdlab">FRESH BREAKOUT BASES</span><p>{pills(basep) or "<span class=mut>None today.</span>"}</p><a class="tdlink" data-go="patterns">OPEN →</a></div>'
             '<div><span class="tdlab">YOUR WATCHLIST</span><div id="today-wl" class="ptwl"></div></div></div></section>')
     return f'<div class="today">{hero}{focus_html}{act_html}{short_html}{rd_html}{clus_html}{call_html}{rest}</div>'
@@ -651,7 +651,7 @@ def tab_cash_accumulation(M):
         return table(head, rows, "cashwatch") if rows else f'<div class="card rempty">{empty_text}</div>'
     confirmed = block(M["cash_accumulation"], "No F&amp;O stocks currently meet the confirmed setup or its two-session cooldown.")
     tracking = block(M["cash_tracking"], "No below-MA F&amp;O tracking candidates currently qualify or remain in cooldown.")
-    return ('<h2>Cash Accumulation Watch</h2><div class="subl">F&amp;O · PRICE STRENGTH + DELIVERY + FALLING OI</div>'
+    return ('<h2>Accumulation Watch</h2><div class="subl">F&amp;O · PRICE STRENGTH + DELIVERY + FALLING OI</div>'
             f'<p class="desc">A qualifying day closes higher and above the {" / ".join(str(n) for n in M["cash_mas"])}-day averages, with delivered shares above the prior 20-session average and total SSF OI falling. '
             f'Both lists require at least {metrics.CASH_MIN_DAYS} setup days. Setup Days counts qualifying sessions in the current episode; a pause remains visible for two trading sessions and resumes the same episode if the signal returns.</p>'
             '<h3 class="cashsub">CONFIRMED · ABOVE ALL ACTIVE AVERAGES</h3>' + confirmed +
@@ -1147,7 +1147,7 @@ def screen_flags(M):
             add(r.sym, g="short", l=f'SHORT IDEAS · {v["title"]}', t="down", tab="patterns", sub="shorts", sub2=key, d=(f'broke the 200-day average {int(r.days)} sessions ago on {r.brk_ratio:.1f}× delivery, fell {abs(r.depth):.0f}% under it, now {r.dist:+.1f}% from it' if key == "retest" else f'flagged {int(r.days)} session{"s" if r.days != 1 else ""}'), ev="NEW" if getattr(r, "new", False) else None)
     for df, lab, tn in ((M.get("cash_accumulation"), "CONFIRMED", "up"), (M.get("cash_tracking"), "TRACKING", "near")):
         for r in (df.itertuples() if df is not None and len(df) else []):
-            add(r.sym, g="cash", l=f"CASH ACCUMULATION · {lab}", t=tn, tab="cash", sub="", d=f"{int(r.days)} setup days · delivery {r.ratio:.2f}× its 20-day average", ev="NEW" if getattr(r, "new", False) else None)
+            add(r.sym, g="cash", l=f"ACCUMULATION · {lab}", t=tn, tab="cash", sub="", d=f"{int(r.days)} setup days · delivery {r.ratio:.2f}× its 20-day average", ev="NEW" if getattr(r, "new", False) else None)
     for r in (M["breakout_bases"].itertuples() if len(M.get("breakout_bases", [])) else []):
         add(r.sym, g="base", l=f"BREAKOUT BASE · {str(r.stage).upper()}", t="up" if str(r.stage) == "fresh" else "near", tab="patterns", sub="bases", d="")
     for r in (M["high52"].itertuples() if len(M.get("high52", [])) else []):
@@ -1288,7 +1288,7 @@ def tab_upcoming_results(M):
 
 
 def tab_alt_data(M):
-    head = ('<h2>Alternative Data<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">WEATHER AND POWER · DEMAND SIGNALS OUTSIDE THE EXCHANGE FEEDS</div>')
+    head = ('<h2>Alternatives<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">WEATHER AND POWER · DEMAND SIGNALS OUTSIDE THE EXCHANGE FEEDS</div>')
     temp = ('<p class="desc">A read on cooling and heating demand for consumer durables (ACs, coolers, fans, heaters, geysers) from how 25 large cities are running against their own history; six of them are charted below. '
             'Each city is compared with the same days of the last two years and with its 1991–2020 normal. North, East, West and South are simple averages of their cities, not weighted by population or sales.</p>'
             '<div class="expnote"><b>Read with care.</b> Values are ERA5 model grid-cell estimates from Open-Meteo, not weather-station readings, and can differ from IMD by a degree or so, especially on the coast. '
@@ -1713,7 +1713,7 @@ def tab_ranges(M):
 
 def tab_patterns(M):
     P = M.get("patterns") or {}
-    head = '<h2>Technical Patterns<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">TRIANGLES AND RECTANGLES FROM SWING HIGHS AND LOWS · BREAKOUT BASES · SHORT IDEAS</div>'
+    head = '<h2>Technicals<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">TRIANGLES AND RECTANGLES FROM SWING HIGHS AND LOWS · BREAKOUT BASES · SHORT IDEAS</div>'
     note = ('<div class="expnote"><b>Read with care.</b> A rule-based reading of the chart, not a forecast. Patterns are found on adjusted prices, on daily candles and again, with the same rules, on weekly candles, for the top-1,000 shares that trade at least ₹2 crore a day; '
             'the lines are drawn through swing points by a fixed rule, so another analyst may draw them differently. Many patterns resolve the other way, and a break on thin delivery often fails. On simulated random price paths these same rules still find a pattern in about four paths in ten, so a pattern on its own is weak evidence: read it with the delivery on the break and the stock\'s sector. '
             'The longest patterns are limited by the price history the desk holds. Each table is headed by a replay of how past fresh breaks of that pattern went, high-delivery breaks first (see its caveats): the results differ a good deal by pattern and timeframe, and some show no edge at all. Not investment advice.</div>')
@@ -1885,10 +1885,10 @@ def render(M, asof_text):
         return "".join(f'<div class="uview" data-u="{k}"{("" if k == "top1000" else " hidden")}>{fn(M, allowed=M["memberships"][k])}</div>' for k, _ in choices)
     archived = ARCHIVED_TABS                                   # tabs kept in the code but not shown or built; see README to bring one back
     candidates = [("today", "TODAY", lambda: tab_today(M)), ("stocks", "STOCKS", lambda: tab_stocks(M)), ("high52", "52W HIGHS", lambda: tab_52w_highs(M)),
-                  ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICAL PATTERNS", lambda: tab_patterns(M)),
-                  ("cash", "CASH ACCUMULATION", lambda: tab_cash_accumulation(M)), ("calls", "CALL LIBRARY", lambda: tab_calls(M)),
+                  ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICALS", lambda: tab_patterns(M)),
+                  ("cash", "ACCUMULATION", lambda: tab_cash_accumulation(M)), ("calls", "CALL LIBRARY", lambda: tab_calls(M)),
                   ("exchange", "EXCHANGE TRACKER", lambda: tab_exchange(M)), ("credit", "PEER RADAR", lambda: tab_credit(M)),
-                  ("alt", "ALTERNATIVE DATA", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
+                  ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
     nav = "".join(f'<button class="tab{" on" if i == 0 else ""}{" exp" if k in ("alt", "shorts", "patterns") else ""}" data-t="{k}"{" title=\"Experimental\"" if k in ("alt", "shorts", "patterns") else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
@@ -1897,7 +1897,10 @@ def render(M, asof_text):
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
     opts = "".join(f'<option value="{k}">{label}</option>' for k, label in choices)
     head = (f'<header><div class="brand">RACHIT’S MARKET LENS</div><div class="headright"><select id="universe" aria-label="Stock universe">{opts}</select><div class="meta">{asof_text}<br><span class="mut">{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE + BSE delivery</span></div></div></header>')
-    foot = '<footer>Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
+    names = {k: lbl for k, lbl, _ in candidates}
+    off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
+    off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
+    foot = off_note + '<footer>Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
     return (HTML.replace("%%CSS%%", CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
             .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%JS%%", JS).replace("%%TITLE%%", f"Rachit’s Market Lens · {M['dates'][-1]:%d %b %Y}"))
 
@@ -1918,7 +1921,7 @@ header{display:flex;justify-content:space-between;gap:12px;align-items:center;pa
 .tabs{display:flex;gap:3px;padding:5px 14px;border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
 .tab{font:600 11px var(--sans);letter-spacing:.08em;color:var(--mut);background:none;border:0;padding:8px 12px;cursor:pointer;white-space:nowrap}
 .tab.on{background:#f4f4f0;color:#0a0a0a}.tab:focus-visible,.seg:focus-visible,#mx:focus-visible{outline:2px solid var(--am);outline-offset:2px}
-main{max-width:1500px;margin:0 auto;padding:4px 16px 40px}
+main{max-width:1500px;margin:0 auto;padding:4px 16px 40px}.offtabs{margin:28px 0 0;padding:10px 12px;border-top:1px solid var(--line);color:var(--mut);font-size:11.5px;letter-spacing:.02em}.offtabs b{color:var(--ink);font-size:10.5px;letter-spacing:.1em;margin-right:6px}
 h2{font-size:23px;line-height:1.1;margin:20px 0 4px;font-weight:800;letter-spacing:-.01em}h2 .sub,.subl{font:600 11px var(--sans);letter-spacing:.1em;color:var(--mut);margin-left:8px}.subl{margin:0 0 8px}
 .desc{color:#9a9a94;font-size:13px;line-height:1.45;max-width:1100px;margin:4px 0 11px}.desc b{color:var(--ink)}
 .card,.tw{background:var(--panel);border-top:3px solid #f4f4f0}.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}.card .tw{border-top:0}
