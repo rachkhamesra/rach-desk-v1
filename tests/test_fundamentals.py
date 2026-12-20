@@ -46,3 +46,9 @@ def test_shipped_lender_file_matches_the_no_ebitda_stocks():
     d = F.load()
     no_e = {k for k, v in d.items() if k != "_asof" and v["e"] is None}
     assert {k for k, v in d.items() if k != "_asof" and v.get("lend")} == no_e
+
+
+def test_shipped_files_list_each_stock_once():
+    for p in (F.PATH, F.LENDERS):
+        syms = [l.split("|")[0] for l in open(p, encoding="utf-8") if l.strip() and not l.startswith("#")]
+        assert len(syms) == len(set(syms)), p
