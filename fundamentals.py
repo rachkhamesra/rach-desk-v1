@@ -1,4 +1,4 @@
-"""Quarterly results (revenue, EBITDA, PAT, EPS) for the F&O stocks, read from config/fundamentals_q.txt.
+"""Quarterly results (revenue, EBITDA, PAT, EPS) for the F&O stocks and every company above Rs 50,000 crore, read from config/fundamentals_q.txt.
 
 The file is pulled by hand from StockScans for now; see its header for the format. Each stock gets the last eight
 quarters, oldest first, for the four bar charts under its price charts.

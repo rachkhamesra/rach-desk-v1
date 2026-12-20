@@ -1,5 +1,5 @@
 {
- "covered_pr": 120,
+ "covered_pr": 121,
  "phases": [
   {
    "key": "foundation",
@@ -921,6 +921,18 @@
    "title": "Upcoming Results and Guidance Shifts move to Catalysts",
    "what": "The Catalysts tab now has three views: Pharma (the catalyst tracker), Upcoming Results and Guidance Shifts. The last two came from the Call Library, which is switched off.",
    "insight": "Switching off the Call Library had taken the result calendar and the guidance-change list off the page with it; they are back under the tab about upcoming events."
+  },
+  {
+   "date": "2026-12-20",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Stocks",
+   "prs": [
+    121
+   ],
+   "title": "Quarterly results charts for every company above ₹50,000 crore",
+   "what": "The revenue, EBITDA (or ROE), PAT and EPS charts on stock pages now cover the 41 companies above ₹50,000 crore market cap that are not in F&O, such as Tata Capital, LG Electronics, MRF, Bharti Hexacom and Lenskart. 259 stocks now have the panel.",
+   "insight": "StockScans listed 212 companies above ₹50,000 crore; 171 were already covered as F&O stocks. Recent listings have fewer than eight quarters (Mahanadi Coalfields has two), and their charts show only what has been reported."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
