@@ -1,5 +1,5 @@
 {
- "covered_pr": 121,
+ "covered_pr": 122,
  "phases": [
   {
    "key": "foundation",
@@ -933,6 +933,18 @@
    "title": "Quarterly results charts for every company above ₹50,000 crore",
    "what": "The revenue, EBITDA (or ROE), PAT and EPS charts on stock pages now cover the 41 companies above ₹50,000 crore market cap that are not in F&O, such as Tata Capital, LG Electronics, MRF, Bharti Hexacom and Lenskart. 259 stocks now have the panel.",
    "insight": "StockScans listed 212 companies above ₹50,000 crore; 171 were already covered as F&O stocks. Recent listings have fewer than eight quarters (Mahanadi Coalfields has two), and their charts show only what has been reported."
+  },
+  {
+   "date": "2026-12-20",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Stocks",
+   "prs": [
+    122
+   ],
+   "title": "Quarterly results charts down to ₹25,000 crore",
+   "what": "The quarterly results panel now also covers the 73 companies between ₹25,000 and ₹50,000 crore market cap that are not F&O stocks, such as Sundaram Finance, HDB Financial, Emcure, KPR Mill and IRCTC. 332 stocks now have it.",
+   "insight": "StockScans listed 113 companies in that band; 33 were already F&O stocks, six are REITs or InvITs (left out) and Encube Ethicals has no quarterly results on StockScans. Ten are lenders or insurers and show ROE instead of EBITDA."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
