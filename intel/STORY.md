@@ -9,7 +9,7 @@ Written by `python intel.py` from `intel/days/*.json`. Do not edit by hand: chan
 ### Bank cyber attacks (`bank-cyber`)
 Affects: Private banks, PSU banks
 
-- **2026-12-28, builds on:** At least nine banks and a life insurer have now reported incidents. Axis says services were unaffected; Bank of India flagged compromised customer credentials and fell up to 5%. City Union Bank and IndusInd both plan to spend more next year.
+- **2026-12-28, builds on:** At least nine banks and a life insurer have reported incidents. The finance ministry asked state-owned banks to review defences and recovery plans. Bank of India closed 3% lower after flagging a breach. City Union Bank and IndusInd both plan to spend more next year.
 - **2026-12-26, builds on:** A Zee Business panel cited Punjab National Bank setting aside ₹700–800 crore for cybersecurity in 2026–27 and Kotak doubling its spend to ₹600 crore, and asked whether the money is buying protection.
 - **2026-12-24, builds on:** IndusInd's chief calls cybersecurity the bank's biggest challenge and plans to add staff for it in 2026 and 2027.
 - **2026-12-23, new:** Fractal Analytics says AI-powered attacks are pushing every company to spend more on security, only part of it from existing technology budgets.
@@ -22,7 +22,7 @@ Affects: IT services, Flexible offices, Hiring platforms
 ### Gold loans under falling gold (`gold-loans`)
 Affects: Gold-loan lenders, Private banks
 
-- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74%, bad loans are about 0.03–0.04%, and it expects fewer auctions in 2026 than in 2025. It would act if gold fell another 10–12%.
+- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.
 - **2026-12-24, builds on:** A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.
 - **2026-12-23, new:** Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.
 
@@ -37,7 +37,7 @@ Affects: Microfinance lenders, Sugar and ethanol
 ### Deposits and tight liquidity (`deposits`)
 Affects: Private banks, PSU banks
 
-- **2026-12-28, builds on:** The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. An RBI report shows banks leaning more on certificates of deposit. IndusInd says it will need to raise capital within 6–12 months.
+- **2026-12-28, builds on:** The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. The finance ministry asked state-owned banks to keep credit flowing; lenders say it is normal. Banks are leaning more on certificates of deposit. IndusInd will need to raise capital within 6–12 months.
 - **2026-12-24, builds on:** IndusInd: deposits are the main limit on lending, and the FCNR money that helped this year will be missing in FY28. Industry credit growth seen easing from 20% to 15–16%.
 - **2026-12-23, new:** Northern Arc expects new borrowing to cost 20–25 basis points more and is passing part of it on. Capri Global does not expect its spreads to improve.
 
@@ -56,13 +56,18 @@ Affects: Electronics manufacturing, Oil importers
 - **2026-12-24, goes against:** Escorts Kubota expects cost inflation to soften from Q4 FY27 and prices to fall in FY28, with margins back in double digits within two to three quarters. Blue Dart still has jet-fuel costs squeezing margins.
 - **2026-12-23, new:** Gulf Oil Lubricants says cost pressure could last two more quarters, with relief depending on crude settling at $80–85. Gopal Snacks is getting relief: palm oil is down from ₹150 to ₹125–130 a kg.
 
+### Tata Trusts dispute (`tata-control`)
+Affects: Tata group companies
+
+- **2026-12-28, new:** Maharashtra's charity regulator gave the two main Tata trusts until 15 January to settle their differences or face legal action. They own 51.54% of Tata Sons, whose annual meeting, leadership and possible listing are held up.
+
 ## Day by day
 
-### 2026-12-28: Nine banks hit by cyber incidents in two weeks, and the bill for security is rising
+### 2026-12-28: Nine banks hit by cyber incidents in two weeks, and the government steps in
 
-Axis Bank became the latest lender to report a cyber incident; the Economic Times counts at least nine banks and a life insurer in just over two weeks. City Union Bank says technology could go from 10–12% of its costs to 20% next year, and IndusInd will also spend more. This lands as cash is tight: the banking system was short ₹3.53 lakh crore on Sunday, near the record.
+Axis Bank became the latest lender to report a cyber incident; the Economic Times counts at least nine banks and a life insurer in just over two weeks. On Monday the finance ministry told state-owned banks to review their defences, and the RBI is studying continuous cyber checks. City Union Bank says technology could go from 10–12% of its costs to 20% next year.
 
-The new worry is Washington. A US review of white-collar offshoring could make companies pause new Indian offices; Awfis, which earns 24% of its revenue from them, expects a blip of about 90 days. Equirus reads the limits as aimed at US federal contracts, so listed IT firms look less exposed.
+Loan books look healthy: the RBI puts bad loans at 1.5% in September, a multi-decade low. Cash is the strain, with the system short ₹3.53 lakh crore on Sunday. Abroad, a US review of white-collar offshoring could make companies pause new Indian offices; Awfis, which earns 24% of its revenue from them, expects a blip of about 90 days.
 
 The Nifty rose 0.4%, but few stocks joined in: 28.5% trade above their 20-day average, down from 55.6% on 1 December, and 283 are near a one-year low against 131 near a high.
 
@@ -72,11 +77,13 @@ The Nifty rose 0.4%, but few stocks joined in: 28.5% trade above their 20-day av
 - Data-centre suppliers (helped): Bigger capacity plans and orders from cloud companies.
 - IT services and flexible offices (mixed): A pause in new Indian offices is possible; IT stocks recovered by the close.
 - Biogas and ethanol (mixed): Subsidy and assured buying help biogas; scarce maize squeezes ethanol margins.
-- Imported-coal power (helped): The order keeping Tata Power's Mundra plant running now lasts to 31 May 2027.
+- Gold-loan lenders (mixed): City Union Bank reports no stress; IIFL Finance faces a large proposed tax penalty.
 
 Checked or set aside:
 - Tata Power: StockScans' summary gives the Mundra extension as May 2024 and quotes FY24 figures. The company's filing, reported by Mint, says 31 May 2027, so that date is used and the FY24 figures are left out.
 - IT stocks: Business Today had most of the Nifty IT names lower during the day; CNBC-TV18 has them largely higher at the close. The close is used.
+- Cyber count: reports differ. Financial Express says at least eight banks, YourStory calls Axis the 11th financial institution. The Economic Times count is used.
+- VA Tech Wabag: StockScans' summary says a ₹100 crore investment could support $700–800 million of projects. That could not be confirmed, so it is left out.
 
 ### 2026-12-26: Cyient DLM's cut breaks the hope that supply costs are easing
 

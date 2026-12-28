@@ -1,10 +1,10 @@
 {
  "date": "2026-12-28",
  "covers": "28 Dec",
- "headline": "Nine banks hit by cyber incidents in two weeks, and the bill for security is rising",
+ "headline": "Nine banks hit by cyber incidents in two weeks, and the government steps in",
  "story": [
-  "Axis Bank became the latest lender to report a cyber incident; the Economic Times counts at least nine banks and a life insurer in just over two weeks. City Union Bank says technology could go from 10–12% of its costs to 20% next year, and IndusInd will also spend more. This lands as cash is tight: the banking system was short ₹3.53 lakh crore on Sunday, near the record.",
-  "The new worry is Washington. A US review of white-collar offshoring could make companies pause new Indian offices; Awfis, which earns 24% of its revenue from them, expects a blip of about 90 days. Equirus reads the limits as aimed at US federal contracts, so listed IT firms look less exposed.",
+  "Axis Bank became the latest lender to report a cyber incident; the Economic Times counts at least nine banks and a life insurer in just over two weeks. On Monday the finance ministry told state-owned banks to review their defences, and the RBI is studying continuous cyber checks. City Union Bank says technology could go from 10–12% of its costs to 20% next year.",
+  "Loan books look healthy: the RBI puts bad loans at 1.5% in September, a multi-decade low. Cash is the strain, with the system short ₹3.53 lakh crore on Sunday. Abroad, a US review of white-collar offshoring could make companies pause new Indian offices; Awfis, which earns 24% of its revenue from them, expects a blip of about 90 days.",
   "The Nifty rose 0.4%, but few stocks joined in: 28.5% trade above their 20-day average, down from 55.6% on 1 December, and 283 are near a one-year low against 131 near a high."
  ],
  "threads": [
@@ -12,7 +12,7 @@
    "key": "bank-cyber",
    "title": "Bank cyber attacks",
    "stance": "builds",
-   "today": "At least nine banks and a life insurer have now reported incidents. Axis says services were unaffected; Bank of India flagged compromised customer credentials and fell up to 5%. City Union Bank and IndusInd both plan to spend more next year.",
+   "today": "At least nine banks and a life insurer have reported incidents. The finance ministry asked state-owned banks to review defences and recovery plans. Bank of India closed 3% lower after flagging a breach. City Union Bank and IndusInd both plan to spend more next year.",
    "before": "It was a spending question: PNB's ₹700–800 crore and Kotak's ₹600 crore.",
    "before_date": "2026-12-26",
    "industries": [
@@ -25,16 +25,24 @@
      "https://economictimes.indiatimes.com/industry/banking/finance/banking/axis-bank-latest-to-report-cyber-incident-as-attacks-on-financial-institutions-mount/articleshow/137098840.cms"
     ],
     [
-     "Business Standard",
-     "https://www.business-standard.com/markets/news/bank-of-india-shares-fall-5-after-cyber-incident-bank-flags-data-breach-126122800496_1.html"
-    ],
-    [
      "CNBC-TV18",
      "https://www.youtube.com/watch?v=zYhUOc-PAIw"
     ],
     [
      "CNBC-TV18",
      "https://www.youtube.com/watch?v=yEIK2jo4tHk"
+    ],
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/news/govt-asks-psu-banks-to-review-security-preparedness-amidst-rising-cyber-attacks/4421057/"
+    ],
+    [
+     "Business Standard",
+     "https://www.business-standard.com/finance/news/rbi-eyes-continuous-cyber-risk-supervision-govt-reviews-preparedness-126122801203_1.html"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/market/sensex-nifty-end-at-days-highs-after-sharp-recovery-5-reasons-behind-todays-market-rally-20061573.htm"
     ]
    ]
   },
@@ -67,7 +75,7 @@
    "key": "gold-loans",
    "title": "Gold loans under falling gold",
    "stance": "against",
-   "today": "City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74%, bad loans are about 0.03–0.04%, and it expects fewer auctions in 2026 than in 2025. It would act if gold fell another 10–12%.",
+   "today": "City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.",
    "before": "A report had put nearly 28% of gold loans in elevated-risk categories.",
    "before_date": "2026-12-24",
    "industries": [
@@ -78,6 +86,14 @@
     [
      "CNBC-TV18",
      "https://www.youtube.com/watch?v=zYhUOc-PAIw"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/banks/iifl-finance-says-rs-9-292-crore-tax-notice-based-on-aggregation-of-gold-loan-repayments-14112617.html"
+    ],
+    [
+     "Business Standard",
+     "https://www.business-standard.com/companies/news/blackstone-to-proceed-with-iifl-finance-investment-despite-tax-proceedings-126122801148_1.html"
     ]
    ]
   },
@@ -111,7 +127,7 @@
    "key": "deposits",
    "title": "Deposits and tight liquidity",
    "stance": "builds",
-   "today": "The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. An RBI report shows banks leaning more on certificates of deposit. IndusInd says it will need to raise capital within 6–12 months.",
+   "today": "The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. The finance ministry asked state-owned banks to keep credit flowing; lenders say it is normal. Banks are leaning more on certificates of deposit. IndusInd will need to raise capital within 6–12 months.",
    "before": "IndusInd had named deposits as the main limit on lending.",
    "before_date": "2026-12-24",
    "industries": [
@@ -130,6 +146,10 @@
     [
      "CNBC-TV18",
      "https://www.youtube.com/watch?v=yEIK2jo4tHk"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/economy/dfs-reviews-banking-system-liquidity-asks-psbs-to-ensure-uninterrupted-credit-flow-14112662.html"
     ]
    ]
   },
@@ -183,6 +203,25 @@
     [
      "Financial Express",
      "https://www.financialexpress.com/policy/economy-rupee-hits-one-month-low-on-dollar-demand-fpi-outflows-4420871/"
+    ]
+   ]
+  },
+  {
+   "key": "tata-control",
+   "title": "Tata Trusts dispute",
+   "stance": "new",
+   "today": "Maharashtra's charity regulator gave the two main Tata trusts until 15 January to settle their differences or face legal action. They own 51.54% of Tata Sons, whose annual meeting, leadership and possible listing are held up.",
+   "industries": [
+    "Tata group companies"
+   ],
+   "src": [
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/news/charity-commissioner-puts-tata-trusts-on-notice/4420936/"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/companies/news/tata-trusts-given-january-15-deadline-to-end-feud-as-tata-sons-agm-chandrasekaran-s-term-and-ipo-hang-in-balance-11798468484301.html"
     ]
    ]
   }
@@ -245,11 +284,12 @@
    ]
   },
   {
-   "name": "Imported-coal power",
-   "effect": "helped",
-   "why": "The order keeping Tata Power's Mundra plant running now lasts to 31 May 2027.",
+   "name": "Gold-loan lenders",
+   "effect": "mixed",
+   "why": "City Union Bank reports no stress; IIFL Finance faces a large proposed tax penalty.",
    "stocks": [
-    "TATAPOWER"
+    "IIFL",
+    "CUB"
    ]
   }
  ],
@@ -292,6 +332,28 @@
    ]
   },
   {
+   "sym": "IIFL",
+   "company": "IIFL Finance",
+   "said": "Founder Nirmal Jain expects better data to widen small-business lending over five years, with people still checking AI's work.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=R4i8QXLGV9s"
+    ]
+   ]
+  },
+  {
+   "sym": "WABAG",
+   "company": "VA Tech Wabag",
+   "said": "Order book close to ₹20,000 crore; expects 15–20% growth this year, nearer 20%, and margins above 13% by the end of FY27.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=zBZp3nd00e0"
+    ]
+   ]
+  },
+  {
    "sym": "ANANTRAJ",
    "company": "Anant Raj",
    "said": "Demerger filing in 40–50 days, listing hoped for in Q1 next year, one new share for each held.",
@@ -327,7 +389,7 @@
   {
    "sym": "TATAPOWER",
    "company": "Tata Power",
-   "said": "Expects Gujarat's Mundra tariff order in January and at least two more states in January–February.",
+   "said": "Mundra plant's running order now lasts to 31 May 2027; expects Gujarat's tariff order in January and at least two more states by February.",
    "src": [
     [
      "NDTV Profit",
@@ -421,6 +483,10 @@
     [
      "ET Now",
      "https://www.youtube.com/watch?v=E78ZpXhGVfI"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=IErbSoRc5Vg"
     ]
    ]
   },
@@ -449,6 +515,8 @@
  ],
  "checks": [
   "Tata Power: StockScans' summary gives the Mundra extension as May 2024 and quotes FY24 figures. The company's filing, reported by Mint, says 31 May 2027, so that date is used and the FY24 figures are left out.",
-  "IT stocks: Business Today had most of the Nifty IT names lower during the day; CNBC-TV18 has them largely higher at the close. The close is used."
+  "IT stocks: Business Today had most of the Nifty IT names lower during the day; CNBC-TV18 has them largely higher at the close. The close is used.",
+  "Cyber count: reports differ. Financial Express says at least eight banks, YourStory calls Axis the 11th financial institution. The Economic Times count is used.",
+  "VA Tech Wabag: StockScans' summary says a ₹100 crore investment could support $700–800 million of projects. That could not be confirmed, so it is left out."
  ]
 }
