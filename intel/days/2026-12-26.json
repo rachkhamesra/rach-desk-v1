@@ -1,0 +1,211 @@
+{
+ "date": "2026-12-26",
+ "covers": "25–27 Dec",
+ "headline": "Cyient DLM's cut breaks the hope that supply costs are easing",
+ "story": [
+  "Cyient DLM cut its FY27 outlook on Christmas Eve: revenue growth of 20–25% instead of 25–30%, and a margin of 7.5–8% instead of 9–10%. It blamed scarce raw materials and supply disruption, just as Escorts Kubota was telling viewers that costs would ease.",
+  "Bandhan's founder took the calmer side on drought. He expects stress among borrowers to last one quarter, or three to four months at most, because loans have been assessed more carefully."
+ ],
+ "threads": [
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "against",
+   "today": "Cyient DLM cut FY27 growth to 20–25% and margin to 7.5–8%, citing raw-material shortages and supply-chain disruption.",
+   "before": "Escorts Kubota expected inflation to soften from Q4 FY27.",
+   "before_date": "2026-12-24",
+   "industries": [
+    "Electronics manufacturing"
+   ],
+   "src": [
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/cyient-dlm-trims-fy27-growth-margin-outlook-4419097/"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "against",
+   "today": "Bandhan's founder expects drought stress to be short, one quarter or three to four months at most, with established borrowers recovering fastest.",
+   "before": "Bankers feared trouble well into the second half of 2027 if the next monsoon also fails.",
+   "before_date": "2026-12-24",
+   "industries": [
+    "Microfinance lenders"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=OHcgmgd_JBM"
+    ]
+   ]
+  },
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "builds",
+   "today": "A Zee Business panel cited Punjab National Bank setting aside ₹700–800 crore for cybersecurity in 2026–27 and Kotak doubling its spend to ₹600 crore, and asked whether the money is buying protection.",
+   "before": "IndusInd had called it the bank's biggest challenge without a figure.",
+   "before_date": "2026-12-24",
+   "industries": [
+    "Banks"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=VcQ1Kj5p2Ic"
+    ]
+   ]
+  },
+  {
+   "key": "data-centres",
+   "title": "Data-centre build-out",
+   "stance": "builds",
+   "today": "TCS and TPG put a further ₹850 crore into their data-centre venture. An industry body expects data centres to draw 16 GW by 2032.",
+   "before": "Hitachi Energy's range was 10–15 GW in four to five years.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Data centres",
+    "Power equipment"
+   ],
+   "src": [
+    [
+     "Mint",
+     "https://www.livemint.com/companies/news/tcs-tpg-step-up-ai-data-centre-investment-india-it-services-company-hcl-tech-11798173168872.html"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Electronics manufacturing",
+   "effect": "hurt",
+   "why": "Component shortages have reached company guidance.",
+   "stocks": [
+    "CYIENTDLM"
+   ]
+  },
+  {
+   "name": "Microfinance lenders",
+   "effect": "mixed",
+   "why": "Bandhan sees a short dip; the drought area is still wide.",
+   "stocks": [
+    "BANDHANBNK"
+   ]
+  },
+  {
+   "name": "Data centres",
+   "effect": "helped",
+   "why": "Fresh money from TCS and TPG.",
+   "stocks": [
+    "TCS"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "BANDHANBNK",
+   "company": "Bandhan Bank (founder)",
+   "said": "Holding will be sold gradually, only as the insurance business needs capital; no decision on listing the holding company.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=OHcgmgd_JBM"
+    ]
+   ]
+  },
+  {
+   "sym": "POWERINDIA",
+   "company": "Hitachi Energy India",
+   "said": "Repeats its case for a 5–10 year grid cycle; sees five to six interstate HVDC projects in four to five years.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=M6s1C2NiJU8"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=b5mFu6HdF2k"
+    ]
+   ]
+  },
+  {
+   "sym": "ESCORTS",
+   "company": "Escorts Kubota",
+   "said": "20–25% of Kubota tractors sold in Europe are made in India; wants more engineering moved here from Japan.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=22tKPTBYUMs"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=sUuD75sbDxQ"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=IOzFbZWyu1o"
+    ]
+   ]
+  },
+  {
+   "sym": "SHARDACROP",
+   "company": "Sharda Cropchem",
+   "said": "Poor weather has hurt Europe; still sees full-year volume up about 10%.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=dfsagBDJZYY"
+    ]
+   ]
+  },
+  {
+   "sym": "ABSLAMC",
+   "company": "Aditya Birla Sun Life AMC",
+   "said": "Leaning towards IT, insurance, chemicals and banks for 2027; wary of defence and capital-market stocks.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=QY1Y60smQFc"
+    ]
+   ]
+  },
+  {
+   "sym": "UCOBANK",
+   "company": "UCO Bank (former chief)",
+   "said": "Says vendors and third parties are the weak point in bank security and wants boards to test recovery every six months.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=VcQ1Kj5p2Ic"
+    ]
+   ]
+  },
+  {
+   "sym": "IOC",
+   "company": "Indian Oil",
+   "said": "General remarks on energy security and the transition; no guidance.",
+   "src": [
+    [
+     "Business Today",
+     "https://www.youtube.com/watch?v=_MJcj-jNCyw"
+    ]
+   ]
+  },
+  {
+   "sym": "HOTELPOLO",
+   "company": "Hotel Polo Towers",
+   "said": "Repeats its plan to reach about 1,200 rooms.",
+   "src": [
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=qlWnlPngzgs"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  "Three days in one entry: Christmas and the weekend."
+ ]
+}

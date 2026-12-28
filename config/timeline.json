@@ -1,5 +1,5 @@
 {
- "covered_pr": 123,
+ "covered_pr": 124,
  "phases": [
   {
    "key": "foundation",
@@ -957,6 +957,30 @@
    "title": "Technicals rebuilt around a tested bullish and bearish shortlist",
    "what": "Technicals now opens on a shortlist: strong stocks with a fresh upside break, and weak stocks that are rallying or breaking down, each with a small chart. The triangle, rectangle and range lists moved under All Patterns with 8 columns instead of 14 and at most 12 charts each. The note, digest and Nifty banner at the top were removed, and the replay tables are folded under the lists.",
    "insight": "Thirteen signals were replayed over 735 sessions, delisted shares included. Two were enough: 12-month strength and closeness to the 52-week high. Three months on, bullish names beat the average stock by 2.4% (the old default list: 1.0%) and bearish names lagged by 3.4% (old: 1.9%), in both halves of the history. Only half the bullish names beat the average; the gain comes from the bigger winners. Breakdowns in weak F&O stocks tended to rebound in the first month, and the page says so."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "Today",
+   "prs": [
+    124
+   ],
+   "title": "The day's intelligence, with a memory",
+   "what": "Today now carries a written summary of the day's management interviews and news from StockScans: a short story, the industries affected, and each running thread marked as new, building on, or going against what was said on an earlier day. Every day is kept in intel/days, with the running story in intel/STORY.md.",
+   "insight": "The first entry covers 20 interviews from 16 companies on 28 December, set against three stored entries from 23 to 27 December. Checking them turned up two summaries with wrong years, so dates are now checked against the news before they are used."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "removed",
+   "tab": "Catalysts",
+   "prs": [
+    124
+   ],
+   "title": "Guidance Shifts removed",
+   "what": "The Guidance Shifts view is gone from the Catalysts tab, which now has Pharma and Upcoming Results. A stock's own page still shows a guidance change found in its latest call.",
+   "insight": "Taken out at the owner's request."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
