@@ -23,5 +23,5 @@ def test_explanations_in_a_row_share_a_line():
 
 def test_tabs_open_with_a_title_a_line_and_then_buttons():
     import re
-    html = webpage.tab_catalysts({"results": [], "syms": [], "dates": [__import__("pandas").Timestamp("2026-12-28")], "unresolved": []})
+    html = webpage.tab_catalysts({"results": [], "syms": [], "dates": [__import__("pandas").Timestamp("2026-12-28")], "unresolved": [], "memberships": {}, "market_cap_cr": {}})
     assert re.match(r'<h2>Catalysts</h2><div class="subl">[^<]+</div><div class="subtabs"', html)
