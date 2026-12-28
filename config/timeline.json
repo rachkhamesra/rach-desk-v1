@@ -1,5 +1,5 @@
 {
- "covered_pr": 136,
+ "covered_pr": 137,
  "phases": [
   {
    "key": "foundation",
@@ -1259,6 +1259,18 @@
    "title": "One top, one label style",
    "what": "Every tab opens with a title, one line and one row of buttons. Tags such as results dates and Active share one quiet outline, and only something new is filled in. On phones the temperature tables on Alternatives turn sideways, with a column per region.",
    "insight": "The tags came in several colours and competed with the stock names; the season tables ran off the side of a phone."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    137
+   ],
+   "kind": "fixed",
+   "tab": "All tabs",
+   "title": "Level tiles in the phone's More menu",
+   "what": "The four tabs behind More now sit level, and Exchange Tracker is shortened to Exchange in the phone bar.",
+   "insight": "Its two-line name made that tile taller than the rest."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
