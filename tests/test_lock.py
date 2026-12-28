@@ -40,3 +40,10 @@ def test_cli_locks_in_place_removes_audit_csv_and_refuses_twice(tmp_path, monkey
     monkeypatch.delenv("SITE_PASSWORD")
     (tmp_path / "other.html").write_text(PAGE)
     with pytest.raises(SystemExit): lock.main(str(tmp_path / "other.html"))
+
+
+def test_the_site_name_is_the_same_on_the_password_page_and_the_page_itself():
+    import inspect, webpage
+    assert "<title>The Daily Tape</title>" in lock.STUB and "<h1>THE DAILY TAPE</h1>" in lock.STUB
+    src = inspect.getsource(webpage.render)
+    assert '<div class="brand">THE DAILY TAPE</div>' in src and "The Daily Tape · " in src

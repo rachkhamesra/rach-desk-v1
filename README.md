@@ -1,4 +1,4 @@
-# Desk
+# The Daily Tape
 
 A searchable stock screen on GitHub Pages, rebuilt every weekday evening from NSE and BSE end-of-day files.
 

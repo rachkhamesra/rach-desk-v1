@@ -1,5 +1,5 @@
 {
- "covered_pr": 125,
+ "covered_pr": 126,
  "phases": [
   {
    "key": "foundation",
@@ -1005,6 +1005,18 @@
    "title": "Always opens on Today",
    "what": "The page now opens on Today, at the top, on every load. An old link that names a stock only selects that stock in the Stocks tab.",
    "insight": "Clicking a stock used to write its name into the address, so a reload or a saved link opened the Stocks tab instead."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Today",
+   "prs": [
+    126
+   ],
+   "title": "Renamed The Daily Tape",
+   "what": "Rachit's Market Lens is now The Daily Tape, on the page, the browser tab and the password screen.",
+   "insight": "Chosen by the owner: tape is trader talk for price action, and Today now carries a written daily story as well."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
