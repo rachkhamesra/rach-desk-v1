@@ -19,7 +19,7 @@ def test_build_uses_same_weekday_and_monthly_average():
     assert out["monthly"].iloc[-1]["count"] > 0
     assert len(out["commentary"]) == 3
     html = webpage.tab_exchange({"exchange_tracker": out})
-    assert "5D ROLLING PREMIUM TURNOVER" in html
+    assert "Premium turnover, 5-day average" in html
     assert "3M" in html and "6M" in html and "1YR" in html and "2YR" in html
     assert f"{out['weekday'].upper()}S · YTD" in html
     assert html.count('class="exgridline"') == 25
@@ -29,7 +29,7 @@ def test_build_uses_same_weekday_and_monthly_average():
     assert html.count(" hidden>") >= 14 and "AVERAGE ₹" in html and "Average by weekday in this window" in html
     assert "VS YTD AVG" in html
     assert html.index('class="exlayout"') < html.index('class="card excomment"') < html.index('class="exwdwrap"')      # the daily read sits under the first row of charts
-    assert "AVERAGE DAILY PREMIUM TURNOVER" in html
+    assert "Daily average by month" in html
 
 
 def test_exchange_tracker_hub_contains_bse_mcx_and_nse_subtabs():

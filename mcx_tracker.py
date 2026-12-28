@@ -237,7 +237,7 @@ def build(history, prices, expiries=None, asof=None, update_status=""):
     return {"available": True, "asof": last.date, "latest": float(last.premium_turnover_cr), "weekday": weekday,
             "series": h[["date", "premium_turnover_cr", "roll5", "price"]],
             "comparison": comparison[["date", "premium_turnover_cr", "count"]],
-            "comparison_title": f"WEEK {bucket} · {bucket_ranges[bucket]} · BY MONTH",
+            "comparison_title": f"Week {bucket} ({bucket_ranges[bucket]}) by month",
             "comparison_count_label": "MONTHS",
             "comparison_annotation": "VS PRIOR BUCKET AVG",
             "comparison_month_axis": False,

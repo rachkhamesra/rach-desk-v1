@@ -1,5 +1,5 @@
 {
- "covered_pr": 129,
+ "covered_pr": 130,
  "phases": [
   {
    "key": "foundation",
@@ -1113,6 +1113,30 @@
    "title": "Overlapping bars, and a stock list that starts on F&O",
    "what": "The section links on Today now stop below the tab bar instead of covering it. The stock-list dropdown moved from the header to the Stocks search row and starts on F&O; search looks through every stock. A sun or moon icon switches the tone.",
    "insight": "On the current tabs the dropdown only filtered the Stocks list. Its ranks compared a stock's place among all stocks with the size of the chosen list; they now rank within the list."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    130
+   ],
+   "kind": "added",
+   "tab": "Today",
+   "title": "Market strip and price lines",
+   "what": "Four panels open Today: Nifty with its 50-day average, the share of stocks above their 50 and 200-day averages over six months, and how many rose and fell. They replace six number boxes and the Nifty banner; the counts moved into the summary line as links. Short ideas and Stock readouts show a three-month price line beside each name, and Exchange and power moved above the charts.",
+   "insight": "Shows whether the market is moving together or only a few stocks are, which a Nifty number alone hides."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    130
+   ],
+   "kind": "improved",
+   "tab": "All tabs",
+   "title": "One style on every tab",
+   "what": "Every tab shares one typeface, one page width, and the same headings, tables, cards, buttons and dropdowns. Section headings are in sentence case instead of capitals.",
+   "insight": "Numbers, headings and page edges used to change from tab to tab; the shared rules now sit in one block that every tab follows."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
