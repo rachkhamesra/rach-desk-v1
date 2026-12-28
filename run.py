@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import evidence, fundamentals, readout, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
+import evidence, fundamentals, intel, readout, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -82,6 +82,8 @@ def main():
     try: M["technicals"] = technicals.build(M)              # the bullish and bearish shortlist: strength and a fresh trigger agreeing
     except Exception as e: M["technicals"] = None; print(f"technicals shortlist skipped: {type(e).__name__}: {e}")
     M["technical_replay"] = technicals.load_replay()
+    try: M["intel"] = intel.load()                          # the day's intelligence, written to intel/days by the daily StockScans run
+    except Exception as e: M["intel"] = []; print(f"day's intelligence skipped: {type(e).__name__}: {e}")
     try: M["sector_clusters"] = sectors.clusters(M)       # several stocks of one kind of business near a breakout together
     except Exception as e: M["sector_clusters"] = []; print(f"sector clusters skipped: {type(e).__name__}: {e}")
     try: M["ranges"] = ranges.build(M)                      # the stricter rectangle, as a trade (experimental, beside the old rectangle)

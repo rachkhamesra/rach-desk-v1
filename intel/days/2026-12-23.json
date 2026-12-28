@@ -1,0 +1,345 @@
+{
+ "date": "2026-12-23",
+ "covers": "23 Dec",
+ "headline": "Lenders describe the strain from falling gold; power and data-centre suppliers raise their sights",
+ "story": [
+  "Gold has fallen more than 30% from its January peak, and gold lenders were asked about little else. Capri Global said some of its loans have gone from 74% to about 85% of the gold's value and that 3–4% could need part of the gold sold. IIFL Finance called its own margin calls and auctions normal.",
+  "The confident voices sold to the grid and to data centres. Hitachi Energy sees India's data-centre capacity going from about 2 GW to 10–15 GW in four to five years, and Aeroflex raised its FY27 growth target to 70% on cooling equipment for them."
+ ],
+ "threads": [
+  {
+   "key": "gold-loans",
+   "title": "Gold loans under falling gold",
+   "stance": "new",
+   "today": "Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.",
+   "industries": [
+    "Gold-loan lenders"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=rxcXbe1ijqE"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=g54Ae8X31PY"
+    ],
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/industry/banking/finance/nbfcs-may-delay-gold-loan-auctions-by-two-months/articleshow/136961265.cms"
+    ]
+   ]
+  },
+  {
+   "key": "data-centres",
+   "title": "Data-centre build-out",
+   "stance": "new",
+   "today": "Hitachi Energy: data centres are now a high single-digit share of its orders, with capacity seen rising from about 2 GW to 10–15 GW in four to five years. Aeroflex lifted FY27 revenue growth guidance to 70% on liquid-cooling skids.",
+   "industries": [
+    "Power equipment",
+    "Data-centre cooling"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=6yNOzczlLis"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=M_V23lSn-JA"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "new",
+   "today": "Northern Arc flags drought-like conditions in Maharashtra as a risk to microfinance; IIFL Finance says its collection efficiency there has fallen; Gulf Oil calls farm demand soft.",
+   "industries": [
+    "Microfinance lenders",
+    "Farm inputs"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=6vSaEI1gyrE"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=g54Ae8X31PY"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=CylIT-3tUws"
+    ]
+   ]
+  },
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "new",
+   "today": "Fractal Analytics says AI-powered attacks are pushing every company to spend more on security, only part of it from existing technology budgets.",
+   "industries": [
+    "Banks",
+    "IT services"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=lEU5TYn7-JI"
+    ]
+   ]
+  },
+  {
+   "key": "deposits",
+   "title": "Deposits and tight liquidity",
+   "stance": "new",
+   "today": "Northern Arc expects new borrowing to cost 20–25 basis points more and is passing part of it on. Capri Global does not expect its spreads to improve.",
+   "industries": [
+    "Banks",
+    "NBFCs"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=6vSaEI1gyrE"
+    ],
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=rxcXbe1ijqE"
+    ]
+   ]
+  },
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "new",
+   "today": "Gulf Oil Lubricants says cost pressure could last two more quarters, with relief depending on crude settling at $80–85. Gopal Snacks is getting relief: palm oil is down from ₹150 to ₹125–130 a kg.",
+   "industries": [
+    "Lubricants",
+    "Packaged foods"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=CylIT-3tUws"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=F05zPrbV3OY"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Gold-loan lenders",
+   "effect": "hurt",
+   "why": "Collateral is worth less, so more accounts sit near the regulatory limit.",
+   "stocks": [
+    "CGCL",
+    "IIFL"
+   ]
+  },
+  {
+   "name": "Power equipment",
+   "effect": "helped",
+   "why": "Transmission plans run to 2035–36 and Hitachi Energy still sees transformer supply short of demand.",
+   "stocks": [
+    "POWERINDIA"
+   ]
+  },
+  {
+   "name": "Microfinance lenders",
+   "effect": "hurt",
+   "why": "Drought in Maharashtra is starting to show in collections.",
+   "stocks": [
+    "NORTHARC",
+    "SVATANTRA"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "CGCL",
+   "company": "Capri Global Capital",
+   "said": "Raised about ₹3,500 crore; keeps its FY27 book target of ₹50,000 crore; wants gold down from 47% of loans to 35–38% in four years.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=rxcXbe1ijqE"
+    ]
+   ]
+  },
+  {
+   "sym": "IIFL",
+   "company": "IIFL Finance",
+   "said": "Contests a proposed cash-repayment penalty of about ₹9,300 crore and says no demand has been raised; Blackstone's investment awaits only competition approval.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=bBw60hhqhQY"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=g54Ae8X31PY"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=a1xhMSaWivw"
+    ]
+   ]
+  },
+  {
+   "sym": "NORTHARC",
+   "company": "Northern Arc Capital",
+   "said": "Targets a 3% return on assets this year and 3.3–3.4% next; microfinance is 7% of the balance sheet.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=6vSaEI1gyrE"
+    ]
+   ]
+  },
+  {
+   "sym": "SVATANTRA",
+   "company": "Svatantra Microfin",
+   "said": "Listed on NSE after an issue subscribed 2.45 times; runs ₹25,933 crore of loans.",
+   "src": [
+    [
+     "Business Today",
+     "https://www.youtube.com/watch?v=y7O2B0yKO6Q"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=SsKARojUl5M"
+    ]
+   ]
+  },
+  {
+   "sym": "POWERINDIA",
+   "company": "Hitachi Energy India",
+   "said": "₹33,000 crore order backlog; new Karjan transformer factory due by mid-2028; aims for mid-teens margins.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=6yNOzczlLis"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=KRPJeu8ZTGE"
+    ]
+   ]
+  },
+  {
+   "sym": "AEROFLEX",
+   "company": "Aeroflex Industries",
+   "said": "FY27 growth guidance raised to 70%, revenue above ₹725 crore, margin 23.5–24%; raising about ₹200 crore.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=M_V23lSn-JA"
+    ]
+   ]
+  },
+  {
+   "sym": "VIKRAN",
+   "company": "Vikran Engineering",
+   "said": "Repeats FY27 revenue guidance of ₹2,000 crore plus, with almost 60% of the year usually landing in Q4.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=E32nA9W_MTQ"
+    ]
+   ]
+  },
+  {
+   "sym": "GULFOILLUB",
+   "company": "Gulf Oil Lubricants",
+   "said": "H1 volumes grew 16–17% against 3–4% for the industry; adding 70% capacity; margin target 12–14% against 11.8% in Q2.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=CylIT-3tUws"
+    ]
+   ]
+  },
+  {
+   "sym": "BLUESTONE",
+   "company": "BlueStone Jewellery",
+   "said": "Says flat or softer gold brings buyers back; expects about ₹180 crore of past inventory gains to absorb losses.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=6zsusmjB2ks"
+    ]
+   ]
+  },
+  {
+   "sym": "ANTHEM",
+   "company": "Anthem Biosciences",
+   "said": "H1 revenue fell 7–8% but it keeps its mid-teens growth target for FY27, relying on Q3 and Q4.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=PiTnr_1JdqY"
+    ]
+   ]
+  },
+  {
+   "sym": "SHYAMMETL",
+   "company": "Shyam Metalics",
+   "said": "Expects at least 15% growth this year; ₹7,500 crore of capex left over three to four years.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=RiQ_kitqyiE"
+    ]
+   ]
+  },
+  {
+   "sym": "GOPAL",
+   "company": "Gopal Snacks",
+   "said": "Keeps full-year guidance of ₹1,800–1,900 crore; margin of 8–9%, better in H2.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=F05zPrbV3OY"
+    ]
+   ]
+  },
+  {
+   "sym": "JLHL",
+   "company": "Jupiter Life Line Hospitals",
+   "said": "Dombivli is near break-even in its second quarter, helped by a seasonal Q2; Q3 occupancy should ease.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=eJoYSXySnlQ"
+    ]
+   ]
+  },
+  {
+   "sym": "FRACTAL",
+   "company": "Fractal Analytics",
+   "said": "Growing 10% in constant currency; expects technology budgets to rise from 4.5% to 6% of revenue in three years.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=lEU5TYn7-JI"
+    ]
+   ]
+  },
+  {
+   "sym": "ANANDRATHI",
+   "company": "Anand Rathi Wealth",
+   "said": "Sees mutual-fund assets reaching ₹100 lakh crore in three and a half to four years.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=7lhLOKln7D8"
+    ]
+   ]
+  }
+ ]
+}

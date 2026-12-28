@@ -1,0 +1,382 @@
+{
+ "date": "2026-12-24",
+ "covers": "24 Dec",
+ "headline": "Bankers say deposits, not loan demand, will limit 2027",
+ "story": [
+  "IndusInd's Rajiv Anand and former banker Srinivasan Varadarajan gave the same message: borrowers are there, deposits are not. Anand sees industry credit growth slowing from 20% to 15–16%, and both warned that a second weak monsoon would hurt in the second half of 2027.",
+  "The dry year is already changing decisions. Sugar mills cannot make ethanol from cane juice this season, tractor sales have turned down, and one estimate has rice output down 4% and pulses down 7%."
+ ],
+ "threads": [
+  {
+   "key": "deposits",
+   "title": "Deposits and tight liquidity",
+   "stance": "builds",
+   "today": "IndusInd: deposits are the main limit on lending, and the FCNR money that helped this year will be missing in FY28. Industry credit growth seen easing from 20% to 15–16%.",
+   "before": "NBFCs were already paying 20–25 basis points more to borrow.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Banks"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=rQvcmWNumeA"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "builds",
+   "today": "Escorts Kubota blames El Niño and the end of a subsidy for Maharashtra's fall in tractor sales. Godavari Biorefineries expects less sugar and cannot use cane juice for ethanol. Kharif estimates are down across crops.",
+   "before": "Lenders had flagged weaker collections in Maharashtra only.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Tractors",
+    "Sugar and ethanol",
+    "Microfinance lenders"
+   ],
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=2KQVRIJ7Sfg"
+    ],
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=O8hn3sZq3JI"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/latest/economy/story/gold-loan-crisis-why-drought-hit-states-could-face-a-double-financial-blow-in-2027-575618-2026-12-24"
+    ]
+   ]
+  },
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "builds",
+   "today": "IndusInd's chief calls cybersecurity the bank's biggest challenge and plans to add staff for it in 2026 and 2027.",
+   "before": "The warning had come from a technology vendor, not a bank.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Banks"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=XtCdJibBMlE"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=rQvcmWNumeA"
+    ]
+   ]
+  },
+  {
+   "key": "gold-loans",
+   "title": "Gold loans under falling gold",
+   "stance": "builds",
+   "today": "A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.",
+   "before": "Capri Global had put its own share at risk at 3–4%.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Gold-loan lenders"
+   ],
+   "src": [
+    [
+     "Business Today",
+     "https://www.businesstoday.in/personal-finance/story/gold-loan-nearly-28-of-outstanding-loans-fall-in-elevated-risk-categories-what-borrowers-should-know-575463-2026-12-24"
+    ]
+   ]
+  },
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "against",
+   "today": "Escorts Kubota expects cost inflation to soften from Q4 FY27 and prices to fall in FY28, with margins back in double digits within two to three quarters. Blue Dart still has jet-fuel costs squeezing margins.",
+   "before": "Gulf Oil expected cost pressure for two more quarters.",
+   "before_date": "2026-12-23",
+   "industries": [
+    "Tractors",
+    "Logistics"
+   ],
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=2KQVRIJ7Sfg"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=l4-ciTQaWEQ"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Banks",
+   "effect": "hurt",
+   "why": "Dearer deposits and slower credit growth in 2027.",
+   "stocks": [
+    "INDUSINDBK"
+   ]
+  },
+  {
+   "name": "Tractors",
+   "effect": "hurt",
+   "why": "Industry volumes fell in Q3 and recovery waits on the monsoon.",
+   "stocks": [
+    "ESCORTS"
+   ]
+  },
+  {
+   "name": "Sugar and ethanol",
+   "effect": "mixed",
+   "why": "Less cane and no juice-based ethanol, partly offset by higher sugar prices.",
+   "stocks": [
+    "GODAVARIB"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "INDUSINDBK",
+   "company": "IndusInd Bank",
+   "said": "All 170 control gaps closed; return on assets up from −0.33% to 0.87%, next goal 1.5%.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=XtCdJibBMlE"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=rQvcmWNumeA"
+    ]
+   ]
+  },
+  {
+   "sym": "ESCORTS",
+   "company": "Escorts Kubota",
+   "said": "Gained tractor share every month since April; Jewar plant construction to start in 2027.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=2KQVRIJ7Sfg"
+    ]
+   ]
+  },
+  {
+   "sym": "GODAVARIB",
+   "company": "Godavari Biorefineries",
+   "said": "Has moved to rice, maize and molasses for ethanol to keep plants busy.",
+   "src": [
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=O8hn3sZq3JI"
+    ],
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=rI_H5Ma6N8I"
+    ]
+   ]
+  },
+  {
+   "sym": "BLUEDART",
+   "company": "Blue Dart Express",
+   "said": "Raising prices 9–12%; this year's rises improved yield by about 5%.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=l4-ciTQaWEQ"
+    ]
+   ]
+  },
+  {
+   "sym": "NYKAA",
+   "company": "Nykaa",
+   "said": "Keeps near-term and 2030 guidance; fashion turned EBITDA-positive in H1.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=8m5MFkusJ1k"
+    ]
+   ]
+  },
+  {
+   "sym": "KRBL",
+   "company": "KRBL",
+   "said": "Says the rice batch in the food regulator's notice was already recalled; keeps double-digit growth guidance.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=ottQ4_WHcTI"
+    ]
+   ]
+  },
+  {
+   "sym": "SHAILY",
+   "company": "Shaily Engineering Plastics",
+   "said": "Sold 20 million GLP-1 pens in H1 against FY27 guidance of about 36 million; guidance unchanged. Building in Abu Dhabi.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=v441DKdaKLo"
+    ]
+   ]
+  },
+  {
+   "sym": "THYROCARE",
+   "company": "Thyrocare",
+   "said": "Keeps 20% growth guidance; margin guided at 31–31.5% despite 32.6% in H1.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=cbsLfPuUCgw"
+    ]
+   ]
+  },
+  {
+   "sym": "KPIL",
+   "company": "Kalpataru Projects",
+   "said": "Calls high double-digit growth a bare minimum for the next two years.",
+   "src": [
+    [
+     "Business Today",
+     "https://www.youtube.com/watch?v=YUgZs3dhXJU"
+    ]
+   ]
+  },
+  {
+   "sym": "FILATEX",
+   "company": "Filatex India",
+   "said": "Expects the EU trade deal to lift polyester exports; FY27 revenue growth of 12–15%.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=XMUFZM-mG38"
+    ]
+   ]
+  },
+  {
+   "sym": "HORIZONIND",
+   "company": "Horizon Industrial Parks",
+   "said": "Buying the remaining 20% of a venture for ₹353 crore; leasing already above 50 million sq ft in nine months for the sector.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=sKcXoRunYpQ"
+    ]
+   ]
+  },
+  {
+   "sym": "MPIMANIPAL",
+   "company": "Manipal Payment and Identity",
+   "said": "Could beat its 30–35% growth target; does not see UPI cutting card issuance much.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=A89Z0aY2pXE"
+    ]
+   ]
+  },
+  {
+   "sym": "INTEGRIS",
+   "company": "Integris Medtech",
+   "said": "H1 revenue up 18%; margin to stay around 18%; looking at an oncology diagnostics deal.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=YGHv71_9YIA"
+    ]
+   ]
+  },
+  {
+   "sym": "AMAGI",
+   "company": "Amagi Media Labs",
+   "said": "Tracking 20% constant-currency growth; calls its October cyber incident minor.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=xO2F1STpXnQ"
+    ]
+   ]
+  },
+  {
+   "sym": "SWARA",
+   "company": "Swara Baby Products",
+   "said": "H1 revenue up 46%; adult-diaper capacity is full until the Indore plant opens.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=flY2baHA2jo"
+    ]
+   ]
+  },
+  {
+   "sym": "WALCHANNAG",
+   "company": "Walchandnagar Industries",
+   "said": "Raising ₹300–400 crore of equity to retire long-term debt; naval gearbox revenue only after March 2028.",
+   "src": [
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=dq13xojb_xk"
+    ]
+   ]
+  },
+  {
+   "sym": "KMEW",
+   "company": "Knowledge Marine",
+   "said": "Won a ₹440 crore Paradip dredging order; expects a margin near 45%.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=AX1ogTq9dfc"
+    ]
+   ]
+  },
+  {
+   "sym": "HAL",
+   "company": "Hindustan Aeronautics (former director)",
+   "said": "Warns that HAL's shortage of junior staff threatens long-term aircraft programmes.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=tgfksIF28IQ"
+    ]
+   ]
+  },
+  {
+   "sym": "UJINPHARMA",
+   "company": "Ujin Pharma",
+   "said": "Listed at an 8.5% premium; margin about 3.3%, to rise with manufacturing.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=LFpu5_WoDWE"
+    ],
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=Zy17G3awNZE"
+    ]
+   ]
+  },
+  {
+   "sym": "HOTELPOLO",
+   "company": "Hotel Polo Towers",
+   "said": "Listed about 10% below its issue price; plans to go from 459 to 1,200 rooms.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=YhMK3FUtCck"
+    ],
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=Dzu0q77KaM4"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  "Knowledge Marine: StockScans' summary dates the Paradip revenue to May 2025 and speaks of FY25 guidance, which cannot be right for an order just won. The dates are left out here."
+ ]
+}
