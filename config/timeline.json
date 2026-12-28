@@ -1,5 +1,5 @@
 {
- "covered_pr": 127,
+ "covered_pr": 128,
  "phases": [
   {
    "key": "foundation",
@@ -1053,6 +1053,18 @@
    "title": "Search first on Stocks",
    "what": "The search box moved to the top left and grew, and pressing / opens it from any tab. The stock's figures are larger and evenly spaced, and each moving-average button takes the colour of its line.",
    "insight": "The search box sat small on the far right, and the returns line ran its labels and numbers together."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "removed",
+   "tab": "All tabs",
+   "prs": [
+    128
+   ],
+   "title": "One colour scheme, dark or light",
+   "what": "Harbour, Salmon, Moss and Plum were removed, with the Colours panel and the Auto setting. One button now switches the original look between dark and light.",
+   "insight": "Taken out at the owner's request: a dark and a light tone were all that was needed."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
