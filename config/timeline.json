@@ -1,5 +1,5 @@
 {
- "covered_pr": 131,
+ "covered_pr": 132,
  "phases": [
   {
    "key": "foundation",
@@ -1142,12 +1142,13 @@
    "date": "2026-12-28",
    "phase": "efficiency",
    "prs": [
-    131
+    131,
+    132
    ],
    "kind": "improved",
    "tab": "Stocks",
    "title": "Chart first, words beside it",
-   "what": "The price chart now comes straight after the stock's header. The readout, result date, outlook and guidance moved to the side column, where long guidance lines wrap instead of being cut off. A new strip under the charts places the stock among its business group over today, 5 days, 1 month and 3 months.",
+   "what": "The price chart now comes straight after the stock's header. The readout, result date, outlook and guidance moved to the side column, where long guidance lines wrap instead of being cut off. A new strip under the charts places the stock among its business group over today, 5 days, 1 month and 3 months. The quarterly bars sit under the readout, and recent activity goes under whichever column is shorter.",
    "insight": "Up to three boxes of text used to sit between the header and the chart."
   },
   {
