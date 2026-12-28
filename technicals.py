@@ -6,8 +6,9 @@ these two by enough to keep, and several, delivery flow and 3-month strength amo
 
 A stock makes the list when its strength and a fresh trigger agree:
   bullish   strength 80 or more, and a first close above every close of the prior 55 sessions, or a pattern breakout
-  bearish   strength 20 or less, and a first close below every close of the prior 55 sessions, or a pattern breakdown
-  bearish   strength 20 or less, and an upside break all the same: a rally in a weak stock, which has tended to fade
+  bearish   strength 20 or less, and either of the same upside breaks: a rally in a weak stock, which has tended to fade
+  bearish   strength 20 or less, and a pattern breakdown
+A first closing low of 55 sessions in a weak stock was tested too and left out: close to no edge over about 1,000 cases.
 Triggers stay on the list for FRESH sessions while the close holds beyond the level (a weak rally stays whether it holds or not).
 """
 import json, os
@@ -73,32 +74,31 @@ def liquid(C, TQ):
 
 
 def build(M):
-    """Today's list: dict(asof, up, down, watch, score, scanned), or None with under a year of history. Rows are ordered weekly triangle breaks first (the trigger with the best record), then by strength."""
+    """Today's list: dict(asof, up, down, watch, score, scanned), or None with under a year of history. Bullish rows lead with weekly triangle breaks and bearish rows with rallies in weak stocks (the triggers with the best record), then by strength."""
     C, T = M["C"], M["T"]
     if M["N"] < 253: return None
     n = min(len(C), 253 + LOOK + QUIET + FRESH); tail = lambda k: M[k].iloc[-n:]
     Ct = tail("C"); ok = liquid(Ct, tail("TQ")) & Ct.notna()
     S = strength(Ct, tail("H"), M["nifty"], ok).iloc[-1].dropna()
     if not len(S): return None
-    up, dn, hi, lo = closing_breaks(Ct); fo = set((M.get("memberships") or {}).get("fo", [])); last = n - 1; best = {}
+    up, _, hi, _ = closing_breaks(Ct); fo = set((M.get("memberships") or {}).get("fo", [])); last = n - 1; best = {}
 
     def offer(sym, way, what, ago, level, holds):
         s = S.get(sym)
         if s is None or not 0 <= ago <= FRESH: return
         if way > 0 and s >= STRONG and holds: side, kind = "up", what
-        elif way < 0 and s <= WEAK and holds: side, kind = "down", what
+        elif way < 0 and s <= WEAK and holds and what != "close55": side, kind = "down", what
         elif way > 0 and s <= WEAK: side, kind = "down", "rally"
         else: return
-        order = {"weekly": 0, "daily": 1, "range": 1, "close55": 2, "rally": 2}[kind]; old = best.get((sym, side))
+        order = {"rally": 0, "weekly": 0 if side == "up" else 1, "daily": 1, "range": 1, "close55": 2}[kind]; old = best.get((sym, side))
         if old and (old["order"], old["ago"]) <= (order, ago): return
         c = Ct[sym]; best[(sym, side)] = dict(sym=sym, side=side, kind=kind, order=order, ago=int(ago), level=float(level), score=int(round(s)), fo=sym in fo, close=float(c.iloc[-1]),
                                               px1d=float((c.iloc[-1] / c.iloc[-2] - 1) * 100) if pd.notna(c.iloc[-2]) else np.nan)
 
-    for E, L, way in ((up, hi, 1), (dn, lo, -1)):
-        a = E.to_numpy()[-FRESH - 1:]
-        for i, j in np.argwhere(a):
-            t = last - (len(a) - 1 - i); sym = Ct.columns[j]; lvl = L[sym].iloc[t]
-            offer(sym, way, "close55", last - t, lvl, (Ct[sym].iloc[-1] - lvl) * way > 0)
+    a = up.to_numpy()[-FRESH - 1:]
+    for i, j in np.argwhere(a):
+        t = last - (len(a) - 1 - i); sym = Ct.columns[j]; level = hi[sym].iloc[t]
+        offer(sym, 1, "close55", last - t, level, Ct[sym].iloc[-1] > level)
     watch = []
     for tf, X in (M.get("patterns") or {}).items():
         for kind, rows in (X["found"].items() if X else ()):

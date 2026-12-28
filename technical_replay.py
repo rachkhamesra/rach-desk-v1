@@ -118,11 +118,11 @@ def results(M):
     nf = M["nifty"]; T["bull"] = (nf > nf.rolling(50).mean()).to_numpy()[T.t.to_numpy()]; cut = 252 + (len(C) - 252 - 60) // 2; pat = T.what != "close55"
     S, W = T.b >= TS.STRONG, T.b <= TS.WEAK
     rules = dict(up=(1, S & (T.side == 1)), up_weekly=(1, S & (T.side == 1) & (T.what == "w-tri")), up_daily=(1, S & (T.side == 1) & T.what.isin(["d-tri", "d-rect", "w-rect"])), up_close=(1, S & (T.side == 1) & ~pat),
-                 down=(-1, W & (T.side == -1)), down_weekly=(-1, W & (T.side == -1) & (T.what == "w-tri")), down_daily=(-1, W & (T.side == -1) & T.what.isin(["d-tri", "d-rect", "w-rect"])), down_close=(-1, W & (T.side == -1) & ~pat),
+                 bear=(-1, W & ((T.side == 1) | pat)), breakdown=(-1, W & (T.side == -1) & pat), lows=(-1, W & (T.side == -1) & ~pat),
                  rally=(-1, W & (T.side == 1)), dip=(1, S & (T.side == -1)), old_up=(1, pat & T.conf & (T.side == 1)), old_down=(-1, pat & T.conf & (T.side == -1)))
     groups = {}
     for k, (side, m) in rules.items():
-        D = dedupe(T[m]); cuts = dict(all=D, fo=D[D.fo], first=D[D.t < cut], second=D[D.t >= cut], nifty_up=D[D.bull], nifty_down=D[~D.bull])
+        D = dedupe(T[m].assign(side=side)); cuts = dict(all=D, fo=D[D.fo], first=D[D.t < cut], second=D[D.t >= cut], nifty_up=D[D.bull], nifty_down=D[~D.bull])
         groups[k] = {c: {str(h): stats(d, G, h, side) for h in HZ} for c, d in cuts.items()}
         print(f"{k:12s} " + " | ".join(f"{c} {h}d n={x['n']} " + (f"{x['avg']:+.2f} med {x['median']:+.2f} {x['right']:.0f}% m {x['months_right']}/{x['months']}" if x["n"] else "-") for c in cuts for h in (20, 60) for x in [groups[k][c][str(h)]]), flush=True)
     tenths = {str(h): [round(float(np.nanmean(G[h][(B > lo) & (B <= lo + 10)])), 2) for lo in range(0, 100, 10)] for h in (20, 60)}

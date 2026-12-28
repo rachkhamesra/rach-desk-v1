@@ -1,0 +1,2530 @@
+{
+ "generated": "2026-12-28",
+ "sessions": 735,
+ "start": "2025-01-09",
+ "split": "2025-11-18",
+ "asof": "2026-12-24",
+ "liquid": 1194,
+ "baseline": {
+  "10": {
+   "n": 582237,
+   "median": -0.68,
+   "above": 45.1
+  },
+  "20": {
+   "n": 568522,
+   "median": -1.13,
+   "above": 44.5
+  },
+  "40": {
+   "n": 540970,
+   "median": -1.82,
+   "above": 43.9
+  },
+  "60": {
+   "n": 513744,
+   "median": -2.55,
+   "above": 43.2
+  }
+ },
+ "tenths": {
+  "20": [
+   -0.97,
+   -0.41,
+   -0.65,
+   -0.09,
+   -0.18,
+   0.04,
+   0.4,
+   0.51,
+   0.65,
+   1.02
+  ],
+  "60": [
+   -2.98,
+   -1.3,
+   -1.71,
+   -0.24,
+   -0.48,
+   0.07,
+   0.98,
+   1.41,
+   1.74,
+   2.36
+  ]
+ },
+ "groups": {
+  "up": {
+   "all": {
+    "10": {
+     "n": 1587,
+     "avg": 0.97,
+     "median": 0.26,
+     "right": 51.5,
+     "months": 23,
+     "months_right": 17
+    },
+    "20": {
+     "n": 1529,
+     "avg": 1.41,
+     "median": 0.02,
+     "right": 50.2,
+     "months": 22,
+     "months_right": 18
+    },
+    "40": {
+     "n": 1433,
+     "avg": 2.1,
+     "median": 0.4,
+     "right": 51.2,
+     "months": 21,
+     "months_right": 17
+    },
+    "60": {
+     "n": 1376,
+     "avg": 2.35,
+     "median": 0.14,
+     "right": 50.4,
+     "months": 21,
+     "months_right": 16
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 428,
+     "avg": 0.94,
+     "median": 0.65,
+     "right": 53.0,
+     "months": 23,
+     "months_right": 16
+    },
+    "20": {
+     "n": 418,
+     "avg": 1.07,
+     "median": 0.48,
+     "right": 53.3,
+     "months": 22,
+     "months_right": 12
+    },
+    "40": {
+     "n": 386,
+     "avg": 1.17,
+     "median": 1.11,
+     "right": 53.1,
+     "months": 21,
+     "months_right": 11
+    },
+    "60": {
+     "n": 381,
+     "avg": 1.39,
+     "median": 0.23,
+     "right": 50.9,
+     "months": 21,
+     "months_right": 11
+    }
+   },
+   "first": {
+    "10": {
+     "n": 622,
+     "avg": 0.26,
+     "median": -0.17,
+     "right": 49.4,
+     "months": 11,
+     "months_right": 6
+    },
+    "20": {
+     "n": 622,
+     "avg": 0.93,
+     "median": 0.07,
+     "right": 50.3,
+     "months": 11,
+     "months_right": 9
+    },
+    "40": {
+     "n": 622,
+     "avg": 0.97,
+     "median": 0.5,
+     "right": 51.3,
+     "months": 11,
+     "months_right": 9
+    },
+    "60": {
+     "n": 622,
+     "avg": 1.25,
+     "median": 0.13,
+     "right": 50.3,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "second": {
+    "10": {
+     "n": 965,
+     "avg": 1.43,
+     "median": 0.43,
+     "right": 53.0,
+     "months": 13,
+     "months_right": 11
+    },
+    "20": {
+     "n": 907,
+     "avg": 1.75,
+     "median": 0.02,
+     "right": 50.1,
+     "months": 12,
+     "months_right": 10
+    },
+    "40": {
+     "n": 811,
+     "avg": 2.97,
+     "median": 0.39,
+     "right": 51.2,
+     "months": 11,
+     "months_right": 9
+    },
+    "60": {
+     "n": 754,
+     "avg": 3.26,
+     "median": 0.17,
+     "right": 50.5,
+     "months": 11,
+     "months_right": 10
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 1040,
+     "avg": 1.22,
+     "median": 0.66,
+     "right": 54.3,
+     "months": 20,
+     "months_right": 15
+    },
+    "20": {
+     "n": 982,
+     "avg": 1.57,
+     "median": 0.21,
+     "right": 50.9,
+     "months": 19,
+     "months_right": 15
+    },
+    "40": {
+     "n": 902,
+     "avg": 2.36,
+     "median": 0.81,
+     "right": 52.7,
+     "months": 18,
+     "months_right": 12
+    },
+    "60": {
+     "n": 902,
+     "avg": 2.25,
+     "median": 0.46,
+     "right": 51.0,
+     "months": 18,
+     "months_right": 12
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 547,
+     "avg": 0.5,
+     "median": -0.52,
+     "right": 46.3,
+     "months": 16,
+     "months_right": 10
+    },
+    "20": {
+     "n": 547,
+     "avg": 1.13,
+     "median": -0.22,
+     "right": 48.8,
+     "months": 16,
+     "months_right": 10
+    },
+    "40": {
+     "n": 531,
+     "avg": 1.66,
+     "median": -0.37,
+     "right": 48.8,
+     "months": 15,
+     "months_right": 10
+    },
+    "60": {
+     "n": 474,
+     "avg": 2.55,
+     "median": -0.72,
+     "right": 49.4,
+     "months": 15,
+     "months_right": 9
+    }
+   }
+  },
+  "up_weekly": {
+   "all": {
+    "10": {
+     "n": 103,
+     "avg": 0.85,
+     "median": 0.23,
+     "right": 51.5,
+     "months": 21,
+     "months_right": 12
+    },
+    "20": {
+     "n": 99,
+     "avg": 2.15,
+     "median": 1.47,
+     "right": 60.6,
+     "months": 20,
+     "months_right": 13
+    },
+    "40": {
+     "n": 91,
+     "avg": 2.71,
+     "median": 2.5,
+     "right": 58.2,
+     "months": 19,
+     "months_right": 10
+    },
+    "60": {
+     "n": 89,
+     "avg": 4.49,
+     "median": 3.73,
+     "right": 62.9,
+     "months": 18,
+     "months_right": 12
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 50,
+     "avg": 1.51,
+     "median": 1.54,
+     "right": 60.0,
+     "months": 14,
+     "months_right": 11
+    },
+    "20": {
+     "n": 48,
+     "avg": 2.53,
+     "median": 1.57,
+     "right": 62.5,
+     "months": 13,
+     "months_right": 9
+    },
+    "40": {
+     "n": 43,
+     "avg": 4.91,
+     "median": 2.74,
+     "right": 65.1,
+     "months": 12,
+     "months_right": 7
+    },
+    "60": {
+     "n": 43,
+     "avg": 6.26,
+     "median": 5.83,
+     "right": 69.8,
+     "months": 12,
+     "months_right": 8
+    }
+   },
+   "first": {
+    "10": {
+     "n": 42,
+     "avg": 1.84,
+     "median": 2.27,
+     "right": 57.1,
+     "months": 8,
+     "months_right": 6
+    },
+    "20": {
+     "n": 42,
+     "avg": 3.16,
+     "median": 2.3,
+     "right": 69.0,
+     "months": 8,
+     "months_right": 6
+    },
+    "40": {
+     "n": 42,
+     "avg": 3.0,
+     "median": 2.65,
+     "right": 64.3,
+     "months": 8,
+     "months_right": 4
+    },
+    "60": {
+     "n": 42,
+     "avg": 5.86,
+     "median": 6.64,
+     "right": 66.7,
+     "months": 8,
+     "months_right": 4
+    }
+   },
+   "second": {
+    "10": {
+     "n": 61,
+     "avg": 0.18,
+     "median": -0.54,
+     "right": 47.5,
+     "months": 13,
+     "months_right": 6
+    },
+    "20": {
+     "n": 57,
+     "avg": 1.4,
+     "median": 0.92,
+     "right": 54.4,
+     "months": 12,
+     "months_right": 7
+    },
+    "40": {
+     "n": 49,
+     "avg": 2.45,
+     "median": 0.22,
+     "right": 53.1,
+     "months": 11,
+     "months_right": 6
+    },
+    "60": {
+     "n": 47,
+     "avg": 3.27,
+     "median": 2.88,
+     "right": 59.6,
+     "months": 10,
+     "months_right": 8
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 60,
+     "avg": 0.86,
+     "median": -0.1,
+     "right": 50.0,
+     "months": 13,
+     "months_right": 8
+    },
+    "20": {
+     "n": 56,
+     "avg": 1.94,
+     "median": 2.02,
+     "right": 64.3,
+     "months": 12,
+     "months_right": 7
+    },
+    "40": {
+     "n": 49,
+     "avg": 4.52,
+     "median": 4.38,
+     "right": 69.4,
+     "months": 11,
+     "months_right": 6
+    },
+    "60": {
+     "n": 49,
+     "avg": 7.59,
+     "median": 7.64,
+     "right": 71.4,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 43,
+     "avg": 0.84,
+     "median": 0.68,
+     "right": 53.5,
+     "months": 14,
+     "months_right": 8
+    },
+    "20": {
+     "n": 43,
+     "avg": 2.41,
+     "median": 0.58,
+     "right": 55.8,
+     "months": 14,
+     "months_right": 9
+    },
+    "40": {
+     "n": 42,
+     "avg": 0.59,
+     "median": -0.61,
+     "right": 45.2,
+     "months": 13,
+     "months_right": 6
+    },
+    "60": {
+     "n": 40,
+     "avg": 0.7,
+     "median": 1.19,
+     "right": 52.5,
+     "months": 12,
+     "months_right": 7
+    }
+   }
+  },
+  "up_daily": {
+   "all": {
+    "10": {
+     "n": 267,
+     "avg": 1.1,
+     "median": 0.01,
+     "right": 50.2,
+     "months": 23,
+     "months_right": 14
+    },
+    "20": {
+     "n": 265,
+     "avg": 0.73,
+     "median": -0.35,
+     "right": 49.1,
+     "months": 22,
+     "months_right": 12
+    },
+    "40": {
+     "n": 257,
+     "avg": 0.43,
+     "median": -0.32,
+     "right": 49.8,
+     "months": 21,
+     "months_right": 11
+    },
+    "60": {
+     "n": 252,
+     "avg": 1.02,
+     "median": 0.28,
+     "right": 50.4,
+     "months": 20,
+     "months_right": 13
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 104,
+     "avg": 1.55,
+     "median": 0.74,
+     "right": 54.8,
+     "months": 23,
+     "months_right": 14
+    },
+    "20": {
+     "n": 103,
+     "avg": 2.05,
+     "median": 0.98,
+     "right": 56.3,
+     "months": 22,
+     "months_right": 15
+    },
+    "40": {
+     "n": 98,
+     "avg": 1.99,
+     "median": 1.01,
+     "right": 56.1,
+     "months": 21,
+     "months_right": 14
+    },
+    "60": {
+     "n": 97,
+     "avg": 3.15,
+     "median": 1.94,
+     "right": 57.7,
+     "months": 20,
+     "months_right": 14
+    }
+   },
+   "first": {
+    "10": {
+     "n": 134,
+     "avg": 0.71,
+     "median": 0.13,
+     "right": 50.7,
+     "months": 10,
+     "months_right": 6
+    },
+    "20": {
+     "n": 134,
+     "avg": 0.48,
+     "median": 0.36,
+     "right": 51.5,
+     "months": 10,
+     "months_right": 5
+    },
+    "40": {
+     "n": 134,
+     "avg": 0.08,
+     "median": 0.7,
+     "right": 53.7,
+     "months": 10,
+     "months_right": 6
+    },
+    "60": {
+     "n": 134,
+     "avg": 2.1,
+     "median": 1.96,
+     "right": 53.0,
+     "months": 10,
+     "months_right": 7
+    }
+   },
+   "second": {
+    "10": {
+     "n": 133,
+     "avg": 1.49,
+     "median": -0.15,
+     "right": 49.6,
+     "months": 13,
+     "months_right": 8
+    },
+    "20": {
+     "n": 131,
+     "avg": 0.98,
+     "median": -0.6,
+     "right": 46.6,
+     "months": 12,
+     "months_right": 7
+    },
+    "40": {
+     "n": 123,
+     "avg": 0.8,
+     "median": -0.92,
+     "right": 45.5,
+     "months": 11,
+     "months_right": 5
+    },
+    "60": {
+     "n": 118,
+     "avg": -0.21,
+     "median": -1.25,
+     "right": 47.5,
+     "months": 10,
+     "months_right": 6
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 184,
+     "avg": 0.82,
+     "median": -0.14,
+     "right": 49.5,
+     "months": 17,
+     "months_right": 10
+    },
+    "20": {
+     "n": 182,
+     "avg": 0.2,
+     "median": -0.43,
+     "right": 48.4,
+     "months": 16,
+     "months_right": 6
+    },
+    "40": {
+     "n": 175,
+     "avg": 0.19,
+     "median": 0.09,
+     "right": 50.9,
+     "months": 15,
+     "months_right": 6
+    },
+    "60": {
+     "n": 175,
+     "avg": 0.86,
+     "median": -0.94,
+     "right": 48.6,
+     "months": 15,
+     "months_right": 8
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 83,
+     "avg": 1.71,
+     "median": 0.46,
+     "right": 51.8,
+     "months": 15,
+     "months_right": 10
+    },
+    "20": {
+     "n": 83,
+     "avg": 1.89,
+     "median": 0.33,
+     "right": 50.6,
+     "months": 15,
+     "months_right": 10
+    },
+    "40": {
+     "n": 82,
+     "avg": 0.94,
+     "median": -0.57,
+     "right": 47.6,
+     "months": 14,
+     "months_right": 9
+    },
+    "60": {
+     "n": 77,
+     "avg": 1.39,
+     "median": 0.52,
+     "right": 54.5,
+     "months": 13,
+     "months_right": 8
+    }
+   }
+  },
+  "up_close": {
+   "all": {
+    "10": {
+     "n": 1434,
+     "avg": 1.01,
+     "median": 0.31,
+     "right": 51.8,
+     "months": 23,
+     "months_right": 17
+    },
+    "20": {
+     "n": 1378,
+     "avg": 1.46,
+     "median": 0.07,
+     "right": 50.3,
+     "months": 22,
+     "months_right": 16
+    },
+    "40": {
+     "n": 1285,
+     "avg": 2.13,
+     "median": 0.39,
+     "right": 50.9,
+     "months": 21,
+     "months_right": 17
+    },
+    "60": {
+     "n": 1230,
+     "avg": 2.36,
+     "median": 0.14,
+     "right": 50.4,
+     "months": 21,
+     "months_right": 16
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 371,
+     "avg": 0.88,
+     "median": 0.72,
+     "right": 53.4,
+     "months": 23,
+     "months_right": 17
+    },
+    "20": {
+     "n": 362,
+     "avg": 0.98,
+     "median": 0.58,
+     "right": 53.6,
+     "months": 22,
+     "months_right": 11
+    },
+    "40": {
+     "n": 331,
+     "avg": 1.05,
+     "median": 1.07,
+     "right": 52.3,
+     "months": 21,
+     "months_right": 11
+    },
+    "60": {
+     "n": 326,
+     "avg": 1.0,
+     "median": 0.21,
+     "right": 50.6,
+     "months": 21,
+     "months_right": 11
+    }
+   },
+   "first": {
+    "10": {
+     "n": 541,
+     "avg": 0.17,
+     "median": -0.26,
+     "right": 49.0,
+     "months": 11,
+     "months_right": 5
+    },
+    "20": {
+     "n": 541,
+     "avg": 0.84,
+     "median": -0.12,
+     "right": 49.5,
+     "months": 11,
+     "months_right": 8
+    },
+    "40": {
+     "n": 541,
+     "avg": 0.82,
+     "median": -0.28,
+     "right": 49.9,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 541,
+     "avg": 1.01,
+     "median": -0.09,
+     "right": 49.7,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "second": {
+    "10": {
+     "n": 893,
+     "avg": 1.51,
+     "median": 0.62,
+     "right": 53.5,
+     "months": 13,
+     "months_right": 12
+    },
+    "20": {
+     "n": 837,
+     "avg": 1.86,
+     "median": 0.2,
+     "right": 50.8,
+     "months": 12,
+     "months_right": 9
+    },
+    "40": {
+     "n": 744,
+     "avg": 3.08,
+     "median": 0.45,
+     "right": 51.6,
+     "months": 11,
+     "months_right": 10
+    },
+    "60": {
+     "n": 689,
+     "avg": 3.43,
+     "median": 0.27,
+     "right": 50.9,
+     "months": 11,
+     "months_right": 10
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 927,
+     "avg": 1.24,
+     "median": 0.79,
+     "right": 54.9,
+     "months": 20,
+     "months_right": 15
+    },
+    "20": {
+     "n": 871,
+     "avg": 1.7,
+     "median": 0.34,
+     "right": 51.3,
+     "months": 19,
+     "months_right": 15
+    },
+    "40": {
+     "n": 794,
+     "avg": 2.35,
+     "median": 0.79,
+     "right": 52.0,
+     "months": 18,
+     "months_right": 12
+    },
+    "60": {
+     "n": 794,
+     "avg": 2.19,
+     "median": 0.46,
+     "right": 50.9,
+     "months": 18,
+     "months_right": 13
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 507,
+     "avg": 0.58,
+     "median": -0.52,
+     "right": 46.2,
+     "months": 16,
+     "months_right": 10
+    },
+    "20": {
+     "n": 507,
+     "avg": 1.06,
+     "median": -0.22,
+     "right": 48.5,
+     "months": 16,
+     "months_right": 9
+    },
+    "40": {
+     "n": 491,
+     "avg": 1.78,
+     "median": -0.28,
+     "right": 49.1,
+     "months": 15,
+     "months_right": 10
+    },
+    "60": {
+     "n": 436,
+     "avg": 2.67,
+     "median": -0.72,
+     "right": 49.5,
+     "months": 15,
+     "months_right": 10
+    }
+   }
+  },
+  "down": {
+   "all": {
+    "10": {
+     "n": 1213,
+     "avg": -0.11,
+     "median": -0.79,
+     "right": 57.1,
+     "months": 23,
+     "months_right": 13
+    },
+    "20": {
+     "n": 1195,
+     "avg": -0.21,
+     "median": -1.21,
+     "right": 57.2,
+     "months": 22,
+     "months_right": 8
+    },
+    "40": {
+     "n": 1173,
+     "avg": -0.96,
+     "median": -2.6,
+     "right": 60.3,
+     "months": 21,
+     "months_right": 15
+    },
+    "60": {
+     "n": 1100,
+     "avg": -0.99,
+     "median": -3.37,
+     "right": 59.5,
+     "months": 21,
+     "months_right": 13
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 122,
+     "avg": 0.61,
+     "median": -0.29,
+     "right": 52.5,
+     "months": 20,
+     "months_right": 9
+    },
+    "20": {
+     "n": 121,
+     "avg": 1.75,
+     "median": 1.01,
+     "right": 44.6,
+     "months": 19,
+     "months_right": 7
+    },
+    "40": {
+     "n": 120,
+     "avg": 1.48,
+     "median": 0.2,
+     "right": 48.3,
+     "months": 18,
+     "months_right": 10
+    },
+    "60": {
+     "n": 112,
+     "avg": 1.83,
+     "median": 0.12,
+     "right": 47.3,
+     "months": 17,
+     "months_right": 6
+    }
+   },
+   "first": {
+    "10": {
+     "n": 540,
+     "avg": 0.06,
+     "median": -0.65,
+     "right": 54.6,
+     "months": 11,
+     "months_right": 5
+    },
+    "20": {
+     "n": 540,
+     "avg": 0.01,
+     "median": -0.95,
+     "right": 55.7,
+     "months": 11,
+     "months_right": 4
+    },
+    "40": {
+     "n": 540,
+     "avg": -0.71,
+     "median": -2.11,
+     "right": 57.8,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 540,
+     "avg": -0.67,
+     "median": -2.11,
+     "right": 55.7,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "second": {
+    "10": {
+     "n": 673,
+     "avg": -0.25,
+     "median": -0.96,
+     "right": 59.1,
+     "months": 13,
+     "months_right": 8
+    },
+    "20": {
+     "n": 655,
+     "avg": -0.4,
+     "median": -1.39,
+     "right": 58.3,
+     "months": 12,
+     "months_right": 4
+    },
+    "40": {
+     "n": 633,
+     "avg": -1.17,
+     "median": -3.13,
+     "right": 62.4,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 560,
+     "avg": -1.3,
+     "median": -4.38,
+     "right": 63.2,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 422,
+     "avg": -0.42,
+     "median": -1.28,
+     "right": 61.8,
+     "months": 18,
+     "months_right": 10
+    },
+    "20": {
+     "n": 404,
+     "avg": -1.32,
+     "median": -1.8,
+     "right": 60.9,
+     "months": 17,
+     "months_right": 12
+    },
+    "40": {
+     "n": 394,
+     "avg": -2.99,
+     "median": -4.23,
+     "right": 66.2,
+     "months": 16,
+     "months_right": 13
+    },
+    "60": {
+     "n": 394,
+     "avg": -3.32,
+     "median": -5.68,
+     "right": 65.2,
+     "months": 16,
+     "months_right": 11
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 791,
+     "avg": 0.06,
+     "median": -0.49,
+     "right": 54.6,
+     "months": 16,
+     "months_right": 9
+    },
+    "20": {
+     "n": 791,
+     "avg": 0.35,
+     "median": -0.85,
+     "right": 55.2,
+     "months": 16,
+     "months_right": 5
+    },
+    "40": {
+     "n": 779,
+     "avg": 0.07,
+     "median": -1.7,
+     "right": 57.3,
+     "months": 15,
+     "months_right": 10
+    },
+    "60": {
+     "n": 706,
+     "avg": 0.31,
+     "median": -1.93,
+     "right": 56.4,
+     "months": 15,
+     "months_right": 10
+    }
+   }
+  },
+  "down_weekly": {
+   "all": {
+    "10": {
+     "n": 49,
+     "avg": -1.13,
+     "median": -1.43,
+     "right": 63.3,
+     "months": 12,
+     "months_right": 9
+    },
+    "20": {
+     "n": 49,
+     "avg": -2.4,
+     "median": -2.72,
+     "right": 69.4,
+     "months": 12,
+     "months_right": 9
+    },
+    "40": {
+     "n": 44,
+     "avg": -1.42,
+     "median": -2.46,
+     "right": 59.1,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 40,
+     "avg": -2.66,
+     "median": -3.97,
+     "right": 62.5,
+     "months": 10,
+     "months_right": 8
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 5,
+     "avg": 4.65,
+     "median": 4.91,
+     "right": 20.0,
+     "months": 4,
+     "months_right": 1
+    },
+    "20": {
+     "n": 5,
+     "avg": 6.14,
+     "median": 5.87,
+     "right": 20.0,
+     "months": 4,
+     "months_right": 0
+    },
+    "40": {
+     "n": 5,
+     "avg": 9.78,
+     "median": 10.32,
+     "right": 20.0,
+     "months": 4,
+     "months_right": 1
+    },
+    "60": {
+     "n": 4,
+     "avg": 13.36,
+     "median": 11.55,
+     "right": 50.0,
+     "months": 3,
+     "months_right": 1
+    }
+   },
+   "first": {
+    "10": {
+     "n": 17,
+     "avg": -1.71,
+     "median": -2.2,
+     "right": 64.7,
+     "months": 4,
+     "months_right": 4
+    },
+    "20": {
+     "n": 17,
+     "avg": -3.02,
+     "median": -3.93,
+     "right": 64.7,
+     "months": 4,
+     "months_right": 3
+    },
+    "40": {
+     "n": 17,
+     "avg": -4.96,
+     "median": -5.2,
+     "right": 70.6,
+     "months": 4,
+     "months_right": 4
+    },
+    "60": {
+     "n": 17,
+     "avg": -5.56,
+     "median": -1.42,
+     "right": 52.9,
+     "months": 4,
+     "months_right": 4
+    }
+   },
+   "second": {
+    "10": {
+     "n": 32,
+     "avg": -0.82,
+     "median": -1.31,
+     "right": 62.5,
+     "months": 8,
+     "months_right": 5
+    },
+    "20": {
+     "n": 32,
+     "avg": -2.06,
+     "median": -2.58,
+     "right": 71.9,
+     "months": 8,
+     "months_right": 6
+    },
+    "40": {
+     "n": 27,
+     "avg": 0.81,
+     "median": -2.09,
+     "right": 51.9,
+     "months": 7,
+     "months_right": 4
+    },
+    "60": {
+     "n": 23,
+     "avg": -0.51,
+     "median": -4.36,
+     "right": 69.6,
+     "months": 6,
+     "months_right": 4
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 22,
+     "avg": -1.54,
+     "median": -2.04,
+     "right": 63.6,
+     "months": 5,
+     "months_right": 4
+    },
+    "20": {
+     "n": 22,
+     "avg": -3.81,
+     "median": -3.03,
+     "right": 77.3,
+     "months": 5,
+     "months_right": 5
+    },
+    "40": {
+     "n": 21,
+     "avg": -2.83,
+     "median": -2.64,
+     "right": 66.7,
+     "months": 4,
+     "months_right": 4
+    },
+    "60": {
+     "n": 21,
+     "avg": -3.92,
+     "median": -6.89,
+     "right": 66.7,
+     "months": 4,
+     "months_right": 4
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 27,
+     "avg": -0.8,
+     "median": -1.08,
+     "right": 63.0,
+     "months": 9,
+     "months_right": 7
+    },
+    "20": {
+     "n": 27,
+     "avg": -1.24,
+     "median": -2.7,
+     "right": 63.0,
+     "months": 9,
+     "months_right": 6
+    },
+    "40": {
+     "n": 23,
+     "avg": -0.13,
+     "median": -2.09,
+     "right": 52.2,
+     "months": 8,
+     "months_right": 5
+    },
+    "60": {
+     "n": 19,
+     "avg": -1.26,
+     "median": -3.06,
+     "right": 57.9,
+     "months": 7,
+     "months_right": 5
+    }
+   }
+  },
+  "down_daily": {
+   "all": {
+    "10": {
+     "n": 207,
+     "avg": -0.11,
+     "median": -0.79,
+     "right": 56.5,
+     "months": 20,
+     "months_right": 10
+    },
+    "20": {
+     "n": 206,
+     "avg": -0.17,
+     "median": -0.7,
+     "right": 51.5,
+     "months": 19,
+     "months_right": 10
+    },
+    "40": {
+     "n": 198,
+     "avg": -1.55,
+     "median": -2.37,
+     "right": 57.6,
+     "months": 18,
+     "months_right": 13
+    },
+    "60": {
+     "n": 172,
+     "avg": -3.08,
+     "median": -4.81,
+     "right": 64.5,
+     "months": 17,
+     "months_right": 12
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 18,
+     "avg": 0.47,
+     "median": 0.9,
+     "right": 44.4,
+     "months": 10,
+     "months_right": 4
+    },
+    "20": {
+     "n": 18,
+     "avg": 3.64,
+     "median": 2.44,
+     "right": 16.7,
+     "months": 10,
+     "months_right": 3
+    },
+    "40": {
+     "n": 17,
+     "avg": 2.53,
+     "median": 1.68,
+     "right": 35.3,
+     "months": 9,
+     "months_right": 4
+    },
+    "60": {
+     "n": 14,
+     "avg": 0.64,
+     "median": -1.93,
+     "right": 64.3,
+     "months": 8,
+     "months_right": 5
+    }
+   },
+   "first": {
+    "10": {
+     "n": 93,
+     "avg": -0.5,
+     "median": -0.81,
+     "right": 57.0,
+     "months": 9,
+     "months_right": 5
+    },
+    "20": {
+     "n": 93,
+     "avg": -0.55,
+     "median": -1.34,
+     "right": 54.8,
+     "months": 9,
+     "months_right": 6
+    },
+    "40": {
+     "n": 93,
+     "avg": -1.94,
+     "median": -0.87,
+     "right": 55.9,
+     "months": 9,
+     "months_right": 6
+    },
+    "60": {
+     "n": 93,
+     "avg": -2.29,
+     "median": -4.3,
+     "right": 61.3,
+     "months": 9,
+     "months_right": 5
+    }
+   },
+   "second": {
+    "10": {
+     "n": 114,
+     "avg": 0.22,
+     "median": -0.72,
+     "right": 56.1,
+     "months": 11,
+     "months_right": 5
+    },
+    "20": {
+     "n": 113,
+     "avg": 0.15,
+     "median": 0.06,
+     "right": 48.7,
+     "months": 10,
+     "months_right": 4
+    },
+    "40": {
+     "n": 105,
+     "avg": -1.21,
+     "median": -2.73,
+     "right": 59.0,
+     "months": 9,
+     "months_right": 7
+    },
+    "60": {
+     "n": 79,
+     "avg": -4.02,
+     "median": -5.84,
+     "right": 68.4,
+     "months": 8,
+     "months_right": 7
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 72,
+     "avg": -1.61,
+     "median": -1.92,
+     "right": 66.7,
+     "months": 10,
+     "months_right": 5
+    },
+    "20": {
+     "n": 71,
+     "avg": -3.07,
+     "median": -3.26,
+     "right": 63.4,
+     "months": 9,
+     "months_right": 6
+    },
+    "40": {
+     "n": 68,
+     "avg": -4.53,
+     "median": -4.35,
+     "right": 66.2,
+     "months": 8,
+     "months_right": 8
+    },
+    "60": {
+     "n": 68,
+     "avg": -5.16,
+     "median": -7.07,
+     "right": 66.2,
+     "months": 8,
+     "months_right": 7
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 135,
+     "avg": 0.7,
+     "median": -0.22,
+     "right": 51.1,
+     "months": 13,
+     "months_right": 6
+    },
+    "20": {
+     "n": 135,
+     "avg": 1.36,
+     "median": 0.48,
+     "right": 45.2,
+     "months": 13,
+     "months_right": 5
+    },
+    "40": {
+     "n": 130,
+     "avg": 0.01,
+     "median": -0.47,
+     "right": 53.1,
+     "months": 12,
+     "months_right": 7
+    },
+    "60": {
+     "n": 104,
+     "avg": -1.72,
+     "median": -3.97,
+     "right": 63.5,
+     "months": 11,
+     "months_right": 7
+    }
+   }
+  },
+  "down_close": {
+   "all": {
+    "10": {
+     "n": 1090,
+     "avg": -0.14,
+     "median": -0.82,
+     "right": 57.1,
+     "months": 23,
+     "months_right": 12
+    },
+    "20": {
+     "n": 1072,
+     "avg": -0.31,
+     "median": -1.24,
+     "right": 57.7,
+     "months": 22,
+     "months_right": 9
+    },
+    "40": {
+     "n": 1058,
+     "avg": -1.04,
+     "median": -2.65,
+     "right": 60.7,
+     "months": 21,
+     "months_right": 15
+    },
+    "60": {
+     "n": 1006,
+     "avg": -0.99,
+     "median": -3.22,
+     "right": 59.3,
+     "months": 21,
+     "months_right": 11
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 111,
+     "avg": 0.46,
+     "median": -0.61,
+     "right": 55.0,
+     "months": 20,
+     "months_right": 9
+    },
+    "20": {
+     "n": 110,
+     "avg": 1.54,
+     "median": 0.37,
+     "right": 48.2,
+     "months": 19,
+     "months_right": 8
+    },
+    "40": {
+     "n": 109,
+     "avg": 1.15,
+     "median": 0.19,
+     "right": 49.5,
+     "months": 18,
+     "months_right": 10
+    },
+    "60": {
+     "n": 103,
+     "avg": 1.55,
+     "median": 0.13,
+     "right": 46.6,
+     "months": 17,
+     "months_right": 6
+    }
+   },
+   "first": {
+    "10": {
+     "n": 489,
+     "avg": 0.13,
+     "median": -0.61,
+     "right": 54.6,
+     "months": 11,
+     "months_right": 4
+    },
+    "20": {
+     "n": 489,
+     "avg": -0.05,
+     "median": -0.92,
+     "right": 56.0,
+     "months": 11,
+     "months_right": 4
+    },
+    "40": {
+     "n": 489,
+     "avg": -0.6,
+     "median": -2.1,
+     "right": 57.9,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 489,
+     "avg": -0.52,
+     "median": -1.92,
+     "right": 55.2,
+     "months": 11,
+     "months_right": 5
+    }
+   },
+   "second": {
+    "10": {
+     "n": 601,
+     "avg": -0.36,
+     "median": -1.15,
+     "right": 59.1,
+     "months": 13,
+     "months_right": 8
+    },
+    "20": {
+     "n": 583,
+     "avg": -0.54,
+     "median": -1.48,
+     "right": 59.2,
+     "months": 12,
+     "months_right": 5
+    },
+    "40": {
+     "n": 569,
+     "avg": -1.42,
+     "median": -3.29,
+     "right": 63.1,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 517,
+     "avg": -1.43,
+     "median": -4.33,
+     "right": 63.2,
+     "months": 11,
+     "months_right": 7
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 385,
+     "avg": -0.35,
+     "median": -1.32,
+     "right": 60.8,
+     "months": 18,
+     "months_right": 10
+    },
+    "20": {
+     "n": 367,
+     "avg": -1.18,
+     "median": -1.7,
+     "right": 60.5,
+     "months": 17,
+     "months_right": 12
+    },
+    "40": {
+     "n": 360,
+     "avg": -3.01,
+     "median": -4.3,
+     "right": 66.1,
+     "months": 16,
+     "months_right": 13
+    },
+    "60": {
+     "n": 360,
+     "avg": -3.3,
+     "median": -5.42,
+     "right": 65.0,
+     "months": 16,
+     "months_right": 10
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 705,
+     "avg": -0.03,
+     "median": -0.5,
+     "right": 55.0,
+     "months": 16,
+     "months_right": 9
+    },
+    "20": {
+     "n": 705,
+     "avg": 0.14,
+     "median": -1.0,
+     "right": 56.3,
+     "months": 16,
+     "months_right": 7
+    },
+    "40": {
+     "n": 698,
+     "avg": -0.02,
+     "median": -1.88,
+     "right": 57.9,
+     "months": 15,
+     "months_right": 10
+    },
+    "60": {
+     "n": 646,
+     "avg": 0.3,
+     "median": -1.93,
+     "right": 56.2,
+     "months": 15,
+     "months_right": 9
+    }
+   }
+  },
+  "rally": {
+   "all": {
+    "10": {
+     "n": 601,
+     "avg": -0.24,
+     "median": -1.42,
+     "right": 57.7,
+     "months": 22,
+     "months_right": 13
+    },
+    "20": {
+     "n": 593,
+     "avg": -0.62,
+     "median": -1.94,
+     "right": 59.0,
+     "months": 21,
+     "months_right": 13
+    },
+    "40": {
+     "n": 572,
+     "avg": -2.07,
+     "median": -3.8,
+     "right": 62.8,
+     "months": 20,
+     "months_right": 15
+    },
+    "60": {
+     "n": 565,
+     "avg": -3.54,
+     "median": -6.51,
+     "right": 64.2,
+     "months": 20,
+     "months_right": 16
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 52,
+     "avg": 1.02,
+     "median": 0.65,
+     "right": 46.2,
+     "months": 16,
+     "months_right": 7
+    },
+    "20": {
+     "n": 51,
+     "avg": -0.51,
+     "median": -3.32,
+     "right": 66.7,
+     "months": 15,
+     "months_right": 10
+    },
+    "40": {
+     "n": 48,
+     "avg": -3.75,
+     "median": -4.57,
+     "right": 72.9,
+     "months": 14,
+     "months_right": 9
+    },
+    "60": {
+     "n": 47,
+     "avg": -5.29,
+     "median": -8.78,
+     "right": 74.5,
+     "months": 13,
+     "months_right": 9
+    }
+   },
+   "first": {
+    "10": {
+     "n": 288,
+     "avg": 0.73,
+     "median": -0.48,
+     "right": 52.8,
+     "months": 9,
+     "months_right": 4
+    },
+    "20": {
+     "n": 288,
+     "avg": 0.17,
+     "median": -1.11,
+     "right": 55.9,
+     "months": 9,
+     "months_right": 5
+    },
+    "40": {
+     "n": 288,
+     "avg": -1.75,
+     "median": -3.38,
+     "right": 64.2,
+     "months": 9,
+     "months_right": 7
+    },
+    "60": {
+     "n": 288,
+     "avg": -4.16,
+     "median": -6.12,
+     "right": 67.0,
+     "months": 9,
+     "months_right": 8
+    }
+   },
+   "second": {
+    "10": {
+     "n": 313,
+     "avg": -1.13,
+     "median": -2.56,
+     "right": 62.3,
+     "months": 13,
+     "months_right": 9
+    },
+    "20": {
+     "n": 305,
+     "avg": -1.37,
+     "median": -3.12,
+     "right": 62.0,
+     "months": 12,
+     "months_right": 8
+    },
+    "40": {
+     "n": 284,
+     "avg": -2.4,
+     "median": -5.12,
+     "right": 61.3,
+     "months": 11,
+     "months_right": 8
+    },
+    "60": {
+     "n": 277,
+     "avg": -2.89,
+     "median": -7.11,
+     "right": 61.4,
+     "months": 11,
+     "months_right": 8
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 455,
+     "avg": 0.27,
+     "median": -1.13,
+     "right": 56.0,
+     "months": 20,
+     "months_right": 11
+    },
+    "20": {
+     "n": 447,
+     "avg": -0.05,
+     "median": -1.5,
+     "right": 56.6,
+     "months": 19,
+     "months_right": 12
+    },
+    "40": {
+     "n": 429,
+     "avg": -1.74,
+     "median": -3.67,
+     "right": 62.2,
+     "months": 18,
+     "months_right": 13
+    },
+    "60": {
+     "n": 429,
+     "avg": -3.77,
+     "median": -6.16,
+     "right": 65.0,
+     "months": 18,
+     "months_right": 16
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 146,
+     "avg": -1.82,
+     "median": -3.47,
+     "right": 63.0,
+     "months": 12,
+     "months_right": 8
+    },
+    "20": {
+     "n": 146,
+     "avg": -2.35,
+     "median": -4.64,
+     "right": 66.4,
+     "months": 12,
+     "months_right": 7
+    },
+    "40": {
+     "n": 143,
+     "avg": -3.07,
+     "median": -5.15,
+     "right": 64.3,
+     "months": 11,
+     "months_right": 7
+    },
+    "60": {
+     "n": 136,
+     "avg": -2.8,
+     "median": -7.67,
+     "right": 61.8,
+     "months": 11,
+     "months_right": 6
+    }
+   }
+  },
+  "dip": {
+   "all": {
+    "10": {
+     "n": 585,
+     "avg": -0.31,
+     "median": -0.35,
+     "right": 47.5,
+     "months": 22,
+     "months_right": 8
+    },
+    "20": {
+     "n": 579,
+     "avg": 0.35,
+     "median": -0.24,
+     "right": 48.5,
+     "months": 21,
+     "months_right": 11
+    },
+    "40": {
+     "n": 564,
+     "avg": 1.9,
+     "median": 0.34,
+     "right": 50.7,
+     "months": 21,
+     "months_right": 12
+    },
+    "60": {
+     "n": 516,
+     "avg": 0.33,
+     "median": -1.66,
+     "right": 44.6,
+     "months": 19,
+     "months_right": 11
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 197,
+     "avg": 0.23,
+     "median": 0.31,
+     "right": 54.8,
+     "months": 20,
+     "months_right": 9
+    },
+    "20": {
+     "n": 197,
+     "avg": 0.69,
+     "median": 0.34,
+     "right": 51.3,
+     "months": 20,
+     "months_right": 9
+    },
+    "40": {
+     "n": 195,
+     "avg": 1.38,
+     "median": 1.4,
+     "right": 55.9,
+     "months": 19,
+     "months_right": 14
+    },
+    "60": {
+     "n": 180,
+     "avg": -1.41,
+     "median": -2.46,
+     "right": 40.0,
+     "months": 18,
+     "months_right": 9
+    }
+   },
+   "first": {
+    "10": {
+     "n": 305,
+     "avg": -1.05,
+     "median": -0.58,
+     "right": 45.9,
+     "months": 10,
+     "months_right": 3
+    },
+    "20": {
+     "n": 305,
+     "avg": -0.38,
+     "median": -0.26,
+     "right": 48.2,
+     "months": 10,
+     "months_right": 6
+    },
+    "40": {
+     "n": 305,
+     "avg": 1.19,
+     "median": 0.3,
+     "right": 50.2,
+     "months": 10,
+     "months_right": 6
+    },
+    "60": {
+     "n": 305,
+     "avg": 0.64,
+     "median": -0.3,
+     "right": 48.9,
+     "months": 10,
+     "months_right": 6
+    }
+   },
+   "second": {
+    "10": {
+     "n": 280,
+     "avg": 0.49,
+     "median": -0.16,
+     "right": 49.3,
+     "months": 12,
+     "months_right": 5
+    },
+    "20": {
+     "n": 274,
+     "avg": 1.17,
+     "median": -0.15,
+     "right": 48.9,
+     "months": 11,
+     "months_right": 5
+    },
+    "40": {
+     "n": 259,
+     "avg": 2.75,
+     "median": 0.53,
+     "right": 51.4,
+     "months": 11,
+     "months_right": 6
+    },
+    "60": {
+     "n": 211,
+     "avg": -0.11,
+     "median": -4.16,
+     "right": 38.4,
+     "months": 9,
+     "months_right": 5
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 96,
+     "avg": -1.08,
+     "median": -0.61,
+     "right": 42.7,
+     "months": 15,
+     "months_right": 5
+    },
+    "20": {
+     "n": 90,
+     "avg": 0.08,
+     "median": -0.67,
+     "right": 42.2,
+     "months": 14,
+     "months_right": 6
+    },
+    "40": {
+     "n": 82,
+     "avg": 2.47,
+     "median": 0.4,
+     "right": 52.4,
+     "months": 13,
+     "months_right": 4
+    },
+    "60": {
+     "n": 82,
+     "avg": 4.44,
+     "median": 2.11,
+     "right": 58.5,
+     "months": 13,
+     "months_right": 7
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 489,
+     "avg": -0.16,
+     "median": -0.21,
+     "right": 48.5,
+     "months": 14,
+     "months_right": 5
+    },
+    "20": {
+     "n": 489,
+     "avg": 0.4,
+     "median": -0.1,
+     "right": 49.7,
+     "months": 14,
+     "months_right": 5
+    },
+    "40": {
+     "n": 482,
+     "avg": 1.81,
+     "median": 0.24,
+     "right": 50.4,
+     "months": 14,
+     "months_right": 10
+    },
+    "60": {
+     "n": 434,
+     "avg": -0.44,
+     "median": -3.14,
+     "right": 41.9,
+     "months": 12,
+     "months_right": 8
+    }
+   }
+  },
+  "old_up": {
+   "all": {
+    "10": {
+     "n": 546,
+     "avg": 0.02,
+     "median": -0.82,
+     "right": 44.5,
+     "months": 23,
+     "months_right": 12
+    },
+    "20": {
+     "n": 536,
+     "avg": 0.53,
+     "median": -0.6,
+     "right": 48.3,
+     "months": 22,
+     "months_right": 14
+    },
+    "40": {
+     "n": 525,
+     "avg": 0.48,
+     "median": -0.83,
+     "right": 46.9,
+     "months": 21,
+     "months_right": 12
+    },
+    "60": {
+     "n": 512,
+     "avg": 0.96,
+     "median": -1.63,
+     "right": 47.5,
+     "months": 20,
+     "months_right": 10
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 127,
+     "avg": 1.21,
+     "median": 1.3,
+     "right": 56.7,
+     "months": 22,
+     "months_right": 12
+    },
+    "20": {
+     "n": 125,
+     "avg": 2.11,
+     "median": 1.38,
+     "right": 58.4,
+     "months": 21,
+     "months_right": 12
+    },
+    "40": {
+     "n": 119,
+     "avg": 2.44,
+     "median": 2.1,
+     "right": 56.3,
+     "months": 20,
+     "months_right": 12
+    },
+    "60": {
+     "n": 117,
+     "avg": 2.79,
+     "median": 1.98,
+     "right": 57.3,
+     "months": 19,
+     "months_right": 9
+    }
+   },
+   "first": {
+    "10": {
+     "n": 270,
+     "avg": 0.37,
+     "median": -0.23,
+     "right": 48.1,
+     "months": 10,
+     "months_right": 6
+    },
+    "20": {
+     "n": 270,
+     "avg": 0.64,
+     "median": -0.25,
+     "right": 49.6,
+     "months": 10,
+     "months_right": 6
+    },
+    "40": {
+     "n": 270,
+     "avg": 0.57,
+     "median": -0.2,
+     "right": 49.6,
+     "months": 10,
+     "months_right": 6
+    },
+    "60": {
+     "n": 270,
+     "avg": 1.69,
+     "median": -0.16,
+     "right": 49.6,
+     "months": 10,
+     "months_right": 6
+    }
+   },
+   "second": {
+    "10": {
+     "n": 276,
+     "avg": -0.33,
+     "median": -1.11,
+     "right": 40.9,
+     "months": 13,
+     "months_right": 6
+    },
+    "20": {
+     "n": 266,
+     "avg": 0.42,
+     "median": -0.97,
+     "right": 47.0,
+     "months": 12,
+     "months_right": 8
+    },
+    "40": {
+     "n": 255,
+     "avg": 0.37,
+     "median": -1.61,
+     "right": 43.9,
+     "months": 11,
+     "months_right": 6
+    },
+    "60": {
+     "n": 242,
+     "avg": 0.15,
+     "median": -3.4,
+     "right": 45.0,
+     "months": 10,
+     "months_right": 4
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 382,
+     "avg": -0.66,
+     "median": -1.15,
+     "right": 41.6,
+     "months": 18,
+     "months_right": 8
+    },
+    "20": {
+     "n": 372,
+     "avg": -0.43,
+     "median": -1.11,
+     "right": 45.7,
+     "months": 17,
+     "months_right": 8
+    },
+    "40": {
+     "n": 363,
+     "avg": -0.16,
+     "median": -1.12,
+     "right": 46.6,
+     "months": 16,
+     "months_right": 8
+    },
+    "60": {
+     "n": 363,
+     "avg": 0.47,
+     "median": -2.22,
+     "right": 46.0,
+     "months": 16,
+     "months_right": 9
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 164,
+     "avg": 1.58,
+     "median": 0.42,
+     "right": 51.2,
+     "months": 16,
+     "months_right": 11
+    },
+    "20": {
+     "n": 164,
+     "avg": 2.71,
+     "median": 1.0,
+     "right": 54.3,
+     "months": 16,
+     "months_right": 12
+    },
+    "40": {
+     "n": 162,
+     "avg": 1.91,
+     "median": -0.41,
+     "right": 47.5,
+     "months": 15,
+     "months_right": 9
+    },
+    "60": {
+     "n": 149,
+     "avg": 2.16,
+     "median": 0.27,
+     "right": 51.0,
+     "months": 14,
+     "months_right": 7
+    }
+   }
+  },
+  "old_down": {
+   "all": {
+    "10": {
+     "n": 518,
+     "avg": -0.46,
+     "median": -0.66,
+     "right": 54.8,
+     "months": 23,
+     "months_right": 17
+    },
+    "20": {
+     "n": 514,
+     "avg": -0.71,
+     "median": -0.66,
+     "right": 53.9,
+     "months": 22,
+     "months_right": 15
+    },
+    "40": {
+     "n": 498,
+     "avg": -0.65,
+     "median": -1.27,
+     "right": 54.4,
+     "months": 21,
+     "months_right": 11
+    },
+    "60": {
+     "n": 463,
+     "avg": -1.86,
+     "median": -2.98,
+     "right": 60.0,
+     "months": 20,
+     "months_right": 11
+    }
+   },
+   "fo": {
+    "10": {
+     "n": 137,
+     "avg": 0.37,
+     "median": 0.72,
+     "right": 46.0,
+     "months": 21,
+     "months_right": 11
+    },
+    "20": {
+     "n": 136,
+     "avg": 1.23,
+     "median": 0.47,
+     "right": 46.3,
+     "months": 20,
+     "months_right": 10
+    },
+    "40": {
+     "n": 132,
+     "avg": 1.48,
+     "median": 0.28,
+     "right": 47.7,
+     "months": 19,
+     "months_right": 8
+    },
+    "60": {
+     "n": 120,
+     "avg": -0.84,
+     "median": -2.61,
+     "right": 58.3,
+     "months": 18,
+     "months_right": 10
+    }
+   },
+   "first": {
+    "10": {
+     "n": 219,
+     "avg": 0.75,
+     "median": 0.61,
+     "right": 45.7,
+     "months": 10,
+     "months_right": 6
+    },
+    "20": {
+     "n": 219,
+     "avg": 0.48,
+     "median": 0.62,
+     "right": 47.0,
+     "months": 10,
+     "months_right": 7
+    },
+    "40": {
+     "n": 219,
+     "avg": 1.62,
+     "median": 1.34,
+     "right": 43.8,
+     "months": 10,
+     "months_right": 4
+    },
+    "60": {
+     "n": 219,
+     "avg": 1.4,
+     "median": 0.03,
+     "right": 49.8,
+     "months": 10,
+     "months_right": 3
+    }
+   },
+   "second": {
+    "10": {
+     "n": 299,
+     "avg": -1.35,
+     "median": -1.27,
+     "right": 61.5,
+     "months": 13,
+     "months_right": 11
+    },
+    "20": {
+     "n": 295,
+     "avg": -1.6,
+     "median": -1.58,
+     "right": 59.0,
+     "months": 12,
+     "months_right": 8
+    },
+    "40": {
+     "n": 279,
+     "avg": -2.43,
+     "median": -3.01,
+     "right": 62.7,
+     "months": 11,
+     "months_right": 7
+    },
+    "60": {
+     "n": 244,
+     "avg": -4.78,
+     "median": -5.58,
+     "right": 69.3,
+     "months": 10,
+     "months_right": 8
+    }
+   },
+   "nifty_up": {
+    "10": {
+     "n": 126,
+     "avg": -1.12,
+     "median": -0.7,
+     "right": 55.6,
+     "months": 14,
+     "months_right": 10
+    },
+    "20": {
+     "n": 122,
+     "avg": -1.61,
+     "median": -1.13,
+     "right": 54.9,
+     "months": 13,
+     "months_right": 8
+    },
+    "40": {
+     "n": 116,
+     "avg": -1.28,
+     "median": -0.79,
+     "right": 56.9,
+     "months": 12,
+     "months_right": 8
+    },
+    "60": {
+     "n": 116,
+     "avg": -1.23,
+     "median": -2.06,
+     "right": 56.9,
+     "months": 12,
+     "months_right": 8
+    }
+   },
+   "nifty_down": {
+    "10": {
+     "n": 392,
+     "avg": -0.25,
+     "median": -0.65,
+     "right": 54.6,
+     "months": 16,
+     "months_right": 11
+    },
+    "20": {
+     "n": 392,
+     "avg": -0.43,
+     "median": -0.64,
+     "right": 53.6,
+     "months": 16,
+     "months_right": 9
+    },
+    "40": {
+     "n": 382,
+     "avg": -0.45,
+     "median": -1.43,
+     "right": 53.7,
+     "months": 15,
+     "months_right": 7
+    },
+    "60": {
+     "n": 347,
+     "avg": -2.07,
+     "median": -3.36,
+     "right": 61.1,
+     "months": 14,
+     "months_right": 7
+    }
+   }
+  }
+ }
+}
