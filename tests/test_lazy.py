@@ -68,6 +68,7 @@ def test_the_sector_map_averages_each_group_and_skips_small_ones(monkeypatch):
     C = pd.DataFrame({"A": [100.0, 110], "B": [100, 100], "C": [100, 90], "D": [100, 108], "E": [100, 200]})
     rows = webpage.sector_moves({"C": C})
     assert [r[0] for r in rows] == ["Cables"] and rows[0][1] == [2.0, None, None, None] and rows[0][2][0][:2] == ["A", 10.0]
+    assert rows[0][3] == 0 and webpage.sector_moves({"C": C, "market_cap_cr": {"A": 100.4, "B": 50, "E": 900}})[0][3] == 150    # market value adds up what is known; none is not an error
 
 
 def test_the_page_always_opens_on_today_and_never_writes_a_stock_into_its_address():

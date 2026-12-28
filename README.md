@@ -245,3 +245,6 @@ Each listed stock is a card whose chart is drawn in the browser (`accChart`) wit
 - **Explanations:** write them as `<p class="desc">` under the heading. `webpage.tuck` folds any of 110 characters or more behind a small i when the page is built; shorter lines stay visible.
 - **Hover card:** any `a.stk` link gets it (`hcShow`), on devices with a real pointer.
 - **Phones (700px and below):** the first four tabs and MORE sit in a bar at the bottom, and Today's sections start closed (`foldToday`). Tab icons are in `TAB_ICONS`; a new tab needs one.
+- **Top of a tab:** `<h2>`, then one `<div class="subl">` line, then one row of buttons.
+- **Labels:** one outline style for every tag; only `.newcash` (something new) is filled.
+- **Sector map:** `smRows` sizes tiles by market value (NSE's half-yearly average, summed over the group's stocks on the page). The smallest groups have a minimum size so their names fit, so they are drawn larger than their share.
