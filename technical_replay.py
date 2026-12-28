@@ -3,12 +3,11 @@
 Every share that traded in the period is in the panels, including those since delisted or out of the top 1,000, and a stock counts on a day only if it was liquid on that day: ranking the past with
 today's list would favour yesterday's winners. Returns are measured from the close of the signal's session + 1 (you cannot trade the close you are ranking), against the average liquid stock.
 """
-import glob, os, sys, time
+import json, os, sys, time
 import numpy as np
 import pandas as pd
 import corp, corp_feed, nse, panel
 import pattern_replay as PR
-import patterns as P
 import technicals as TS
 
 HZ = (10, 20, 40, 60)
@@ -39,7 +38,7 @@ def load(root="data"):
     return M
 
 
-def ranks(df, ok): return df.where(ok).rank(axis=1, pct=True) * 100
+ranks = TS.ranks
 
 
 def fwd(C, h): return (C.shift(-1 - h) / C.shift(-1) - 1) * 100
@@ -80,14 +79,10 @@ BLENDS = {"mom": ("rs6", "rs12_1", "high52"), "mom+trend": ("rs6", "rs12_1", "hi
           "mom+flow": ("rs6", "rs12_1", "high52", "delivery_flow"), "wide": ("rs6", "rs12_1", "high52", "template", "delivery_flow", "steady", "calm")}
 
 
-SCORES = {"rs12+hi": ("rs12_1", "high52"), "rs12+hi+steady": ("rs12_1", "high52", "steady"), "rs12+hi+steady+calm": ("rs12_1", "high52", "steady", "calm"), "rs12+hi+steady+template": ("rs12_1", "high52", "steady", "template")}
-
-
 def triggers(M, ok):
     """Every fresh trigger as (day, stock position, side, what): pattern breaks as the page finds them, and the first close beyond every close of the prior 55 sessions."""
-    C = M["C"]; pos = {s: i for i, s in enumerate(C.columns)}; pc = C.shift(1).rolling(55, min_periods=55); out = []
-    for side, E in ((1, C > pc.max()), (-1, C < pc.min())):
-        E = E & ~(E.shift(1).rolling(20, min_periods=1).max() > 0)
+    C = M["C"]; pos = {s: i for i, s in enumerate(C.columns)}; up, dn, _, _ = TS.closing_breaks(C); out = []
+    for side, E in ((1, up), (-1, dn)):
         out += [(int(t), int(j), side, "close55", False) for t, j in np.argwhere((E & ok).to_numpy())]
     ever = set(ok.columns[ok.any()]); O = ok.to_numpy()
     for name in ("daily", "weekly"):
@@ -105,42 +100,39 @@ def dedupe(d, gap=20):
     return d[keep]
 
 
-def stats(d, G, h):
-    x = d.assign(x=G[h][d.t.to_numpy(), d.j.to_numpy()] * d.side).dropna(subset=["x"])
-    if len(x) < 15: return f"{h}d n={len(x):4d} too few"
-    m = x.groupby(x.t // 21).x.mean()                       # months, since breaks bunch together and are not independent
-    return f"{h}d n={len(x):4d} avg {x.x.mean():+5.2f} med {x.x.median():+5.2f} right {(x.x > 0).mean() * 100:3.0f}% months+ {(m > 0).sum()}/{len(m)} |"
+def stats(d, G, h, side):
+    """Moves against the average liquid stock of the same day, as they happened (not signed). `right` is the share that went the way the list said."""
+    x = d.assign(x=G[h][d.t.to_numpy(), d.j.to_numpy()]).dropna(subset=["x"])
+    if not len(x): return dict(n=0)
+    m = x.groupby(x.t // 21).x.mean() * side                       # by month, since breaks bunch together and are not independent
+    return dict(n=int(len(x)), avg=round(float(x.x.mean()), 2), median=round(float(x.x.median()), 2), right=round(float((x.x * side > 0).mean() * 100), 1), months=int(len(m)), months_right=int((m > 0).sum()))
 
 
-def shortlists(M, RK, ok, cut):
-    """The list the page would show: a stock near the top (or bottom) of the technical score with a fresh trigger the same way. Moves are signed, so + means the call was right, against the average liquid stock."""
-    CF = M["C"].ffill(); O = ok.to_numpy(); G = {}
+def results(M):
+    """What the page's shortlist rule went on to do, and what the old default view did, for the page (config/technical_replay.json)."""
+    C = M["C"]; ok = TS.liquid(C, M["TQ"]) & C.notna(); O = ok.to_numpy(); CF = C.ffill(); G, base = {}, {}      # a stock that stopped trading keeps its last price
     for h in HZ:
-        g = np.where(O, fwd(CF, h).clip(-60, 120).to_numpy(), np.nan); G[h] = g - np.nanmean(g, axis=1, keepdims=True)
-        v = G[h][252:][~np.isnan(G[h][252:])]; print(f"average stock {h}d: median {np.median(v):+.2f}, above average {(v > 0).mean() * 100:.0f}%")
-    T = triggers(M, ok); T = T[T.t >= 252]; FO = M["fo"].to_numpy(); nf = M["nifty"]; bull = (nf > nf.rolling(50).mean()).to_numpy(); up20 = (nf > nf.shift(20)).to_numpy()
-    show = lambda lab, d: print(f"{lab:58s} " + " ".join(stats(d, G, h) for h in (20, 40, 60)), flush=True)
-    for side, nm in ((1, "UP"), (-1, "DOWN")):
-        S = T[T.side == side]; show(f"{nm} old default: high-delivery pattern breaks", dedupe(S[(S.what != "close55") & S.conf])); show(f"{nm} all pattern breaks", dedupe(S[S.what != "close55"])); show(f"{nm} 55-session closes", dedupe(S[S.what == "close55"]))
-    for sn, ks in SCORES.items():
-        SC = ranks(sum(RK[k] for k in ks) / len(ks), ok); B = SC.to_numpy()
-        for h in (20, 60):
-            q = [np.nanmean(G[h][252:][(B[252:] >= lo) & (B[252:] < lo + 10.01)]) for lo in range(0, 100, 10)]; print(f"SCORE {sn} {h}d by tenth: " + " ".join(f"{x:+.2f}" for x in q))
-        for side, nm in ((1, "UP"), (-1, "DOWN")):
-            S = T[T.side == side]; b = B[S.t.to_numpy(), S.j.to_numpy()]; b = b if side == 1 else 100 - b
-            for cutoff in (80, 90):
-                X = S[b >= cutoff]
-                show(f"{nm} {sn} >={cutoff} any trigger", dedupe(X)); show(f"{nm} {sn} >={cutoff} pattern break", dedupe(X[X.what != "close55"])); show(f"{nm} {sn} >={cutoff} weekly triangle", dedupe(X[X.what == "w-tri"]))
-            X = dedupe(S[b >= 80]); XP = dedupe(S[(b >= 80) & (S.what != "close55")])
-            for lab, Y in (("any", X), ("pattern", XP)):
-                show(f"  {nm} >=80 {lab} 1st half", Y[Y.t < cut]); show(f"  {nm} >=80 {lab} 2nd half", Y[Y.t >= cut]); f = FO[Y.t.to_numpy(), Y.j.to_numpy()]; show(f"  {nm} >=80 {lab} F&O", Y[f]); r = bull[Y.t.to_numpy()]
-                show(f"  {nm} >=80 {lab} Nifty above 50dma", Y[r]); show(f"  {nm} >=80 {lab} Nifty below 50dma", Y[~r])
-            show(f"{nm} {sn} against the trend (<=20)", dedupe(S[b <= 20])); show(f"{nm} {sn} middle 20-80", dedupe(S[(b > 20) & (b < 80)]))
-        n = [((B[t] >= 80) & np.isin(np.arange(B.shape[1]), T[(T.side == 1) & (T.t > t - 10) & (T.t <= t)].j)).sum() for t in range(300, len(B), 10)]; print(f"names on the up list a day: median {np.median(n):.0f}, most {max(n)}")
+        g = np.where(O, fwd(CF, h).clip(-60, 120).to_numpy(), np.nan); g[:252] = np.nan; G[h] = g - np.nanmean(np.where(np.isnan(g).all(axis=1, keepdims=True), 0, g), axis=1, keepdims=True)
+        v = G[h][~np.isnan(G[h])]; base[str(h)] = dict(n=int(len(v)), median=round(float(np.median(v)), 2), above=round(float((v > 0).mean() * 100), 1))
+    B = TS.strength(C, M["H"], M["nifty"], ok).to_numpy(); T = triggers(M, ok); T = T[T.t >= 252].reset_index(drop=True); T["b"] = B[T.t.to_numpy(), T.j.to_numpy()]; T["fo"] = M["fo"].to_numpy()[T.t.to_numpy(), T.j.to_numpy()]
+    nf = M["nifty"]; T["bull"] = (nf > nf.rolling(50).mean()).to_numpy()[T.t.to_numpy()]; cut = 252 + (len(C) - 252 - 60) // 2; pat = T.what != "close55"
+    S, W = T.b >= TS.STRONG, T.b <= TS.WEAK
+    rules = dict(up=(1, S & (T.side == 1)), up_weekly=(1, S & (T.side == 1) & (T.what == "w-tri")), up_daily=(1, S & (T.side == 1) & T.what.isin(["d-tri", "d-rect", "w-rect"])), up_close=(1, S & (T.side == 1) & ~pat),
+                 down=(-1, W & (T.side == -1)), down_weekly=(-1, W & (T.side == -1) & (T.what == "w-tri")), down_daily=(-1, W & (T.side == -1) & T.what.isin(["d-tri", "d-rect", "w-rect"])), down_close=(-1, W & (T.side == -1) & ~pat),
+                 rally=(-1, W & (T.side == 1)), dip=(1, S & (T.side == -1)), old_up=(1, pat & T.conf & (T.side == 1)), old_down=(-1, pat & T.conf & (T.side == -1)))
+    groups = {}
+    for k, (side, m) in rules.items():
+        D = dedupe(T[m]); cuts = dict(all=D, fo=D[D.fo], first=D[D.t < cut], second=D[D.t >= cut], nifty_up=D[D.bull], nifty_down=D[~D.bull])
+        groups[k] = {c: {str(h): stats(d, G, h, side) for h in HZ} for c, d in cuts.items()}
+        print(f"{k:12s} " + " | ".join(f"{c} {h}d n={x['n']} " + (f"{x['avg']:+.2f} med {x['median']:+.2f} {x['right']:.0f}% m {x['months_right']}/{x['months']}" if x["n"] else "-") for c in cuts for h in (20, 60) for x in [groups[k][c][str(h)]]), flush=True)
+    tenths = {str(h): [round(float(np.nanmean(G[h][(B > lo) & (B <= lo + 10)])), 2) for lo in range(0, 100, 10)] for h in (20, 60)}
+    print("average stock", base); print("by tenth of strength", tenths)
+    return dict(generated=f"{pd.Timestamp.now():%Y-%m-%d}", sessions=len(C), start=f"{C.index[252]:%Y-%m-%d}", split=f"{C.index[cut]:%Y-%m-%d}", asof=f"{C.index[-1]:%Y-%m-%d}", liquid=int(ok.iloc[252:].sum(axis=1).median()), baseline=base, tenths=tenths, groups=groups)
 
 
 if __name__ == "__main__":
-    t0 = time.time(); M = load(); C = M["C"]; ok = TS.liquid(C, M["TQ"]) & C.notna(); print(f"panels {time.time() - t0:.0f}s, {len(C)} sessions to {C.index[-1]:%d %b %Y}")
+    t0 = time.time(); M = load(); print(f"panels {time.time() - t0:.0f}s, {len(M['C'])} sessions to {M['C'].index[-1]:%d %b %Y}")
     if "--signals" in sys.argv: study(M)
-    RK = {k: ranks(v, ok) for k, v in TS.raw_signals(C, M["H"], M["L"], M["DQ"], M["nifty"]).items()}
-    shortlists(M, RK, ok, 252 + (len(C) - 312) // 2); print(f"done {time.time() - t0:.0f}s")
+    out = results(M)
+    with open(TS.SAVED, "w") as f: json.dump(out, f, indent=1)
+    print(f"wrote {TS.SAVED} in {time.time() - t0:.0f}s")
