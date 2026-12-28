@@ -39,8 +39,8 @@ def _worker(a):
     return out
 
 
-def events(M, name, workers=4, log=print):
-    """Every fresh break the scan would have shown, for one timeframe."""
+def events(M, name, workers=4, log=print, ever=None):
+    """Every fresh break the scan would have shown, for one timeframe. `ever` (a set of symbols) replaces the latest-session liquidity bar, for a caller that applies its own bar on each past day."""
     cfg = P.DAILY if name == "daily" else P.WEEKLY
     S = P.series(M, cfg); n = len(S["C"]); syms = list(S["C"].columns)
     turn = ((M["C"][syms] * M["TQ"][syms]) / 1e7).rolling(60, min_periods=30).median()
@@ -49,7 +49,7 @@ def events(M, name, workers=4, log=print):
     where = None if name == "daily" else S["where"]
     jobs = []
     for s in syms:
-        if not (turn[s].iloc[-1] >= P.MIN_TURNOVER_CR): continue                           # the same liquidity bar as the page, judged on the latest sessions
+        if (s not in ever) if ever is not None else not (turn[s].iloc[-1] >= P.MIN_TURNOVER_CR): continue                           # the same liquidity bar as the page, judged on the latest sessions
         ts = [t for t in times if np.isfinite(S["C"][s].iloc[t])]
         jobs.append((s, S["H"][s].to_numpy(float), S["L"][s].to_numpy(float), S["C"][s].ffill().to_numpy(float), (S["DQ"][s] / S["avg"][s]).to_numpy(float), where, name, ts))
     log(f"{name}: {len(jobs)} stocks x {len(times)} scan times")

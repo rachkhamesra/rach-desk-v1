@@ -80,23 +80,67 @@ BLENDS = {"mom": ("rs6", "rs12_1", "high52"), "mom+trend": ("rs6", "rs12_1", "hi
           "mom+flow": ("rs6", "rs12_1", "high52", "delivery_flow"), "wide": ("rs6", "rs12_1", "high52", "template", "delivery_flow", "steady", "calm")}
 
 
-def conditional(M, RK, ok, FW, cut):
-    """Fresh pattern breaks, and plain 55-session closing highs/lows, split by the blend's rank on the day."""
-    C = M["C"]; bl = ranks(sum(RK[k] for k in BLENDS["wide"]) / 7, ok); rows = []
-    pc = C.shift(1).rolling(55, min_periods=55)
-    up = (C > pc.max()) & ~((C > pc.max()).shift(1).rolling(20, min_periods=1).max() > 0); dn = (C < pc.min()) & ~((C < pc.min()).shift(1).rolling(20, min_periods=1).max() > 0)
-    for lab, E in (("55d high", up), ("55d low", dn)):
-        for t, j in np.argwhere((E & ok).to_numpy()):
-            rows.append((lab, t, C.columns[j]))
+SCORES = {"rs12+hi": ("rs12_1", "high52"), "rs12+hi+steady": ("rs12_1", "high52", "steady"), "rs12+hi+steady+calm": ("rs12_1", "high52", "steady", "calm"), "rs12+hi+steady+template": ("rs12_1", "high52", "steady", "template")}
+
+
+def triggers(M, ok):
+    """Every fresh trigger as (day, stock position, side, what): pattern breaks as the page finds them, and the first close beyond every close of the prior 55 sessions."""
+    C = M["C"]; pos = {s: i for i, s in enumerate(C.columns)}; pc = C.shift(1).rolling(55, min_periods=55); out = []
+    for side, E in ((1, C > pc.max()), (-1, C < pc.min())):
+        E = E & ~(E.shift(1).rolling(20, min_periods=1).max() > 0)
+        out += [(int(t), int(j), side, "close55", False) for t, j in np.argwhere((E & ok).to_numpy())]
+    ever = set(ok.columns[ok.any()]); O = ok.to_numpy()
     for name in ("daily", "weekly"):
-        for e in PR.events(M, name): rows.append((f'{e["tf"]} {e["kind"]} {e["status"]}', e["t_day"], e["sym"]))
-    pos = {s: i for i, s in enumerate(C.columns)}; B = bl.to_numpy(); R = M["RAT"].to_numpy(); G = {h: FW[h].where(ok).clip(-60, 120).to_numpy() for h in HZ}; G = {h: g - np.nanmean(g, axis=1, keepdims=True) for h, g in G.items()}
-    FO = M["fo"].to_numpy()
-    d = pd.DataFrame([(l, t, B[t, pos[s]], R[t, pos[s]], FO[t, pos[s]], *(G[h][t, pos[s]] for h in HZ)) for l, t, s in rows], columns=["ev", "t", "blend", "rat", "fo", *HZ]).dropna(subset=["blend"])
-    for ev, g in d.groupby("ev"):
-        for lab, q in (("blend <20", g[g.blend < 20]), ("20-50", g[(g.blend >= 20) & (g.blend < 50)]), ("50-80", g[(g.blend >= 50) & (g.blend < 80)]), (">=80", g[g.blend >= 80]), (">=80 & delivery", g[(g.blend >= 80) & (g.rat >= 1.25)]), (">=80 1st half", g[(g.blend >= 80) & (g.t < cut)]), (">=80 2nd half", g[(g.blend >= 80) & (g.t >= cut)]), ("<20 1st half", g[(g.blend < 20) & (g.t < cut)]), ("<20 2nd half", g[(g.blend < 20) & (g.t >= cut)])):
-            print(f"{ev:34s} {lab:18s} n={len(q):5d} " + " ".join(f"{h}d {q[h].mean():+5.2f} (med {q[h].median():+5.2f}, up {(q[h].dropna() > 0).mean() * 100:3.0f}%)" for h in (20, 60)), flush=True)
+        for e in PR.events(M, name, ever=ever):
+            t, j = e["t_day"], pos[e["sym"]]
+            if O[t, j]: out.append((t, j, 1 if e["status"] == "BREAKOUT" else -1, f'{name[0]}-{"rect" if e["kind"] == "rectangle" else "tri"}', (e["ratio"] or 0) >= 1.25))
+    return pd.DataFrame(out, columns=["t", "j", "side", "what", "conf"]).sort_values(["t", "j"]).reset_index(drop=True)
+
+
+def dedupe(d, gap=20):
+    """One entry per stock and side until it has been quiet for `gap` sessions: a stock with three triggers in a week is one idea."""
+    keep, last = [], {}
+    for r in d.itertuples():
+        k = (r.j, r.side); keep.append(k not in last or r.t - last[k] > gap); last[k] = r.t if keep[-1] else last[k]
+    return d[keep]
+
+
+def stats(d, G, h):
+    x = d.assign(x=G[h][d.t.to_numpy(), d.j.to_numpy()] * d.side).dropna(subset=["x"])
+    if len(x) < 15: return f"{h}d n={len(x):4d} too few"
+    m = x.groupby(x.t // 21).x.mean()                       # months, since breaks bunch together and are not independent
+    return f"{h}d n={len(x):4d} avg {x.x.mean():+5.2f} med {x.x.median():+5.2f} right {(x.x > 0).mean() * 100:3.0f}% months+ {(m > 0).sum()}/{len(m)} |"
+
+
+def shortlists(M, RK, ok, cut):
+    """The list the page would show: a stock near the top (or bottom) of the technical score with a fresh trigger the same way. Moves are signed, so + means the call was right, against the average liquid stock."""
+    CF = M["C"].ffill(); O = ok.to_numpy(); G = {}
+    for h in HZ:
+        g = np.where(O, fwd(CF, h).clip(-60, 120).to_numpy(), np.nan); G[h] = g - np.nanmean(g, axis=1, keepdims=True)
+        v = G[h][252:][~np.isnan(G[h][252:])]; print(f"average stock {h}d: median {np.median(v):+.2f}, above average {(v > 0).mean() * 100:.0f}%")
+    T = triggers(M, ok); T = T[T.t >= 252]; FO = M["fo"].to_numpy(); nf = M["nifty"]; bull = (nf > nf.rolling(50).mean()).to_numpy(); up20 = (nf > nf.shift(20)).to_numpy()
+    show = lambda lab, d: print(f"{lab:58s} " + " ".join(stats(d, G, h) for h in (20, 40, 60)), flush=True)
+    for side, nm in ((1, "UP"), (-1, "DOWN")):
+        S = T[T.side == side]; show(f"{nm} old default: high-delivery pattern breaks", dedupe(S[(S.what != "close55") & S.conf])); show(f"{nm} all pattern breaks", dedupe(S[S.what != "close55"])); show(f"{nm} 55-session closes", dedupe(S[S.what == "close55"]))
+    for sn, ks in SCORES.items():
+        SC = ranks(sum(RK[k] for k in ks) / len(ks), ok); B = SC.to_numpy()
+        for h in (20, 60):
+            q = [np.nanmean(G[h][252:][(B[252:] >= lo) & (B[252:] < lo + 10.01)]) for lo in range(0, 100, 10)]; print(f"SCORE {sn} {h}d by tenth: " + " ".join(f"{x:+.2f}" for x in q))
+        for side, nm in ((1, "UP"), (-1, "DOWN")):
+            S = T[T.side == side]; b = B[S.t.to_numpy(), S.j.to_numpy()]; b = b if side == 1 else 100 - b
+            for cutoff in (80, 90):
+                X = S[b >= cutoff]
+                show(f"{nm} {sn} >={cutoff} any trigger", dedupe(X)); show(f"{nm} {sn} >={cutoff} pattern break", dedupe(X[X.what != "close55"])); show(f"{nm} {sn} >={cutoff} weekly triangle", dedupe(X[X.what == "w-tri"]))
+            X = dedupe(S[b >= 80]); XP = dedupe(S[(b >= 80) & (S.what != "close55")])
+            for lab, Y in (("any", X), ("pattern", XP)):
+                show(f"  {nm} >=80 {lab} 1st half", Y[Y.t < cut]); show(f"  {nm} >=80 {lab} 2nd half", Y[Y.t >= cut]); f = FO[Y.t.to_numpy(), Y.j.to_numpy()]; show(f"  {nm} >=80 {lab} F&O", Y[f]); r = bull[Y.t.to_numpy()]
+                show(f"  {nm} >=80 {lab} Nifty above 50dma", Y[r]); show(f"  {nm} >=80 {lab} Nifty below 50dma", Y[~r])
+            show(f"{nm} {sn} against the trend (<=20)", dedupe(S[b <= 20])); show(f"{nm} {sn} middle 20-80", dedupe(S[(b > 20) & (b < 80)]))
+        n = [((B[t] >= 80) & np.isin(np.arange(B.shape[1]), T[(T.side == 1) & (T.t > t - 10) & (T.t <= t)].j)).sum() for t in range(300, len(B), 10)]; print(f"names on the up list a day: median {np.median(n):.0f}, most {max(n)}")
 
 
 if __name__ == "__main__":
-    t0 = time.time(); M = load(); print(f"panels {time.time() - t0:.0f}s"); out = study(M); print(f"signals {time.time() - t0:.0f}s"); conditional(M, *out); print(f"done {time.time() - t0:.0f}s")
+    t0 = time.time(); M = load(); C = M["C"]; ok = TS.liquid(C, M["TQ"]) & C.notna(); print(f"panels {time.time() - t0:.0f}s, {len(C)} sessions to {C.index[-1]:%d %b %Y}")
+    if "--signals" in sys.argv: study(M)
+    RK = {k: ranks(v, ok) for k, v in TS.raw_signals(C, M["H"], M["L"], M["DQ"], M["nifty"]).items()}
+    shortlists(M, RK, ok, 252 + (len(C) - 312) // 2); print(f"done {time.time() - t0:.0f}s")
