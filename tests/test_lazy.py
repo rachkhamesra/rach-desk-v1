@@ -49,15 +49,25 @@ def test_earlier_touches_get_a_whole_history_strip_only_when_some_fall_before_th
     assert n == 0 and html == ""
 
 
-def test_today_lists_every_item_once_with_a_stable_key_for_the_last_visit_strip():
+def test_the_jump_bar_sits_below_the_tab_bar_and_the_removed_sections_are_gone():
+    import inspect
+    assert ".tabs{height:42px" in webpage.CSS and ".tdjump{top:calc(42px" in webpage.CSS                 # both stick to the top: the second must start where the first ends
+    src = inspect.getsource(webpage.tab_today)
+    assert "td-visit" not in src and "From a call" not in src and "renderVisit" not in webpage.JS
+
+
+def test_the_stock_list_starts_on_fo_and_search_looks_through_every_stock():
+    M = dict(memberships={"top1000": ["AAA", "BBB"], "fo": ["BBB"], "nifty100": []})
+    assert [k for k, _ in webpage.universe_choices(M)] == ["fo", "top1000"]                               # F&O first, empty lists left out
+    assert "(q||wlOnly?ALL:SY).filter" in webpage.JS
+
+
+def test_the_sector_map_averages_each_group_and_skips_small_ones(monkeypatch):
     import pandas as pd
-    br = [({"sym": "AAA", "status": "BREAKOUT", "brk_ratio": 2.0}, "daily", "ascending"), ({"sym": "AAA", "status": "BREAKOUT", "brk_ratio": 2.0}, "daily", "ascending")]
-    M = {"shorts": {"screens": {"lag": {"title": "LAGGARDS", "rows": pd.DataFrame([dict(sym="BBB", fo=True), dict(sym="CCC", fo=False)])}}},
-         "cash_accumulation": pd.DataFrame([dict(sym="DDD", days=3, ratio=1.5)]), "breakout_bases": pd.DataFrame([dict(sym="EEE", stage="fresh", base_days=40), dict(sym="FFF", stage="near", base_days=30)]),
-         "sector_clusters": [{"group": "Cables", "members": [1, 2, 3]}]}
-    rows = webpage.visit_items(M, br)
-    assert [r[0] for r in rows] == ["b|AAA|ascending|daily|breakout", "s|BBB", "c|DDD", "f|EEE", "g|Cables"]     # F&O shorts only, fresh bases only, no duplicates
-    assert "renderVisit()" in webpage.JS and 'id="td-visit"' in __import__("inspect").getsource(webpage.tab_today)
+    monkeypatch.setattr(webpage.sectors_mod, "load", lambda: {**{s: "Cables" for s in "ABCD"}, "E": "Tiny"})
+    C = pd.DataFrame({"A": [100.0, 110], "B": [100, 100], "C": [100, 90], "D": [100, 108], "E": [100, 200]})
+    rows = webpage.sector_moves({"C": C})
+    assert [r[0] for r in rows] == ["Cables"] and rows[0][1] == [2.0, None, None, None] and rows[0][2][0][:2] == ["A", 10.0]
 
 
 def test_the_page_always_opens_on_today_and_never_writes_a_stock_into_its_address():
