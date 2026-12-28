@@ -21,7 +21,7 @@ REMEMBER_DAYS = 30
 MARKER = "desk-locked-page"
 
 STUB = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Rachit’s Market Lens</title><style>
+<meta name="robots" content="noindex"><title>The Daily Tape</title><style>
 :root{--bg:#0a0a0a;--panel:#141414;--line:#262626;--ink:#f2f2ee;--mut:#8b8b86;--r:#ef5a4d;--am:#e8a93a}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:16px}
 form{width:100%;max-width:340px;background:var(--panel);border-top:3px solid #f4f4f0;padding:22px}
@@ -31,7 +31,7 @@ input[type=password]:focus-visible,button:focus-visible{outline:2px solid var(--
 label{display:flex;gap:8px;align-items:center;margin:12px 0;color:var(--mut);font-size:12px}
 button{width:100%;background:#f4f4f0;color:#0a0a0a;border:0;padding:11px;font:700 12px inherit;letter-spacing:.08em;cursor:pointer;border-radius:3px}
 button:disabled{opacity:.6;cursor:wait}#err{min-height:18px;margin-top:10px;color:var(--r);font-size:12px}
-</style></head><body><form id="f"><h1>RACHIT’S MARKET LENS</h1><p>Enter the password to open the desk.</p>
+</style></head><body><form id="f"><h1>THE DAILY TAPE</h1><p>Enter the password to open the page.</p>
 <input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" autofocus required>
 <label><input id="rm" type="checkbox" checked> Remember on this device for __DAYS__ days</label>
 <button id="go" type="submit">OPEN</button><div id="err" role="alert"></div></form>
@@ -79,7 +79,7 @@ def main(path):
     if "<!-- " + MARKER in html: sys.exit(f"{path} is already locked.")
     try: locked = lock_html(html, password)
     except ValueError as e: sys.exit(str(e))
-    if "MARKET LENS" in locked.replace("RACHIT’S MARKET LENS", "") or "market_cap" in locked:
+    if 'class="brand"' in locked or "market_cap" in locked:
         sys.exit("locked page still contains readable page content; refusing to publish it")
     open(path, "w", encoding="utf-8").write(locked.replace("<head>", "<head><!-- " + MARKER + " -->", 1))
     csv = os.path.join(os.path.dirname(path), "corporate_actions.csv")
