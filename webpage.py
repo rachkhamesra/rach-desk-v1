@@ -209,7 +209,7 @@ def tab_52w_highs(M):
               '<button class="h52cap" data-mcap-filter="5to10">₹5,000–10,000 CR</button><button class="h52cap" data-mcap-filter="10to20">₹10,000–20,000 CR</button>'
               '<button class="h52cap" data-mcap-filter="over20">&gt; ₹20,000 CR</button></div>'
               f'{group(False)}</div>')
-    return ('<h2>Fresh 52-Week Highs</h2><div class="subl">TODAY’S INTRADAY HIGH REACHED THE PRIOR 252-SESSION HIGH AND THE CLOSE IS ABOVE EVERY CLOSE IN THAT WINDOW</div>'
+    return ('<h2>Fresh 52-Week Highs</h2><div class="subl">Today’s intraday high reached the prior 252-session high, and the close is above every close in that window</div>'
             + _subtabs([("charts", "CHARTS"), ("copy", "COPY TABLE")])
             + f'<div class="subview" data-sub="charts">{charts}</div><div class="subview" data-sub="copy" hidden>{copy_table()}</div>')
 
@@ -288,7 +288,7 @@ def tab_breakout_bases(M):
             '<div class="basetabs"><button class="basetab on" data-base="near">NEAR BREAKOUT</button><button class="basetab" data-base="fresh">FRESH BREAKOUT</button><button class="basetab" data-base="building">BUILDING A BASE</button></div>'
             f'<div class="basegroup" data-base-group="near">{group("near")}</div><div class="basegroup" data-base-group="fresh" hidden>{group("fresh")}</div>'
             f'<div class="basegroup" data-base-group="building" hidden>{group("building")}</div>')
-    return ('<h2>Breakout Bases</h2><div class="subl">F&amp;O · CUSTOMISABLE CONSOLIDATION SCANNER</div>'
+    return ('<h2>Breakout Bases</h2><div class="subl">F&amp;O stocks that have gone sideways near the top of their range</div>'
             + _subtabs([("scan", "SCANNER"), ("follow", "FOLLOW-THROUGH")]) + BASE_FILTER_BUTTONS
             + f'<div class="subview" data-sub="scan">{scan}</div><div class="subview" data-sub="follow" hidden>{tab_followthrough(M)}</div>')
 
@@ -309,12 +309,68 @@ def regime(M):
     return out
 
 
-def regime_banner(M):
-    g = regime(M)
-    if not g: return ""
-    cls = {0: "ok", 1: "caution", 2: "weak"}[g["level"]]
-    return (f'<div class="regime {cls}"><b>{g["label"]}</b><span>{esc(g["text"])}</span>'
-            f'<small class="mut">Nifty {g["nifty"]:,.0f} · {g["d50"]:+.1f}% from its 50-day ({g["ma50"]:,.0f}) · {g["d100"]:+.1f}% from its 100-day ({g["ma100"]:,.0f})</small></div>')
+def _strip_line(v, colour="var(--ink)", avg=None, lo=None, hi=None, mid=None, w=300, h=56):
+    """A plain line for the market strip: optional dashed average, optional fixed scale with a dotted line at `mid`."""
+    v = [float(x) for x in v]; a = [None if x is None or pd.isna(x) else float(x) for x in (avg if avg is not None else [])]
+    if len(v) < 3: return ""
+    every = v + [x for x in a if x is not None]; lo = min(every) if lo is None else lo; hi = max(every) if hi is None else hi; span = (hi - lo) or 1
+    X = lambda i: 2 + i * (w - 6) / (len(v) - 1); Y = lambda x: h - 3 - (x - lo) / span * (h - 6)
+    path = lambda s: " ".join(f"{X(i):.1f},{Y(x):.1f}" for i, x in enumerate(s) if x is not None)
+    return (f'<svg class="mkline" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true">'
+            + (f'<line x1="0" x2="{w}" y1="{Y(mid):.1f}" y2="{Y(mid):.1f}" stroke="var(--line2)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/>' if mid is not None else "")
+            + (f'<polyline points="{path(a)}" fill="none" stroke="var(--am)" stroke-width="1.3" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>' if a else "")
+            + f'<polyline points="{path(v)}" fill="none" stroke="{colour}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>')
+
+
+STRIP_N = 126                        # about six months of sessions
+
+
+def breadth(M):
+    """How widely the market is moving: the share of stocks above their 50 and 200-day averages on each recent session, and today's advances and declines. Stocks that did not trade, or are too new for the average, are left out."""
+    C = M.get("C"); ma = M.get("ma") or {}; out = {}
+    if C is None or len(C) < 2: return out
+    for n in (50, 200):
+        if n not in ma: continue
+        c, m = C.tail(STRIP_N), ma[n].tail(STRIP_N); ok = c.notna() & m.notna(); cnt = ok.sum(axis=1)
+        s = ((c > m) & ok).sum(axis=1)[cnt >= 100] / cnt[cnt >= 100] * 100
+        if len(s) and s.index[-1] == C.index[-1]: out[n] = dict(series=s, now=float(s.iloc[-1]), before=float(s.iloc[-21]) if len(s) > 20 else None, n=int(cnt.iloc[-1]))
+    move = (C.iloc[-1] / C.iloc[-2] - 1).dropna(); out["ad"] = dict(up=int((move > 0).sum()), down=int((move < 0).sum()), flat=int((move == 0).sum()), median=float(move.median() * 100)) if len(move) else None
+    return out
+
+
+def market_strip(M):
+    """The four panels at the top of Today: Nifty with its 50-day average, the share of stocks above two averages, and how many rose and fell."""
+    nifty = M["nifty"].dropna(); g = regime(M); B = breadth(M); cells = []
+    if len(nifty) > 1:
+        chg = (nifty.iloc[-1] / nifty.iloc[-2] - 1) * 100
+        note = f'{g["d50"]:+.1f}% from its 50-day average, {g["d100"]:+.1f}% from its 100-day'.replace("-", MINUS).replace(f"50{MINUS}day", "50-day").replace(f"100{MINUS}day", "100-day") if g else "Six months"
+        cells.append(f'<div class="mkc {"" if not g else {0: "ok", 1: "caution", 2: "weak"}[g["level"]]}"{"" if not g else f" title={chr(34)}{esc(g["text"])}{chr(34)}"}><span class="mklab">Nifty 50</span><div class="mknum"><b>{nifty.iloc[-1]:,.0f}</b><span class="{"pup" if chg >= 0 else "pdn"}">{pc(chg, 2)}</span></div>'
+                     f'{_strip_line(nifty.tail(STRIP_N), avg=nifty.rolling(50).mean().tail(STRIP_N))}<small>{note}</small>'
+                     + (f'<small class="mkwarn">{esc(g["text"])}</small>' if g and g["level"] else "") + '</div>')
+    for n in (50, 200):
+        if n not in B: continue
+        b = B[n]; d = None if b["before"] is None else b["now"] - b["before"]
+        cells.append(f'<div class="mkc"><span class="mklab">Stocks above their {n}-day average</span><div class="mknum"><b>{b["now"]:.0f}%</b>' + (f'<span class="{"pup" if d >= 0 else "pdn"}">{d:+.0f} pts in a month</span>'.replace("-", MINUS) if d is not None else "")
+                     + f'</div>{_strip_line(b["series"], colour="var(--blue)", lo=0, hi=100, mid=50)}<small>of {b["n"]:,} stocks · dotted line is 50%</small></div>')
+    a = B.get("ad")
+    if a:
+        tot = a["up"] + a["down"] + a["flat"]
+        cells.append(f'<div class="mkc"><span class="mklab">Rose and fell today</span><div class="mknum"><b class="pup">{a["up"]}</b><span class="mut">up</span><b class="pdn">{a["down"]}</b><span class="mut">down</span></div>'
+                     f'<div class="mkbar" role="img" aria-label="{a["up"]} rose, {a["down"]} fell, {a["flat"]} unchanged"><i style="flex:{a["up"]};background:var(--g)"></i><i style="flex:{a["flat"]};background:var(--line2)"></i><i style="flex:{a["down"]};background:var(--r)"></i></div>'
+                     f'<small>The middle stock moved {pc(a["median"], 1)}{f" · {a['flat']} unchanged" if a["flat"] else ""} · {tot:,} stocks</small></div>')
+    return f'<div class="mkstrip">{"".join(cells)}</div>'
+
+
+def price_line(M, sym, n=63, w=84, h=24):
+    """About three months of closes as a tiny line, green when the stock is higher than at the start and red when lower."""
+    C = M.get("C")
+    if C is None or sym not in C: return ""
+    v = [float(x) for x in C[sym].tail(n).dropna()]
+    if len(v) < 10: return ""
+    lo, hi = min(v), max(v); span = (hi - lo) or 1; pts = " ".join(f"{1 + i * (w - 5) / (len(v) - 1):.1f},{h - 3 - (x - lo) / span * (h - 6):.1f}" for i, x in enumerate(v)); chg = (v[-1] / v[0] - 1) * 100
+    col = "var(--g)" if chg >= 0 else "var(--r)"
+    return (f'<svg class="pline" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{esc(sym)} over three months: {pc(chg, 0)}"><title>{pc(chg, 0)} in three months</title><polyline points="{pts}" fill="none" stroke="{col}" stroke-width="1.4" stroke-linejoin="round"/>'
+            f'<circle cx="{w - 4}" cy="{pts.rsplit(",", 1)[1]}" r="2" fill="{col}"/></svg>')
 
 
 def regime_badge(M, status):
@@ -462,9 +518,8 @@ def sector_map_html(M):
 
 
 def tab_today(M):
-    """The landing page: a headline, the three charts worth a look, what exchange and power activity says, the short ideas, and the rest of what is new."""
+    """The landing page: a headline, the three charts worth a look, what exchange and power activity says, the short ideas, and the rest of what is new. The market strip opens it."""
     br = _breaks(M); focus = today_data(M)["focus"]; date = M["dates"][-1]
-    nifty = M["nifty"].dropna(); nchg = (nifty.iloc[-1] / nifty.iloc[-2] - 1) * 100 if len(nifty) > 1 else None
     ups = [t for t in br if t[0]["status"] == "BREAKOUT"]; downs = [t for t in br if t[0]["status"] == "BREAKDOWN"]
     X = M.get("shorts") or {}; conf = X.get("confluence"); newshort = {}
     for k, v in (X.get("screens") or {}).items():
@@ -481,13 +536,12 @@ def tab_today(M):
         return f'{t}. Conviction {int(r.get("conv", 0))} of 5 · target {r["target"]:,.0f} ({(r["target"] / r["close"] - 1) * 100:+.0f}%) · {r["touches_flat"]} touches on the flat side.'
 
     lead = ups[0] if ups else (downs[0] if downs else None)
-    headline = (f'At the close, <b>{len(ups)}</b> breakouts and <b>{len(downs)}</b> breakdowns came through on above-normal delivery' + (f', led by <b>{esc(lead[0]["sym"])}</b>' if lead else "")
-                + (f'. <b>{esc((M.get("sector_clusters") or [{}])[0]["group"])}</b> is a sector cluster: <b>{len((M.get("sector_clusters") or [{}])[0]["members"])}</b> of its stocks are near a breakout together' if M.get("sector_clusters") else "")
-                + f'. <b>{len(newshort)}</b> stocks are newly flagged as short ideas and <b>{0 if newcash is None else len(newcash)}</b> began cash accumulation.')
-    tile = lambda big, lab, cls="", to="": f'<{"a data-jump=" + chr(34) + to + chr(34) if to else "div"} class="tdtile"><b class="{cls if big not in ("0", "–") else "mut"}">{big}</b><span>{lab}</span></{"a" if to else "div"}>'
-    tiles = (tile(pc(nchg, 2) if nchg is not None else "–", "NIFTY TODAY", "pup" if (nchg or 0) >= 0 else "pdn") + tile(str(len(ups)), "HIGH-DELIVERY BREAKOUTS", "pup", "td-new") + tile(str(len(downs)), "HIGH-DELIVERY BREAKDOWNS", "pdn", "td-new")
-             + tile(str(len(newshort)), "NEW SHORT IDEAS", "", "td-short") + tile("–" if newcash is None else str(len(newcash)), "NEW ACCUMULATION", "", "td-new") + tile("–" if fresh is None else str(len(fresh)), "FRESH BASES", "", "td-new"))
-    hero = (f'<section class="tdhero"><h1>{date:%A, %-d %B %Y}</h1><p class="tdlead">{headline}</p><div class="tdtiles">{tiles}</div>{regime_banner(M)}</section>')
+    link = lambda n, what, to: f'<a data-jump="{to}" href="#" role="button"><b>{n}</b> {what}</a>'; s_ = lambda n, one, many=None: one if n == 1 else (many or one + "s")
+    nc, nf = 0 if newcash is None else len(newcash), 0 if fresh is None else len(fresh); C0 = (M.get("sector_clusters") or [None])[0]
+    headline = (f'At the close, {link(len(ups), s_(len(ups), "breakout"), "td-new")} and {link(len(downs), s_(len(downs), "breakdown"), "td-new")} came through on above-normal delivery' + (f', led by <b>{esc(lead[0]["sym"])}</b>' if lead else "")
+                + (f'. <b>{esc(C0["group"])}</b> is a sector cluster: {link(len(C0["members"]), "of its stocks", "td-clusters")} are near a breakout together' if C0 else "")
+                + f'. Also new: {link(len(newshort), s_(len(newshort), "short idea"), "td-short")}, {link(nc, s_(nc, "stock") + " in accumulation", "td-new")} and {link(nf, s_(nf, "fresh base"), "td-new")}.')
+    hero = f'<section class="tdhero"><h1>{date:%A, %-d %B %Y}</h1>{market_strip(M)}<p class="tdlead">{headline}</p></section>'
 
     clus = cluster_html(M, charts=3, rows=True)
     clus_html = (f'<section class="tdsec" id="td-clusters"><div class="tdsech"><h2>Sector clusters</h2><span class="mut">Groups with several stocks near a breakout together, and whether delivery is above normal. Open one for its charts</span></div>{clus}</section>' if clus else "")
@@ -532,9 +586,9 @@ def tab_today(M):
     chips = ""
     if multi is not None and len(multi):
         titles = {k: t for k, t, _ in shorts_mod.SCREENS}
-        chips = "".join(f'<div class="tdchip"><b>{stk(r.sym, M)}</b><span class="mut">{" · ".join(esc(titles[k].title()) for k in r.screens)}</span></div>' for r in multi.head(8).itertuples())
+        chips = "".join(f'<div class="tdchip"><div><b>{stk(r.sym, M)}</b><span class="mut">{" · ".join(esc(titles[k].title()) for k in r.screens)}</span></div>{price_line(M, r.sym)}</div>' for r in multi.head(8).itertuples())
     newchips = " ".join(f'<span class="tdpill">{stk(s_, M)}</span>' for s_ in list(newshort)[:14])
-    short_html = ('<section class="tdsec" id="td-short"><div class="tdsech"><h2>Short ideas</h2><a class="tdlink" data-go="patterns">OPEN SHORT IDEAS →</a></div>'
+    short_html = ('<section class="tdsec" id="td-short"><div class="tdsech"><h2>Short ideas</h2><span class="mut">Flagged by two or more screens. Lines are the last three months</span><a class="tdlink" data-go="patterns">OPEN SHORT IDEAS →</a></div>'
                   + (f'<div class="tdchips">{chips}</div>' if chips else '<p class="mut">No F&amp;O stock is flagged by two screens today.</p>')
                   + (f'<p class="tdsmall"><span class="mut">NEW TODAY</span> {newchips}{" and " + str(len(newshort) - 14) + " more" if len(newshort) > 14 else ""}</p>' if newshort else "") + '</section>')
 
@@ -543,14 +597,14 @@ def tab_today(M):
     fo_set = set(M["memberships"].get("fo", []))
     def rdlist(items, sign):
         if not items: return '<p class="mut">None today.</p>'
-        li = [f'<li data-fo="{int(s_ in fo_set)}"><b class="{"up" if sign > 0 else "dn"}">{"+" if r["score"] > 0 else MINUS}{abs(r["score"])}</b>{stk(s_, M)}{" <span class=\"fotag\">F&amp;O</span>" if s_ in fo_set else ""}'
-              f'{" <span class=\"ptst near\">MIXED</span>" if r["lean"] == "CONFLICTING" else ""} <span class="mut">{esc(" · ".join(dict.fromkeys(w[2].split(":")[0] for w in r["why"] if w[0] * sign > 0 and w[3])))}</span></li>' for s_, r in items]
+        li = [f'<li data-fo="{int(s_ in fo_set)}"><b class="{"up" if sign > 0 else "dn"}">{"+" if r["score"] > 0 else MINUS}{abs(r["score"])}</b><span class="rdt">{stk(s_, M)}{" <span class=\"fotag\">F&amp;O</span>" if s_ in fo_set else ""}'
+              f'{" <span class=\"ptst near\">MIXED</span>" if r["lean"] == "CONFLICTING" else ""} <span class="mut">{esc(" · ".join(dict.fromkeys(w[2].split(":")[0] for w in r["why"] if w[0] * sign > 0 and w[3])))}</span></span>{price_line(M, s_)}</li>' for s_, r in items]
         return f'<ol>{"".join(li)}</ol><p class="rdnone mut" hidden>No F&amp;O stock today.</p><button type="button" class="tdrdmore" hidden></button>'
     def rdhead(lab, items):
         nfo = sum(1 for s_, _ in items if s_ in fo_set)
         return f'<span class="tdlab">{lab} · <span class="rdcount" data-all="{len(items)}" data-fo="{nfo}">{len(items)}</span> <span class="rdword">STOCK{"" if len(items) == 1 else "S"}</span></span>'
     nfo_all = sum(1 for s_, _ in ups + downs if s_ in fo_set)
-    rd_html = ('<section class="tdsec tdreadouts" id="td-readouts"><div class="tdsech"><h2>Stock readouts</h2><span class="mut">Stocks scoring above +2 or below −2 when every screen is added up. A tally, not a forecast</span></div>'
+    rd_html = ('<section class="tdsec tdreadouts" id="td-readouts"><div class="tdsech"><h2>Stock readouts</h2><span class="mut">Stocks scoring above +2 or below −2 when every screen is added up. A tally, not a forecast. Lines are the last three months</span></div>'
                f'<div class="fobar"><span class="mut">SHOW</span><div class="urgrp"><button type="button" class="fochip rdfo on" data-fo="all">ALL · {len(ups) + len(downs)}</button><button type="button" class="fochip rdfo" data-fo="1">F&amp;O ONLY · {nfo_all}</button></div></div>'
                f'<div class="tdrdgrid"><div class="tdrd">{rdhead("ABOVE +2", ups)}{rdlist(ups, 1)}</div><div class="tdrd">{rdhead("BELOW −2", downs)}{rdlist(downs, -1)}</div></div></section>')
 
@@ -565,8 +619,8 @@ def tab_today(M):
             + "".join(f'<div><span class="tdlab">{lab} · <a class="tdlink" data-go="{go}">SEE ALL →</a></span><p>{pills(items)}</p></div>' for lab, items, go in blocks if items)
             + '<div><span class="tdlab">YOUR WATCHLIST</span><div id="today-wl" class="ptwl"></div></div></div>'
             + (f'<p class="mut tdnone">Nothing {"else " if len(none) < 3 else ""}new in {" or ".join([", ".join(none[:-1]), none[-1]] if len(none) > 1 else none)}.</p>' if none else "") + '</section>')
-    parts = [("td-sectors", "Sector map", sector_map_html(M)), ("td-intel", "Intelligence", intel_html(M)), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
-             ("td-new", "Also new", rest), ("td-activity", "Exchange and power", act_html)]
+    parts = [("td-sectors", "Sector map", sector_map_html(M)), ("td-intel", "Intelligence", intel_html(M)), ("td-activity", "Exchange and power", act_html), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
+             ("td-new", "Also new", rest)]
     jump = '<nav class="tdjump" aria-label="On this page">' + "".join(f'<a data-jump="{k}" href="#" role="button">{lab}</a>' for k, lab, h in parts if h) + '</nav>'
     return f'<div class="today">{hero}{jump}{"".join(h for _, _, h in parts)}</div>'
 
@@ -688,11 +742,11 @@ def tab_cash_accumulation(M):
         return table(head, rows, "cashwatch") if rows else f'<div class="card rempty">{empty_text}</div>'
     confirmed = block(M["cash_accumulation"], "No F&amp;O stocks currently meet the confirmed setup or its two-session cooldown.")
     tracking = block(M["cash_tracking"], "No below-MA F&amp;O tracking candidates currently qualify or remain in cooldown.")
-    return ('<h2>Accumulation Watch</h2><div class="subl">F&amp;O · PRICE STRENGTH + DELIVERY + FALLING OI</div>'
+    return ('<h2>Accumulation Watch</h2><div class="subl">F&amp;O stocks rising on above-average delivery while open interest falls</div>'
             f'<p class="desc">A qualifying day closes higher and above the {" / ".join(str(n) for n in M["cash_mas"])}-day averages, with delivered shares above the prior 20-session average and total SSF OI falling. '
             f'Both lists require at least {metrics.CASH_MIN_DAYS} setup days. Setup Days counts qualifying sessions in the current episode; a pause remains visible for two trading sessions and resumes the same episode if the signal returns.</p>'
-            '<h3 class="cashsub">CONFIRMED · ABOVE ALL ACTIVE AVERAGES</h3>' + confirmed +
-            '<h3 class="cashsub track">TRACKING LIST · SAME SIGNAL, BELOW AT LEAST ONE AVERAGE</h3>'
+            '<h3 class="cashsub">Confirmed: above every average</h3>' + confirmed +
+            '<h3 class="cashsub track">Tracking: same signal, below at least one average</h3>'
             '<p class="desc">These names have positive price, above-average delivery and declining SSF OI, but still sit below one or more required averages. The final three columns show each name\'s distance from its 50-, 100- and 200-day moving averages at the last signal.</p>' + tracking)
 
 
@@ -871,7 +925,7 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
                 views.append(f'<div class="wdview" data-wd="{d}" data-wp="{pk}"{"" if shown else " hidden"}>{body}</div>')
         opts_d = "".join(f'<option{" selected" if d == default else ""}>{d}</option>' for d in days)
         opts_p = "".join(f'<option value="{k}">{lbl}</option>' for k, lbl, _ in periods)
-        return (f'<div class="exwdwrap"><div class="card excard exwd"><div class="ch"><span class="ct">ANY WEEKDAY</span><span class="exwdctl"><label>Day <select class="exsel wdsel">{opts_d}</select></label>'
+        return (f'<div class="exwdwrap"><div class="card excard exwd"><div class="ch"><span class="ct">Any weekday</span><span class="exwdctl"><label>Day <select class="exsel wdsel">{opts_d}</select></label>'
                 f'<label>Window <select class="exsel wdper">{opts_p}</select></label></span></div>{"".join(views)}</div></div>')
 
     comparison = X.get("comparison", X.get("same_weekday", pd.DataFrame())).copy()
@@ -889,11 +943,11 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
     return (f'{heading_html}<div class="subl">{esc(subtitle)}</div>'
             f'<div class="exheadline"><div><span>LATEST</span><b>₹{X["latest"]:,.0f} cr</b></div><div><span>AS OF</span><b>{X["asof"]:%d %b %Y}</b></div><div><span>DAY</span><b>{esc(X["weekday"])}</b></div></div>'
             f'{status_html}'
-            f'<div class="exlayout"><div class="card excard exmain"><div class="ch"><span class="ct">5D ROLLING PREMIUM TURNOVER</span><span><i class="exkey to"></i>5D premium <i class="exkey px"></i>{esc(price_label)}</span></div>{hero_ranges}</div>'
-            f'<div class="card excard"><div class="ch"><span class="ct">{esc(X.get("comparison_title", X["weekday"].upper() + "S · YTD"))}</span><span class="mut">{len(comparison)} {esc(X.get("comparison_count_label", "SESSIONS"))}</span></div>{bars(comparison,"label","premium_turnover_cr","exbar",True,X.get("comparison_month_axis", True),comparison_change)}</div>'
-            f'<div class="card excard"><div class="ch"><span class="ct">AVERAGE DAILY PREMIUM TURNOVER</span><span class="mut">CURRENT MONTH IS PARTIAL</span></div>{bars(monthly,"label","mean","exbar month",True)}</div>'
+            f'<div class="exlayout"><div class="card excard exmain"><div class="ch"><span class="ct">Premium turnover, 5-day average</span><span><i class="exkey to"></i>5D premium <i class="exkey px"></i>{esc(price_label)}</span></div>{hero_ranges}</div>'
+            f'<div class="card excard"><div class="ch"><span class="ct">{esc(X.get("comparison_title", X["weekday"] + "s this year"))}</span><span class="mut">{len(comparison)} {esc(X.get("comparison_count_label", "SESSIONS"))}</span></div>{bars(comparison,"label","premium_turnover_cr","exbar",True,X.get("comparison_month_axis", True),comparison_change)}</div>'
+            f'<div class="card excard"><div class="ch"><span class="ct">Daily average by month</span><span class="mut">current month so far</span></div>{bars(monthly,"label","mean","exbar month",True)}</div>'
             f'<div class="exranges exrangesbelow">{range_buttons}</div></div>'
-            f'<div class="card excomment"><h3>DAILY READ</h3><ul>{comments}</ul><a href="{esc(X["source"])}" target="_blank" rel="noopener">{esc(source_label)} ↗</a></div>'
+            f'<div class="card excomment"><h3>Daily read</h3><ul>{comments}</ul><a href="{esc(X["source"])}" target="_blank" rel="noopener">{esc(source_label)} ↗</a></div>'
             f'{weekday_card()}'
             '<p class="desc">Premium turnover is the exchange-reported daily options premium value. The current month updates incrementally; if a new session is unavailable, the last verified observation remains visible with its exact date and refresh status.</p>')
 
@@ -930,7 +984,7 @@ def _nse_commodity(C, combined=None):
         g += f'<rect x="{l + i * bw + 1:.1f}" y="{h - bot - bh:.1f}" width="{max(2, bw - 2):.1f}" height="{max(.5, bh):.1f}" fill="{kc[r["kind"]]}"><title>{esc(tip)}</title></rect>'
     for q in range(0, len(d), max(1, len(d) // 6)): g += f'<text x="{l + q * bw:.1f}" y="{h - 14}" text-anchor="middle">{d["date"].iloc[q]:%d %b}</text>'
     legend = '<span class="cokey"><i style="background:var(--am)"></i>EXPIRY DAY</span><span class="cokey"><i style="background:var(--blue)"></i>SESSION BEFORE EXPIRY</span><span class="cokey"><i style="background:var(--slate)"></i>OTHER SESSIONS</span>'
-    daily_card = (f'<div class="card excard"><div class="ch"><span class="ct">DAILY PREMIUM TURNOVER · LAST {len(d)} SESSIONS</span><span class="mut">₹ CRORE · ALL COMMODITY OPTIONS</span></div>'
+    daily_card = (f'<div class="card excard"><div class="ch"><span class="ct">Daily premium turnover, last {len(d)} sessions</span><span class="mut">₹ CRORE · ALL COMMODITY OPTIONS</span></div>'
                   f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img" aria-label="Daily commodity option premium turnover">{g}</svg><div class="colegend">{legend}</div></div>')
     # monthly stacked bars (this and the cumulative chart sit side by side, so they are drawn at half width)
     w, h = 600, 280
@@ -943,7 +997,7 @@ def _nse_commodity(C, combined=None):
             bh = r[k] / mx2 * (h - top - bot); y -= bh
             g2 += f'<rect x="{x:.1f}" y="{y:.1f}" width="{ww:.1f}" height="{max(0, bh):.1f}" fill="{kc[{"p_other": "other", "p_E-1": "E-1", "p_E": "E"}[k]]}"><title>{r["month"]} · {lab} · ₹{r[k]:,.1f} cr</title></rect>'
         g2 += f'<text x="{x + ww / 2:.1f}" y="{max(top + 8, y - 4):.1f}" text-anchor="middle" class="monthtag">{"" if pd.isna(r["share_ee1"]) else f"{r['share_ee1']:.0f}%"}</text>' + (f'<text x="{x + ww / 2:.1f}" y="{h - 14}" text-anchor="middle">{pd.Timestamp(r["month"] + "-01"):%b %y}</text>' if i % 3 == (len(m) - 1) % 3 else "")
-    monthly_card = (f'<div class="card excard"><div class="ch"><span class="ct">MONTHLY PREMIUM TURNOVER · WHERE IT CAME FROM</span><span class="mut">₹ CRORE · THE % IS THE SHARE ON EXPIRY DAY AND THE DAY BEFORE</span></div>'
+    monthly_card = (f'<div class="card excard"><div class="ch"><span class="ct">Monthly premium turnover, and where it came from</span><span class="mut">₹ CRORE · THE % IS THE SHARE ON EXPIRY DAY AND THE DAY BEFORE</span></div>'
                     f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img" aria-label="Monthly commodity option premium turnover split by expiry day, the day before and other days">{g2}</svg><div class="colegend">{legend}</div></div>')
     # cumulative by session number
     cum = C["cumulative"]; mxs = max((len(v) for v in cum.values()), default=1); mxv = max((max(v) for v in cum.values() if v), default=1); g3 = ""
@@ -957,7 +1011,7 @@ def _nse_commodity(C, combined=None):
         g3 += f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="{2.6 if cur else 1.3}" opacity="{1 if cur else .75}"><title>{k}</title></polyline>'
         g3 += f'<text x="{xs(len(v) - 1) + 4:.1f}" y="{ys(v[-1]) + 3:.1f}" fill="{col}" font-size="9">{pd.Timestamp(k + "-01"):%b}</text>'
     g3 += "".join(f'<text x="{xs(i):.1f}" y="{h - 14}" text-anchor="middle">{i + 1}</text>' for i in range(0, mxs, max(1, mxs // 8))) + f'<text x="{w - 12}" y="{h - 2}" text-anchor="end">SESSION OF THE MONTH</text>'
-    cum_card = (f'<div class="card excard"><div class="ch"><span class="ct">CUMULATIVE PREMIUM TURNOVER WITHIN THE MONTH</span><span class="mut">₹ CRORE · THE CURRENT MONTH IS THE THICK AMBER LINE</span></div>'
+    cum_card = (f'<div class="card excard"><div class="ch"><span class="ct">Cumulative premium turnover within the month</span><span class="mut">₹ CRORE · THE CURRENT MONTH IS THE THICK AMBER LINE</span></div>'
                 f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img" aria-label="Cumulative commodity option premium turnover by session of the month, for recent months">{g3}</svg></div>')
     rows = "".join(f'<tr><td class="l">{r.expiry:%d %b %Y}</td><td class="l">{esc(r.underlying)}</td><td>{r.con_p:,.0f}</td><td>{r.prem_p:,.1f}</td><td>{r.con_e:,.0f}</td><td>{r.prem_e:,.1f}</td></tr>' for r in events.tail(16).iloc[::-1].itertuples())
     ev = (table([("EXPIRY", "l"), ("COMMODITY", "l"), ("CONTRACTS · SESSION BEFORE", ""), ("PREMIUM ₹ CR · SESSION BEFORE", ""), ("CONTRACTS · EXPIRY DAY", ""), ("PREMIUM ₹ CR · EXPIRY DAY", "")], rows) if rows else "")
@@ -970,37 +1024,37 @@ def _nse_commodity(C, combined=None):
         share_cards = _share_card(combined, "share_commodity", "NSE COMMODITY OPTIONS · SHARE OF NSE + MCX", f"ROLLING 3 MONTHS · MCX DATA THROUGH {last['date']:%d %b %Y}", "var(--am)")
         C["commentary"] = list(C["commentary"]) + [f"Against MCX, NSE commodity options were {last['share_commodity']:.1f}% of NSE plus MCX option premium over the three months to {last['date']:%d %b} ({combined['share_commodity'].iloc[0]:.1f}% three months after MCX's history begins)."]
     comments = "".join(f"<li>{esc(x)}</li>" for x in C["commentary"])
-    return (head + f'<div class="excomment"><h3>COMMODITY OPTIONS</h3><ul>{comments}</ul></div>' + daily_card + f'<div class="cogrid">{monthly_card}{cum_card}{share_cards}</div>'
-            + '<h3 class="fuh">EACH EXPIRY: THE SESSION BEFORE AND THE DAY ITSELF</h3>' + ev + '<h3 class="fuh">PREMIUM TURNOVER BY COMMODITY · LAST THREE MONTHS</h3>' + ub
+    return (head + f'<div class="excomment"><h3>Commodity options</h3><ul>{comments}</ul></div>' + daily_card + f'<div class="cogrid">{monthly_card}{cum_card}{share_cards}</div>'
+            + '<h3 class="fuh">Each expiry: the session before and the day itself</h3>' + ev + '<h3 class="fuh">Premium turnover by commodity, last three months</h3>' + ub
             + '<p class="desc">Premium turnover is NSE\'s transfer value less strike notional, from the exchange\'s commodity bhavcopy. Each commodity\'s expiry dates are read from the option series it lists; a session is "expiry day" when any commodity\'s options expire that day and "the day before" when one expires on the next session. Contract multipliers (100 barrels for crude oil, 1,250 mmBtu for natural gas, and so on) are not in the file and are inferred from each day\'s own rows.</p>')
 
 
 def tab_nse(M):
     N = M.get("nse_tracker") or {}
     if not N.get("available"):
-        return f'<div class="subl">NSE OPTIONS PREMIUM TURNOVER</div><div class="card rempty">{esc(N.get("status", "NSE options data is not available yet."))}</div>'
-    a = tab_turnover_tracker(N["all"], "NSE", "NSE OPTIONS PREMIUM TURNOVER · EQUITY AND COMMODITY · ₹ CRORE", heading=False)
-    e = tab_turnover_tracker(N["equity"], "NSE equity", "NSE EQUITY OPTIONS PREMIUM TURNOVER · INDEX AND SINGLE-STOCK · ₹ CRORE", heading=False)
+        return f'<div class="subl">NSE options premium turnover</div><div class="card rempty">{esc(N.get("status", "NSE options data is not available yet."))}</div>'
+    a = tab_turnover_tracker(N["all"], "NSE", "Equity and commodity options premium turnover, ₹ crore", heading=False)
+    e = tab_turnover_tracker(N["equity"], "NSE equity", "Index and single-stock options premium turnover, ₹ crore", heading=False)
     m = N["equity_monthly"].tail(18)
     split = table([("MONTH", "l"), ("INDEX OPTIONS ₹ CR / DAY", ""), ("STOCK OPTIONS ₹ CR / DAY", ""), ("INDEX SHARE", ""), ("INDEX CONTRACTS / DAY", ""), ("STOCK CONTRACTS / DAY", "")],
                   [f'<tr><td class="l">{pd.Timestamp(r.month + "-01"):%b %Y}</td><td>{r.idx:,.0f}</td><td>{r.stk:,.0f}</td><td>{r.idx_share:.0f}%</td><td>{r.idx_c / 1e5:,.1f} L</td><td>{r.stk_c / 1e5:,.1f} L</td></tr>' for r in m.iloc[::-1].itertuples()])
-    equity = e + '<h3 class="fuh">INDEX AND SINGLE-STOCK OPTIONS, BY MONTH · DAILY AVERAGE</h3>' + split
+    equity = e + '<h3 class="fuh">Index and single-stock options by month, daily average</h3>' + split
     return ('<div class="nsegroup">' + _subtabs([("all", "ALL NSE OPTIONS"), ("equity", "EQUITY OPTIONS"), ("commodity", "COMMODITY OPTIONS")])
             + f'<div class="subview" data-sub="all">{a}<p class="desc">Equity options (index and single-stock) plus commodity options, on the sessions the equity market traded. Commodity options that trade on an equity holiday are left out here and shown under Commodity Options. Currency options are not included. {esc(N["status"])}.</p></div>'
             + f'<div class="subview" data-sub="equity" hidden>{equity}</div><div class="subview" data-sub="commodity" hidden>{_nse_commodity(N["commodity"], N.get("share"))}</div></div>')
 
 
 def tab_exchange(M):
-    bse = tab_turnover_tracker(M.get("exchange_tracker", {}), "BSE", "BSE OPTIONS PREMIUM TURNOVER · ₹ CRORE", heading=False)
-    mcx = tab_turnover_tracker(M.get("mcx_tracker", {}), "MCX", "MCX OPTFUT PREMIUM TURNOVER · ₹ CRORE", heading=False)
-    return ('<h2>Exchange Tracker</h2><div class="subl">OPTIONS PREMIUM TURNOVER</div>'
+    bse = tab_turnover_tracker(M.get("exchange_tracker", {}), "BSE", "BSE options premium turnover, ₹ crore", heading=False)
+    mcx = tab_turnover_tracker(M.get("mcx_tracker", {}), "MCX", "MCX options premium turnover, ₹ crore", heading=False)
+    return ('<h2>Exchange Tracker</h2><div class="subl">Options premium traded each day on BSE, MCX and NSE</div>'
             '<div class="exswitch"><button class="exswitchbtn on" data-exchange="bse">BSE</button><button class="exswitchbtn" data-exchange="mcx">MCX</button><button class="exswitchbtn" data-exchange="nse">NSE</button></div>'
             f'<div class="exchangegroup" data-exchange-group="bse">{bse}</div><div class="exchangegroup" data-exchange-group="mcx" hidden>{mcx}</div>'
             f'<div class="exchangegroup" data-exchange-group="nse" hidden>{tab_nse(M)}</div>')
 
 
 def tab_mcx(M):
-    return tab_turnover_tracker(M.get("mcx_tracker", {}), "MCX Exchange Tracker", "MCX OPTFUT PREMIUM TURNOVER · ₹ CRORE")
+    return tab_turnover_tracker(M.get("mcx_tracker", {}), "MCX Exchange Tracker", "MCX options premium turnover, ₹ crore")
 
 
 def guidance_library(analysis, source_url):
@@ -1252,7 +1306,7 @@ def tab_followthrough(M):
     return (f'<p class="desc">The Breakout Bases scan is replayed on every past session ({span}, <b>{len(sig):,} signals</b>). A signal is the first day a stock reaches a stage after at least 10 sessions out of it. '
             'Returns run from that day\'s close. "Vs Nifty" is the return minus the Nifty over the same days. "Broke support" means the low went under the base support within 20 sessions. '
             'The filter buttons above apply here too. Rows with fewer than 30 signals are greyed: treat them as anecdotes.</p>'
-            '<div id="fu-summary"></div><h3 class="fuh">RECENT SIGNALS</h3><div id="fu-list"></div>')
+            '<div id="fu-summary"></div><h3 class="fuh">Recent signals</h3><div id="fu-list"></div>')
 
 
 def tab_watchlist(M):
@@ -1313,7 +1367,7 @@ def tab_upcoming_results(M):
                     f'<td>{"<span class=\"rsig\">PRE-RESULT ACTIVITY</span>" if hit else "<span class=\"mut\">–</span>"}</td><td>{status or filing}</td></tr>')
     head = [("STOCK", "l"), ("DATE", "l"), ("IN", "l"), ("MEETING", "l"), ("MKT CAP ₹ CR", ""), ("F&amp;O", ""), ("SECTOR", "l"), ("PRE-RESULT", ""), ("NSE FILING", "")]
     chips = lambda grp, items: f'<div class="urgrp" data-grp="{grp}">' + "".join(f'<button type="button" class="urchip{" on" if i == 0 else ""}" data-v="{v}">{label}</button>' for i, (v, label) in enumerate(items)) + '</div>'
-    return ('<h2>Upcoming Results</h2><div class="subl">BOARD MEETINGS TO CONSIDER FINANCIAL RESULTS · NSE ANNOUNCEMENTS</div>'
+    return ('<h2>Upcoming Results</h2><div class="subl">Board meetings to consider financial results, from NSE announcements</div>'
             f'<p class="desc">Every result meeting announced to NSE for the {len(M["syms"]):,} stocks tracked here (<b>{len(rows):,} companies</b>), refreshed with each daily build. A rescheduled meeting replaces its earlier date. '
             'Dates are the board-meeting dates in the exchange filing; the result is usually out the same day. Market caps are NSE’s last half-yearly average, so treat them as a size band, not today’s value.</p>'
             '<div class="urbar">' + chips("set", [("all", "ALL"), ("top500", "TOP 500"), ("fo", "F&amp;O")])
@@ -1324,7 +1378,7 @@ def tab_upcoming_results(M):
 
 
 def tab_alt_data(M):
-    head = ('<h2>Alternatives<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">WEATHER AND POWER · DEMAND SIGNALS OUTSIDE THE EXCHANGE FEEDS</div>')
+    head = ('<h2>Alternatives<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">Weather and power: demand signals from outside the exchanges</div>')
     temp = ('<p class="desc">A read on cooling and heating demand for consumer durables (ACs, coolers, fans, heaters, geysers) from how 25 large cities are running against their own history; six of them are charted below. '
             'Each city is compared with the same days of the last two years and with its 1991–2020 normal. North, East, West and South are simple averages of their cities, not weighted by population or sales.</p>'
             '<div class="expnote"><b>Read with care.</b> Values are ERA5 model grid-cell estimates from Open-Meteo, not weather-station readings, and can differ from IMD by a degree or so, especially on the coast. '
@@ -1516,7 +1570,7 @@ def short_cards(syms, M, X, keys_for, cap=SHORT_CHART_CAP):
 
 def tab_shorts(M):
     X = M.get("shorts")
-    head = '<h2>Short Ideas<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">F&amp;O · PRICE ACTION THAT POINTS TO A POTENTIAL SHORT · THE 200DMA RETEST ALSO COVERS EVERY LIQUID SHARE, WITH AN F&amp;O FILTER</div>'
+    head = '<h2>Short Ideas<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">F&amp;O stocks whose price action points to a potential short. The 200DMA retest also covers every liquid share</div>'
     if not X:
         return head + '<div class="card rempty">Short ideas need an F&amp;O universe and about 70 sessions of history.</div>'
     note = ('<p>These are screens, not recommendations. Each flags F&amp;O stocks whose price action looks weak by a stated rule; none says a stock will fall. '
@@ -1555,7 +1609,7 @@ def tab_shorts(M):
     overview = ('<p class="desc">Stocks flagged by more than one screen today. Agreement between screens that look at different things (selling, relative weakness, a broken level, open interest) is the closest this page gets to conviction.</p>'
                 + (table([("STOCK", "l"), ("SCREENS", ""), ("WHICH", "l")], crow) if crow else '<div class="card rempty">No F&amp;O stock is flagged by two or more screens today.</div>')
                 + (short_cards(list(conf[conf["count"] >= 2]["sym"]), M, X, lambda sym: list(conf.loc[conf.sym == sym, "screens"].iloc[0])) if len(conf[conf["count"] >= 2]) else "")
-                + '<h3 class="fuh">HOW MANY EACH SCREEN FLAGS TODAY</h3>'
+                + '<h3 class="fuh">How many each screen flags today</h3>'
                 + table([("SCREEN", "l"), ("TODAY", ""), ("REPLAY: MOVE VS NIFTY, NEXT 10 SESSIONS", ""), ("REPLAY: UNDERPERFORMED", ""), ("PAST FLAGS", "")],
                         [srow(v) for v in X["screens"].values()]))
     subs = [("overview", "OVERVIEW")] + [(k, v["title"]) for k, v in X["screens"].items()]
@@ -2001,7 +2055,7 @@ HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name=
 
 CSS = r"""
 :root{
---mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;box-sizing:border-box;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:var(--sans);box-sizing:border-box;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:13px;line-height:1.35}
@@ -2108,6 +2162,21 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 .ptc{padding:10px 12px;margin:0;min-width:0}.ptch{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:8px;font-size:12px;white-space:nowrap}.ptch>b{font-size:13.5px}.ptcs{margin-left:auto;display:flex;gap:5px;align-items:center}.ptcc{aspect-ratio:380/210;margin:6px 0 4px}.ptcc svg{display:block;width:100%;height:auto}.ptci{font-size:11.5px;color:var(--mut);line-height:1.45}.ptci b{color:var(--ink);font-weight:600}.ptci b.pup{color:var(--g)}
 @media(max-width:900px){.clrows{grid-template-columns:minmax(0,1fr)}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/3;grid-row:2}.clnames{grid-column:1/3;grid-row:3}.clrow summary::after{grid-column:3}.sl{width:100%}.sl #q{flex:1 1 calc(100% - 52px)}.sl #universe,.sl #sort{flex:1 1 0;width:auto;min-width:0}.smgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.smseg{margin-left:0;flex-basis:100%}.tdsech{flex-wrap:wrap}.ptmode{margin-left:0}.sx{padding-top:96px}#list{top:92px}}
 @media(max-width:700px){.ptfbar{float:none;width:max-content}.ptchips{flex-wrap:nowrap;overflow-x:auto}.ptchips>*{flex:0 0 auto}.ptmode{order:-1}}
+/* House style: one typeface with figures that line up, one page width, one set of headings, tables, cards and controls. It comes last so every tab follows it. */
+table,.mknum,.smt b,.tdbig,.hd1,.chips2,.tdrd li>b{font-variant-numeric:tabular-nums}svg text{font-family:var(--sans)}
+main,.today{max-width:1400px!important}.today,main:has(#p-today:not([hidden]))>.offtabs,main:has(#p-today:not([hidden]))>footer{max-width:none!important}header,.tabs{padding-left:max(16px,calc(50% - 684px));padding-right:max(16px,calc(50% - 684px))}.tdhero,.tdjump{padding-left:0;padding-right:0}.offtabs,footer{padding-left:0;padding-right:0}
+.panel>h2,.subview>h2,.tdhero h1{font:800 26px/1.15 var(--sans);letter-spacing:-.015em;margin:18px 0 4px}.tdsech h2{font-size:20px}.subl,h2 .sub{font:400 13px/1.45 var(--sans);letter-spacing:0;color:var(--mut);margin:0 0 10px}.hmeta,.meta{font:400 12px var(--sans);color:var(--mut)}.desc{max-width:980px;line-height:1.5}
+h3.fuh,h3.cashsub,h3.cashsub.track,.excomment h3,.signalsub{font:700 16px/1.3 var(--sans);letter-spacing:0;color:var(--ink);margin:26px 0 8px}.excomment h3{margin:0 0 8px}.ititle,.fqhead b{font:700 13px var(--sans);letter-spacing:0}.ct{font:700 14px var(--sans);letter-spacing:0}
+.tdsec{padding-left:0;padding-right:0}.card,.tw,#sh,#insights,#fundq,.callhead,.callsection,.callnone,.callcard,.callrow,.hcard,.basecard,.h52card,.tdfocus{border-top:1px solid var(--line2)}.tdfocus.up{border-top-color:var(--g)}.tdfocus.down,.tdfocus.short{border-top-color:var(--r)}.excomment,.expnote{border-left:3px solid var(--am);background:var(--panel)}.expnote{max-width:980px}
+table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;border-bottom:1px solid var(--line2)}td{padding:8px}td b a.stk,td>a.stk{font-weight:700}
+.seg,.outlookrow button,.guidancerow button{font:600 11.5px var(--sans);letter-spacing:0;color:var(--ink);border:1px solid var(--line2);border-radius:3px;background:var(--panel);padding:7px 11px}.seg:hover{background:var(--raise)}.seg.on{background:var(--ink);color:var(--on)}
+.subtab,.exswitchbtn,.ptfbtn,.fochip,.ptchip,.basetab,.h52tab,.exrbtn,.urchip{font:700 10.5px var(--sans);letter-spacing:.05em}.subtab,.exswitchbtn,.ptfbtn,.basetab,.h52tab{padding:9px 15px}.ptfbtn.on,.exrbtn.on{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.panel select,.panel input:not([type=checkbox]){font:500 12.5px var(--sans);letter-spacing:0;text-transform:none;background:var(--inset);color:var(--ink);border:1px solid var(--line2);border-radius:3px;padding:7px 9px}#q{font-size:14px!important;padding:10px 12px!important}
+.exstatus{border:0;padding:0;font:400 12px var(--sans);letter-spacing:0;color:var(--mut)}
+.mkstrip{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin:12px 0 14px}.mkc{background:var(--panel);padding:12px 14px;min-width:0}.mkc.caution{box-shadow:inset 3px 0 var(--am)}.mkc.weak{box-shadow:inset 3px 0 var(--r)}.mklab{font-size:12px;color:var(--mut)}.mknum{display:flex;align-items:baseline;gap:8px;margin:3px 0 6px;font-size:12.5px}.mknum b{font-size:22px;font-weight:700;letter-spacing:-.01em}.mkline{display:block;width:100%;height:56px}.mkc small{display:block;font-size:11.5px;color:var(--mut);margin-top:6px}.mkc small.mkwarn{color:var(--am)}.mkc.weak small.mkwarn{color:var(--r)}.mkbar{display:flex;gap:2px;height:14px;margin:21px 0}.mkbar i{display:block;min-width:0}
+.tdlead{margin:0 0 6px}.tdlead a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.tdlead a:hover{text-decoration-color:var(--ac)}
+.tdchip{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding:10px 12px}.tdchip>div{min-width:0}.tdchip>div>b{display:block;margin-bottom:2px}.pline{flex:0 0 auto;display:block}.tdrd li{display:flex;align-items:center;gap:4px}.tdrd .rdt{flex:1;min-width:0}
+@media(max-width:1000px){.mkstrip{grid-template-columns:1fr 1fr}}@media(max-width:700px){.panel>h2,.subview>h2,.tdhero h1{font-size:22px}.mkc{padding:10px 11px}.mknum{flex-wrap:wrap;gap:2px 7px}.mknum b{font-size:19px}.mkline{height:44px}.tdchips{grid-template-columns:minmax(0,1fr)}}
 """
 
 JS = r"""
@@ -2173,7 +2242,7 @@ function patChart(S,p,small){const wkly=p.tf==='w',B=wkly?weeklyBars(S):{o:S.o,h
  q+=`<text x="${L+2}" y="${Hm-3}" fill="var(--mut)" font-size="9" font-family="monospace">${wkly?D.dates[weekMap().last[0]]:D.dates[0]}</text><text x="${W-Rr}" y="${Hm-3}" text-anchor="end" fill="var(--mut)" font-size="9" font-family="monospace">${D.dates[D.dates.length-1]}</text>`;
  return main+`<div class="ptfull mut">WHOLE HISTORY · the shaded part is the chart above · ${p.th.length} touches in all, ${offs.length} before it</div><svg viewBox="0 0 ${W} ${Hm}" class="patsvg" role="img" aria-label="The pattern against the whole price history">${q}</svg>`}
 function patternPanels(S){const a=S.pt||[];if(!a.length)return '';const tone={BREAKOUT:'up',BREAKDOWN:'down',SETUP:'near','AT TOP':'near','AT BOTTOM':'near'};
- return '<div class="ptpanels"><div class="ititle">CHART PATTERNS</div>'+a.map(p=>`<div class="ptpanel"><div class="pthd"><b>${PT_NAMES[p.k]} · ${p.tf==='w'?'WEEKLY':'DAILY'}</b><span class="ptst ${tone[p.st]||'mut'}">${p.st}</span></div>${p.bx!=null&&(p.st==='BREAKOUT'||p.st==='BREAKDOWN')?`<div class="ptdv"><span class="ptst ${p.cf?'up':'mut'}">${p.cf?'HIGH DELIVERY':'DELIVERY'} ${p.bx}× ON THE BREAK</span></div>`:''}${patChart(S,p)}<div class="ptdet">${escH(p.d||'')}</div></div>`).join('')+'</div>'}
+ return '<div class="ptpanels"><div class="ititle">Chart patterns</div>'+a.map(p=>`<div class="ptpanel"><div class="pthd"><b>${PT_NAMES[p.k]} · ${p.tf==='w'?'WEEKLY':'DAILY'}</b><span class="ptst ${tone[p.st]||'mut'}">${p.st}</span></div>${p.bx!=null&&(p.st==='BREAKOUT'||p.st==='BREAKDOWN')?`<div class="ptdv"><span class="ptst ${p.cf?'up':'mut'}">${p.cf?'HIGH DELIVERY':'DELIVERY'} ${p.bx}× ON THE BREAK</span></div>`:''}${patChart(S,p)}<div class="ptdet">${escH(p.d||'')}</div></div>`).join('')+'</div>'}
 const RDG={pattern:'PATTERN',base:'BASE',delivery:'DELIVERY',oi:'OPEN INTEREST',short:'SHORT SCREENS',sector:'SECTOR'};
 function rdBox(r){if(!r)return'';const sg=v=>v>0?'+'+v:v<0?'\u2212'+(-v):'0',cls=r.lean==='CONFLICTING'?'mix':r.score>0?'up':r.score<0?'dn':'';
  return`<div class="rdbox ${cls}"><div class="rdh"><span class="rdlab">STOCK READOUT</span><b class="rdscore">${sg(r.score)}</b><span class="rdlean">${escH(r.lean)}</span><span class="mut rdsplit">up ${sg(r.bull)} · down ${sg(r.bear)}</span></div>`+
@@ -2233,10 +2302,10 @@ function renderHeat(){const root=document.getElementById('heat-root');if(!root||
   const first=regs[0][1].seasons[key];return `<h3 class="fuh">${title}${first?` · ${first.label} vs ${first.prev_label}`:''}</h3><div class="card"><div class="tw"><table><thead><tr><th class="l">REGION</th><th>SEASON</th><th>AVG TEMP</th><th>VS LAST SEASON</th><th>VS 1991–2020</th><th>AVG MAX VS LAST</th>${summer?'<th>DAYS ≥40°C PER CITY (VS LAST)</th>':''}<th class="l">TEMPERATURE READ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
  const grid='<div class="card"><div class="tw"><table class="hgrid"><thead><tr><th class="l">CITY</th>'+HEAT.months.map(m=>`<th>${H_NAMES[+m.slice(5)-1].toUpperCase()}<div class="mut">${m.slice(2,4)}</div></th>`).join('')+'</tr></thead><tbody>'+['North','East','West','South'].map(rg=>HEAT.cities.filter(c=>c.region===rg).map((c,i)=>`<tr${i===0?' class="hfirst"':''}><td class="l">${escH(c.name)} <span class="mut">${rg[0]}</span></td>${c.grid.map(hCell).join('')}</tr>`).join('')).join('')+'</tbody></table></div></div>';
  const oni=Object.entries(HEAT.oni),lastO=oni[oni.length-1],six=heatSix();
- root.innerHTML=`<div class="hmeta">Data through <b>${HEAT.asof}</b>${lastO?` · Niño 3.4 (ONI) <b>${lastO[1]>=0?'+':'−'}${Math.abs(lastO[1]).toFixed(2)}</b> for ${lastO[0]}${lastO[1]>=.5?' · El Niño conditions':lastO[1]<=-.5?' · La Niña conditions':''}`:''}</div><div class="hcards">${cards}</div>${seasonTable('summer','COOLING SEASON · MARCH–JUNE',true)}${seasonTable('winter','HEATING SEASON · DECEMBER–FEBRUARY',false)}
- <h3 class="fuh">YEAR VS YEAR · SIX LARGE CITIES</h3><div class="hctl"><span class="mut">SMOOTHING</span><span id="hwin">${winButtons('hw',heatWin)}</span><span class="mut">METRIC</span><button type="button" class="seg" data-hm="mean">MEAN</button><button type="button" class="seg" data-hm="max">MAX</button><span id="hlegend" class="ylegendrow"></span></div>
+ root.innerHTML=`<div class="hmeta">Data through <b>${HEAT.asof}</b>${lastO?` · Niño 3.4 (ONI) <b>${lastO[1]>=0?'+':'−'}${Math.abs(lastO[1]).toFixed(2)}</b> for ${lastO[0]}${lastO[1]>=.5?' · El Niño conditions':lastO[1]<=-.5?' · La Niña conditions':''}`:''}</div><div class="hcards">${cards}</div>${seasonTable('summer','Cooling season, March–June',true)}${seasonTable('winter','Heating season, December–February',false)}
+ <h3 class="fuh">Year against year, six large cities</h3><div class="hctl"><span class="mut">SMOOTHING</span><span id="hwin">${winButtons('hw',heatWin)}</span><span class="mut">METRIC</span><button type="button" class="seg" data-hm="mean">MEAN</button><button type="button" class="seg" data-hm="max">MAX</button><span id="hlegend" class="ylegendrow"></span></div>
  <div class="mgrid c3">${six.map((c,i)=>`<div class="mchart"><div class="mtitle"><b>${escH(c.name)}</b><span class="mut">${c.region}</span></div><div class="ycbox" id="hm${i}"></div><div class="msum" id="hs${i}"></div></div>`).join('')}</div>
- <h3 class="fuh">MONTHLY TEMPERATURE VS 1991–2020 NORMAL · °C · LAST 18 MONTHS</h3>${grid}`;
+ <h3 class="fuh">Monthly temperature against the 1991–2020 normal, °C, last 18 months</h3>${grid}`;
  drawHeat()}
 function drawHeat(){const six=heatSix(),Y=HEAT&&HEAT.years;if(!HEAT||!six.length||!document.getElementById('hm0'))return;
  document.querySelectorAll('[data-hm]').forEach(b=>b.classList.toggle('on',b.dataset.hm===heatMetric));
@@ -2297,14 +2366,14 @@ function renderPower(){const root=document.getElementById('power-root');if(!root
  root.innerHTML=`<div class="hmeta">Data through <b>${POWER.asof}</b> · ${POWER.n_days.toLocaleString()} days stored since ${POWER.first} · conventional generation only, wind and solar excluded</div>
  <div class="hctl"><span class="mut">SMOOTHING</span><span id="pwin">${winButtons('pw',powerWin)}</span><span id="plegend" class="ylegendrow"></span></div>
  <div class="mgrid c3">${['ALL','THERMAL','HYDRO'].filter(k=>POWER.series[k]).map(k=>`<div class="mchart"><div class="mtitle"><b>${escH(POWER.series[k].label)}</b><span class="mut">MU per day</span></div><div class="ycbox" id="pm-${k}"></div><div class="msum" id="ps-${k}"></div></div>`).join('')}</div>
- ${POWER.iex?`<h3 class="fuh">IEX DAY-AHEAD MARKET · MERCHANT POWER PRICE</h3><div class="hmeta">Latest <b>${POWER.iex.latest.date}</b> · weighted price <b>₹${POWER.iex.latest.wmcp.toFixed(2)}</b> per kWh · simple average <b>₹${POWER.iex.latest.mcp.toFixed(2)}</b> · <b>${POWER.iex.latest.mcv.toFixed(0)}</b> MU cleared · IEX day-ahead market, all India</div>
+ ${POWER.iex?`<h3 class="fuh">IEX day-ahead market: merchant power price</h3><div class="hmeta">Latest <b>${POWER.iex.latest.date}</b> · weighted price <b>₹${POWER.iex.latest.wmcp.toFixed(2)}</b> per kWh · simple average <b>₹${POWER.iex.latest.mcp.toFixed(2)}</b> · <b>${POWER.iex.latest.mcv.toFixed(0)}</b> MU cleared · IEX day-ahead market, all India</div>
  <div class="mgrid c2"><div class="mchart"><div class="mtitle"><b>Weighted price</b><span class="mut">₹ per kWh</span></div><div class="ycbox" id="pxp"></div><div class="msum" id="pxps"></div></div><div class="mchart"><div class="mtitle"><b>Cleared volume</b><span class="mut">MU per day</span></div><div class="ycbox" id="pxv"></div><div class="msum" id="pxvs"></div></div></div>`:''}
- <h3 class="fuh">BY COMPANY</h3><div class="hctl"><label>Company <select id="pco">${POWER.companies.map(c=>`<option${c.name===powerCo?' selected':''}>${escH(c.name)}</option>`).join('')}</select></label><span id="pcosym"></span></div>
+ <h3 class="fuh">By company</h3><div class="hctl"><label>Company <select id="pco">${POWER.companies.map(c=>`<option${c.name===powerCo?' selected':''}>${escH(c.name)}</option>`).join('')}</select></label><span id="pcosym"></span></div>
  <div class="mgrid c3"><div class="mchart"><div class="mtitle"><b id="pcotitle"></b><span class="mut">MU per day</span></div><div class="ycbox" id="pcob"></div><div class="msum" id="pcos"></div></div>
  <div class="mchart"><div class="mtitle"><b>Monthly generation</b><span class="mut">MU per month · last 6 months</span></div><div class="ycbox" id="pmon"></div><div class="msum" id="pmons"></div></div>
  <div class="mchart"><div class="mtitle"><b>Fiscal quarters</b><span class="mut">MU per quarter</span></div><div class="ycbox" id="pqtr"></div><div class="msum" id="pqtrs"></div></div></div>
  <div class="mut pnote">Orange: the month or quarter in progress. Solid is generation so far, dashed is the estimate (the remaining days at the average of the last 14 or 30 days, as chosen with the smoothing control). Grey bar (months) or white tick (quarters): the same period a year earlier. Quarters are Indian fiscal quarters (Q1 is April to June).</div>
- <h3 class="fuh">COMPANIES · LAST 30 DAYS</h3>${tbl('<th class="l">COMPANY</th><th>CAPACITY MW</th><th>MU PER DAY</th><th>VS SAME WEEKDAYS LAST YEAR</th><th>COAL PLF</th><th>COAL STOCK DAYS</th>',owners)}<div class="mut pnote">Click a company to chart it. Left out of this table, as shares of the last 30 days' generation: state-owned and imported (${POWER.coverage.state}%), plants not matched to a company (${POWER.coverage.other}%) and plants whose ownership needs checking (${POWER.coverage.review}%). Coal PLF and stock days cover coal and lignite stations only.</div>`;
+ <h3 class="fuh">Companies, last 30 days</h3>${tbl('<th class="l">COMPANY</th><th>CAPACITY MW</th><th>MU PER DAY</th><th>VS SAME WEEKDAYS LAST YEAR</th><th>COAL PLF</th><th>COAL STOCK DAYS</th>',owners)}<div class="mut pnote">Click a company to chart it. Left out of this table, as shares of the last 30 days' generation: state-owned and imported (${POWER.coverage.state}%), plants not matched to a company (${POWER.coverage.other}%) and plants whose ownership needs checking (${POWER.coverage.review}%). Coal PLF and stock days cover coal and lignite stations only.</div>`;
  drawPower()}
 function drawPower(){if(!POWER||!document.getElementById('pcob'))return;const Y=POWER.years;
  yoyLegend(document.getElementById('plegend'),Y,powerHidden,'power',powerWin);
@@ -2402,9 +2471,9 @@ const C=[['r',F.lend?'REVENUE':'REVENUE',F.r,cr],F.lend?['roe','ROE',F.roe,pc1]:
 const label=(k,v,fmt,i)=>{const x=v[i];if(x==null)return `${ql(i)} –`;let s=`${ql(i)} <b>${fmt(x)}</b>`;if(k==='e'&&mg&&mg[i]!=null)s+=` <b style="color:var(--am)">${mg[i].toFixed(1)}%</b>`;else if(k!=='roe')s+=yb(yoy(v,i));return s};
 const cards=C.map(([k,t,v,fmt])=>!v?`<div class="fqc fqnone">${k==='roe'?'ROE: no StockScans history for these quarters yet.':'EBITDA not reported.'}</div>`:`<div class="fqc" data-k="${k}"><div class="fqt"><span class="fqn">${t}${k==='e'?' <i style="font-style:normal;color:var(--am)">· margin</i>':''}</span><span class="fqv">${label(k,v,fmt,n-1)}</span></div>${chart(v,k==='e'?mg:null,k==='roe')}</div>`).join('');
 const src=`${F.st?'Standalone':'Consolidated'} · ₹ crore (k = thousand crore, L = lakh crore), EPS in ₹ · StockScans${F.asof?', pulled '+F.asof:''}${F.lend?' · Revenue = interest income + other income. ROE is the trailing 12-month figure once each result was in.':' · Orange line = EBITDA margin.'}${seq?'':' · Some quarters missing.'} Hover or tap a bar for that quarter.`;
-el.innerHTML=`<div class="fqhead"><b>QUARTERLY RESULTS · ${n}Q</b><span title="${src}">${F.st?'standalone':'consolidated'} · ₹ cr ⓘ</span></div><div class="fqgrid">${cards}</div>${F.lend?'<div class="fqnote">Pre-provision operating profit not shown yet: StockScans does not split provisions out of expenses.</div>':''}`;
+el.innerHTML=`<div class="fqhead"><b>Quarterly results, ${n} quarters</b><span title="${src}">${F.st?'standalone':'consolidated'} · ₹ cr ⓘ</span></div><div class="fqgrid">${cards}</div>${F.lend?'<div class="fqnote">Pre-provision operating profit not shown yet: StockScans does not split provisions out of expenses.</div>':''}`;
 el.querySelectorAll('.fqc[data-k]').forEach(c=>{const [k,,v,fmt]=C.find(x=>x[0]===c.dataset.k),out=c.querySelector('.fqv'),dflt=out.innerHTML,bars=[...c.querySelectorAll('.fb')],fx=c.querySelector('.fx');const show=i=>{out.innerHTML=label(k,v,fmt,i);bars.forEach(b=>b.setAttribute('opacity',+b.dataset.i===i?1:.35));const h=c.querySelector(`.fh[data-i="${i}"]`),x=+h.getAttribute('x')+ +h.getAttribute('width')/2;fx.setAttribute('x1',x);fx.setAttribute('x2',x);fx.setAttribute('visibility','visible')};c.querySelectorAll('.fh').forEach(h=>{h.onmouseenter=h.onclick=()=>show(+h.dataset.i)});c.onmouseleave=()=>{out.innerHTML=dflt;bars.forEach(b=>b.setAttribute('opacity',+b.dataset.i===n-1?1:.55));fx.setAttribute('visibility','hidden')}})}
-function callPanel(S){const el=document.getElementById('callintel'),c=S.call;if(c&&c.transcript_status==='missing'){el.innerHTML=`<div class="callnone"><b>CALL INTELLIGENCE · TRANSCRIPT MISSING</b><br>${escH(c.status_detail||'The exchange attachment did not contain an extractable transcript.')} <a href="${escH(c.source_url)}" target="_blank" rel="noopener">OPEN EXCHANGE FILING ↗</a></div>`;return}if(!c||!c.analysis){el.innerHTML='<div class="callnone">CALL INTELLIGENCE · No bundled transcript analysis for this stock yet.</div>';return}const a=c.analysis,o=a.next_quarter_outlook||[],f=['all_material_themes','top_themes_by_question_count'].includes(a.analyst_focus_scope)?(a.analyst_focus||[]):(a.analyst_focus||[]).slice(0,2),cg=a.congratulations||{},forwardOnly=a.analysis_profile==='forward_only_v1',sector=a.company_type==='manufacturer'?a.manufacturer:a.company_type==='bank_lender'?a.bank_lender:null;const labels={revenue_growth:'Revenue growth',volume_growth:'Volume growth',order_inflow:'Order inflow',demand_outlook:'Demand outlook',margin_outlook:'Margin outlook',ebitda_margin:'EBITDA margin',credit_growth:'Credit growth',credit_deposit_ratio:'Credit–deposit ratio',disbursements:'Disbursements',nim_outlook:'NIM outlook',asset_quality:'Asset quality',credit_cost_outlook:'Credit cost outlook'};const actuals=sector?Object.entries(sector).filter(([,v])=>v).map(([k,v])=>`<div class="metric"><b>${escH(labels[k]||k)}</b>${escH(v)}</div>`).join(''):(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join('');const risks=(a.key_risks||[]).map(v=>`<div class="metric"><b>FORWARD RISK / WATCHPOINT</b>${escH(v)}</div>`).join('');const legacyCongrats=forwardOnly?'':`<div class="congrats"><strong>${cg.index_pct==null?'not disclosed':Number(cg.index_pct).toFixed(0)+'%'}</strong><div>CONGRATULATIONS INDEX<br><span>${cg.count??'not disclosed'} congratulatory turns / ${cg.analyst_turns??'not disclosed'} analyst turns</span></div></div>`;const lastPanel=forwardOnly?`<div class="callsection actualspanel"><h4>FORWARD RISKS &amp; WATCHPOINTS</h4><div class="metricgrid">${risks||'<div class="inone">No forward risk disclosed.</div>'}</div><div class="aicaveat">Static research from the linked transcript. Check the source before relying on a statement.</div></div>`:`<div class="callsection actualspanel"><h4>KEY ACTUALS &amp; GUIDANCE</h4><div class="metricgrid">${actuals||'<div class="inone">No disclosed actuals extracted.</div>'}${risks}</div><div class="aicaveat">Static research from the linked transcript. Check the source before relying on a statement.</div></div>`;el.innerHTML=`<div class="callhead"><div><h3>CALL INTELLIGENCE · ${escH(a.call_period||'LATEST CALL')}</h3><div class="callmeta">${escH(a.company_type.replace('_',' ').toUpperCase())} · filed ${escH((c.filed_at||'').slice(0,10))}</div></div><a href="${escH(c.source_url)}" target="_blank" rel="noopener">OPEN TRANSCRIPT ↗</a></div><div class="callpanels"><div class="callsection outlookpanel"><h4>NEXT QUARTER OUTLOOK</h4>${o.length?o.map(x=>`<div class="outlook ${escH(x.tone)}"><b>${escH(x.topic)}</b>${escH(x.summary)}<details class="evidence"><summary>Transcript evidence</summary>${escH(x.evidence)} · ${escH(x.speaker)} · ${escH(x.role)} · ${escH(x.location)}</details></div>`).join(''):'<div class="inone">No explicit next-quarter guidance found.</div>'}</div><div class="callsection focuspanel"><h4>WHAT ANALYSTS CARED ABOUT</h4>${f.length?f.map(x=>`<div class="focus"><div><b>${escH(x.topic)}</b><small>${escH(x.why_it_mattered)}</small></div></div>`).join(''):'<div class="inone">No analyst-question themes extracted.</div>'}${legacyCongrats}</div>${lastPanel}</div>${guidanceDetails(a.material_guidance_changes||[])}`}
+function callPanel(S){const el=document.getElementById('callintel'),c=S.call;if(c&&c.transcript_status==='missing'){el.innerHTML=`<div class="callnone"><b>Call intelligence: transcript missing</b><br>${escH(c.status_detail||'The exchange attachment did not contain an extractable transcript.')} <a href="${escH(c.source_url)}" target="_blank" rel="noopener">OPEN EXCHANGE FILING ↗</a></div>`;return}if(!c||!c.analysis){el.innerHTML='<div class="callnone">Call intelligence: no bundled transcript analysis for this stock yet.</div>';return}const a=c.analysis,o=a.next_quarter_outlook||[],f=['all_material_themes','top_themes_by_question_count'].includes(a.analyst_focus_scope)?(a.analyst_focus||[]):(a.analyst_focus||[]).slice(0,2),cg=a.congratulations||{},forwardOnly=a.analysis_profile==='forward_only_v1',sector=a.company_type==='manufacturer'?a.manufacturer:a.company_type==='bank_lender'?a.bank_lender:null;const labels={revenue_growth:'Revenue growth',volume_growth:'Volume growth',order_inflow:'Order inflow',demand_outlook:'Demand outlook',margin_outlook:'Margin outlook',ebitda_margin:'EBITDA margin',credit_growth:'Credit growth',credit_deposit_ratio:'Credit–deposit ratio',disbursements:'Disbursements',nim_outlook:'NIM outlook',asset_quality:'Asset quality',credit_cost_outlook:'Credit cost outlook'};const actuals=sector?Object.entries(sector).filter(([,v])=>v).map(([k,v])=>`<div class="metric"><b>${escH(labels[k]||k)}</b>${escH(v)}</div>`).join(''):(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join('');const risks=(a.key_risks||[]).map(v=>`<div class="metric"><b>FORWARD RISK / WATCHPOINT</b>${escH(v)}</div>`).join('');const legacyCongrats=forwardOnly?'':`<div class="congrats"><strong>${cg.index_pct==null?'not disclosed':Number(cg.index_pct).toFixed(0)+'%'}</strong><div>CONGRATULATIONS INDEX<br><span>${cg.count??'not disclosed'} congratulatory turns / ${cg.analyst_turns??'not disclosed'} analyst turns</span></div></div>`;const lastPanel=forwardOnly?`<div class="callsection actualspanel"><h4>FORWARD RISKS &amp; WATCHPOINTS</h4><div class="metricgrid">${risks||'<div class="inone">No forward risk disclosed.</div>'}</div><div class="aicaveat">Static research from the linked transcript. Check the source before relying on a statement.</div></div>`:`<div class="callsection actualspanel"><h4>KEY ACTUALS &amp; GUIDANCE</h4><div class="metricgrid">${actuals||'<div class="inone">No disclosed actuals extracted.</div>'}${risks}</div><div class="aicaveat">Static research from the linked transcript. Check the source before relying on a statement.</div></div>`;el.innerHTML=`<div class="callhead"><div><h3>Call intelligence · ${escH(a.call_period||'LATEST CALL')}</h3><div class="callmeta">${escH(a.company_type.replace('_',' ').toUpperCase())} · filed ${escH((c.filed_at||'').slice(0,10))}</div></div><a href="${escH(c.source_url)}" target="_blank" rel="noopener">OPEN TRANSCRIPT ↗</a></div><div class="callpanels"><div class="callsection outlookpanel"><h4>NEXT QUARTER OUTLOOK</h4>${o.length?o.map(x=>`<div class="outlook ${escH(x.tone)}"><b>${escH(x.topic)}</b>${escH(x.summary)}<details class="evidence"><summary>Transcript evidence</summary>${escH(x.evidence)} · ${escH(x.speaker)} · ${escH(x.role)} · ${escH(x.location)}</details></div>`).join(''):'<div class="inone">No explicit next-quarter guidance found.</div>'}</div><div class="callsection focuspanel"><h4>WHAT ANALYSTS CARED ABOUT</h4>${f.length?f.map(x=>`<div class="focus"><div><b>${escH(x.topic)}</b><small>${escH(x.why_it_mattered)}</small></div></div>`).join(''):'<div class="inone">No analyst-question themes extracted.</div>'}${legacyCongrats}</div>${lastPanel}</div>${guidanceDetails(a.material_guidance_changes||[])}`}
 const callPanelBase=callPanel;
 callPanel=function(S){const plus=S.call?.analysis?.analysis_profile==='forward_plus_actuals_v1';if(!plus)return callPanelBase(S);const a=S.call.analysis,copy={...S,call:{...S.call,analysis:{...a,analysis_profile:'forward_only_v1'}}};callPanelBase(copy);const panel=document.querySelector('#callintel .actualspanel'),grid=panel?.querySelector('.metricgrid');if(panel&&grid){panel.querySelector('h4').textContent='QUICK ACTUALS & FORWARD WATCHPOINTS';grid.insertAdjacentHTML('afterbegin',(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join(''))}}
 /* ---------- ticker list ---------- */
@@ -2495,7 +2564,7 @@ function draw(){
  const m=S.sm,last=S.c[n-1],lastOI=S.oi[n-1],dOI=dl[n-1],dOIPct=dOI!=null&&S.oi[n-2]?dOI/S.oi[n-2]*100:null,up=S.c[n-1]>=S.c[n-2],bu=dOI==null?'–':dOI>=0?(up?'Long Buildup':'Cash Selling'):(up?'Cash Buying':'Long Unwind'),buc=dOI==null?'':bu==='Long Buildup'?'g':bu==='Cash Selling'?'r':'';
  const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">${rankIn(k,r)}</i></div>`}).join(''),rbadge=S.result?`<span class="resultmark" title="Upcoming result">${resultLabel(S.result)}</span>`:'';
  screensRow(S);resultRow(S);outlookRow(S);document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><button type="button" class="star${inWL(cur)?' on':''}" data-s="${cur}" aria-pressed="${inWL(cur)}" title="${inWL(cur)?'Remove from watchlist':'Add to watchlist'}">${inWL(cur)?'★':'☆'}</button>${rbadge}<span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div><div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div><div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOIPct)}">${pc(dOIPct)}</b></div><div><span>OI SIGNAL</span><b class="${buc}">${bu}</b></div></div><div class="rsrow">${rs}</div>`;
- const events=[];for(let i=Math.max(1,n-5);i<n;i++){const move=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null,aboveAvg=(S.rat[i]??0)>1,cashbuy=aboveAvg&&move>0&&op<0,cashsell=aboveAvg&&move<0&&op>0;if(cashbuy){events.push({i,kind:'cash',tone:'cashbuy',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if(cashsell){events.push({i,kind:'cashsell',tone:'cashsell',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if((S.rat[i]??0)>=1.5)events.push({i,kind:'del',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(move)}`});if(op!=null&&Math.abs(op)>=3){const pu=move>=0,label=dl[i]>=0?(pu?'Long Buildup':'Cash Selling'):(pu?'Cash Buying':'Long Unwind');events.push({i,kind:'oi',txt:`${label} · ${pc(op)} OI`})}}events.sort((a,b)=>b.i-a.i);let ih='<div class="ititle">RECENT ACTIVITY · 5 SESSIONS</div>';if(S.result)ih+=`<div class="resultbox"><b>UPCOMING RESULT</b>${S.result.date} · ${S.result.status}</div>`;ih+=events.length?events.map(e=>`<div class="ievent${e.tone?' '+e.tone:''}"><span class="idate">${D.dates[e.i].slice(5)}</span><span class="itag ${e.kind}">${e.kind==='del'?'DELIVERY':e.kind==='cash'?'CASH BUYING':e.kind==='cashsell'?'CASH SELLING':'OI'}</span>${e.txt}</div>`).join(''):'<div class="inone">No above-average delivery cash-buying/cash-selling signal, delivery ≥1.5× average, or daily OI move ≥3% in the last 5 sessions.</div>';ih+='<div class="mahere"><div class="ititle">AT A MOVING AVERAGE</div>'+(S.at&&S.at.length?S.at.map(a=>`<div class="mahit"><b>${a.ma}-DAY MA</b>${a.crossed?'<span class="cross">CROSSED TODAY</span>':''}<br><span class="${a.new?'fresh':''}">${a.above?'above':'below'} by ${Math.abs(a.dist).toFixed(2)}% · ${Math.abs(a.dist/a.sigma).toFixed(2)}σ${a.new?' · new today':''}</span></div>`).join(''):'<div class="inone">Not currently within 0.5σ of an active moving average.</div>')+'</div>';document.getElementById('insights').innerHTML=patternPanels(S)+ih;
+ const events=[];for(let i=Math.max(1,n-5);i<n;i++){const move=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null,aboveAvg=(S.rat[i]??0)>1,cashbuy=aboveAvg&&move>0&&op<0,cashsell=aboveAvg&&move<0&&op>0;if(cashbuy){events.push({i,kind:'cash',tone:'cashbuy',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if(cashsell){events.push({i,kind:'cashsell',tone:'cashsell',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if((S.rat[i]??0)>=1.5)events.push({i,kind:'del',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(move)}`});if(op!=null&&Math.abs(op)>=3){const pu=move>=0,label=dl[i]>=0?(pu?'Long Buildup':'Cash Selling'):(pu?'Cash Buying':'Long Unwind');events.push({i,kind:'oi',txt:`${label} · ${pc(op)} OI`})}}events.sort((a,b)=>b.i-a.i);let ih='<div class="ititle">Recent activity, 5 sessions</div>';if(S.result)ih+=`<div class="resultbox"><b>UPCOMING RESULT</b>${S.result.date} · ${S.result.status}</div>`;ih+=events.length?events.map(e=>`<div class="ievent${e.tone?' '+e.tone:''}"><span class="idate">${D.dates[e.i].slice(5)}</span><span class="itag ${e.kind}">${e.kind==='del'?'DELIVERY':e.kind==='cash'?'CASH BUYING':e.kind==='cashsell'?'CASH SELLING':'OI'}</span>${e.txt}</div>`).join(''):'<div class="inone">No above-average delivery cash-buying/cash-selling signal, delivery ≥1.5× average, or daily OI move ≥3% in the last 5 sessions.</div>';ih+='<div class="mahere"><div class="ititle">At a moving average</div>'+(S.at&&S.at.length?S.at.map(a=>`<div class="mahit"><b>${a.ma}-DAY MA</b>${a.crossed?'<span class="cross">CROSSED TODAY</span>':''}<br><span class="${a.new?'fresh':''}">${a.above?'above':'below'} by ${Math.abs(a.dist).toFixed(2)}% · ${Math.abs(a.dist/a.sigma).toFixed(2)}σ${a.new?' · new today':''}</span></div>`).join(''):'<div class="inone">Not currently within 0.5σ of an active moving average.</div>')+'</div>';document.getElementById('insights').innerHTML=patternPanels(S)+ih;
  callPanel(S);fundPanel(S);
  guidanceRow(S);
  document.getElementById('lg').innerHTML=mas.map(([m])=>`<span><u style="border-color:${COL[m]}"></u>${m}</span>`).join('')+`<span><u style="border-color:var(--ink)"></u>price / RS</span><span><i style="background:${G}"></i>Long Buildup</span><span><i style="background:var(--blue)"></i>Cash Buying</span><span><i style="background:${R}"></i>Cash Selling</span><span><i style="background:var(--am)"></i>Long Unwind</span>`;
