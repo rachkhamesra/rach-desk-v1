@@ -1,5 +1,5 @@
 {
- "covered_pr": 130,
+ "covered_pr": 131,
  "phases": [
   {
    "key": "foundation",
@@ -1137,6 +1137,42 @@
    "title": "One style on every tab",
    "what": "Every tab shares one typeface, one page width, and the same headings, tables, cards, buttons and dropdowns. Section headings are in sentence case instead of capitals.",
    "insight": "Numbers, headings and page edges used to change from tab to tab; the shared rules now sit in one block that every tab follows."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    131
+   ],
+   "kind": "improved",
+   "tab": "Stocks",
+   "title": "Chart first, words beside it",
+   "what": "The price chart now comes straight after the stock's header. The readout, result date, outlook and guidance moved to the side column, where long guidance lines wrap instead of being cut off. A new strip under the charts places the stock among its business group over today, 5 days, 1 month and 3 months.",
+   "insight": "Up to three boxes of text used to sit between the header and the chart."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    131
+   ],
+   "kind": "added",
+   "tab": "Accumulation",
+   "title": "Charts and a track record",
+   "what": "Every listed stock has a six-month chart with its signal days marked in price and delivery; a Charts/Table button brings the old table back. A new panel shows what stocks did a week, a month and three months after first joining each list, against the average F&O stock over the same days.",
+   "insight": "The tab listed signals without showing whether they had worked before."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    131
+   ],
+   "kind": "improved",
+   "tab": "Exchange Tracker",
+   "title": "MCX expiries on a calendar",
+   "what": "The next 45 days of MCX option expiries are on a small weekday calendar beside the weekday chart, coloured by bullion, energy and base metals. They were a list of bullets in the daily read, which now covers turnover only.",
+   "insight": "Fills the empty half of the row and shows which weeks have expiries at a glance."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

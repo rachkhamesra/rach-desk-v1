@@ -726,7 +726,37 @@ def _timeline_activity(T):
     return f'<svg class="tlactivity" viewBox="0 0 {w} {h}" role="img" aria-label="Commits per day">{marks}{bars}</svg><div class="tllegend mut">{"".join(legend)}</div>'
 
 
+def cash_record_html(M):
+    """What stocks did after past listings, for both lists, against the average F&O stock over the same sessions."""
+    R = M.get("cash_record") or {}; body = ""
+    for key, name, note in (("confirmed", "Confirmed", "above every average"), ("tracking", "Tracking", "below at least one")):
+        r = R.get(key) or {}
+        if not any(r.values()): continue
+        cells = ""
+        for h, _ in RECORD_WORDS:
+            x = r.get(h)
+            cells += '<div class="acell mut">Too few yet</div>' if not x or x["n"] < 20 else (
+                f'<div class="acell" title="{x["n"]:,} past listings, middle one {pc(x["median"], 1)}"><b class="{"pup" if x["avg"] >= 0 else "pdn"}">{pc(x["avg"], 1)}</b>'
+                f'<span class="abar" aria-hidden="true"><i style="width:{x["beat"]:.0f}%"></i></span><small>{x["beat"]:.0f}% beat the average · {x["n"]:,} cases</small></div>')
+        body += f'<div class="arow"><div class="aname"><b>{name}</b><small>{note}</small></div>{cells}</div>'
+    if not body: return ""
+    return ('<h3 class="cashsub">How past signals did</h3><p class="desc">Average move after a stock first joined each list, less the average F&amp;O stock over the same days. The mark on each bar is one half: a bar short of it means most stocks lagged.</p>'
+            f'<div class="arec"><div class="arow ahead"><div></div>{"".join(f"<div>{word}</div>" for _, word in RECORD_WORDS)}</div>{body}</div>'
+            '<p class="desc">Uses today\'s F&amp;O list, so stocks that have since left it are missing. Trading costs are not included.</p>')
+
+
+RECORD_WORDS = ((5, "After a week"), (20, "After a month"), (63, "After three months"))
+
+
 def tab_cash_accumulation(M):
+    def card(r):
+        state = '<span class="setupstate active">ACTIVE</span>' if r.cooldown == 0 else f'<span class="setupstate cool">COOLDOWN {int(r.cooldown)}/2</span>'
+        past = getattr(r, "past", None); n_ = past[0] if isinstance(past, list) else 0
+        record = f'Earlier listings: {n_}, averaging <b class="{"pup" if past[1] >= 0 else "pdn"}">{pc(past[1], 1)}</b> against the average F&amp;O stock a month later' if n_ else "No earlier listing old enough to measure"
+        return (f'<div class="card ptc acc" data-s="{esc(r.sym)}" data-hits="{",".join(map(str, getattr(r, "hits", [])))}"><div class="ptch"><b>{stk(r.sym, M)}</b><span class="mut">{r.close:,.2f}</span><span class="{"pup" if r.px1d >= 0 else "pdn"}">{pc(r.px1d)}</span>'
+                f'<span class="ptcs">{"<span class=newcash>NEW TODAY</span>" if r.new else ""}{state}</span></div><div class="ptcc"></div>'
+                f'<div class="ptci"><b>{int(r.days)}</b> signal days, last {r.signal_date:%d %b} · delivery <b>{r.ratio:.2f}×</b> · open interest <b>{pc(r.doi_pct)}</b><br>{record}</div></div>')
+
     def block(df, empty_text):
         rows = []
         for i, r in df.iterrows():
@@ -739,15 +769,18 @@ def tab_cash_accumulation(M):
         head = [("#", "mut"), ("STOCK", "l"), ("STATUS", ""), ("SETUP DAYS", ""), ("LAST SIGNAL", ""),
                 ("DELIVERY ÷ 20D", ""), ("PX 1D", ""), ("SSF OI", ""), ("ΔOI", ""), ("ΔOI %", ""), ("CLOSE", ""),
                 ("50MA DIST", ""), ("100MA DIST", ""), ("200MA DIST", "")]
-        return table(head, rows, "cashwatch") if rows else f'<div class="card rempty">{empty_text}</div>'
+        if not rows: return f'<div class="card rempty">{empty_text}</div>'
+        return f'<div class="ptcgrid" data-accview="charts">{"".join(card(r) for r in df.itertuples())}</div><div data-accview="table" hidden>{table(head, rows, "cashwatch")}</div>'
     confirmed = block(M["cash_accumulation"], "No F&amp;O stocks currently meet the confirmed setup or its two-session cooldown.")
     tracking = block(M["cash_tracking"], "No below-MA F&amp;O tracking candidates currently qualify or remain in cooldown.")
     return ('<h2>Accumulation Watch</h2><div class="subl">F&amp;O stocks rising on above-average delivery while open interest falls</div>'
             f'<p class="desc">A qualifying day closes higher and above the {" / ".join(str(n) for n in M["cash_mas"])}-day averages, with delivered shares above the prior 20-session average and total SSF OI falling. '
             f'Both lists require at least {metrics.CASH_MIN_DAYS} setup days. Setup Days counts qualifying sessions in the current episode; a pause remains visible for two trading sessions and resumes the same episode if the signal returns.</p>'
+            '<div class="accbar"><span class="exswitch"><button type="button" class="ptchip accmode on" data-v="charts">CHARTS</button><button type="button" class="ptchip accmode" data-v="table">TABLE</button></span>'
+            '<span class="mut"><i class="ackey"></i>signal day <i class="ackey avg"></i>50-day average. Bars are delivered shares</span></div>'
             '<h3 class="cashsub">Confirmed: above every average</h3>' + confirmed +
             '<h3 class="cashsub track">Tracking: same signal, below at least one average</h3>'
-            '<p class="desc">These names have positive price, above-average delivery and declining SSF OI, but still sit below one or more required averages. The final three columns show each name\'s distance from its 50-, 100- and 200-day moving averages at the last signal.</p>' + tracking)
+            '<p class="desc">These names have positive price, above-average delivery and declining SSF OI, but still sit below one or more required averages. In the table, the final three columns show each name\'s distance from its 50-, 100- and 200-day moving averages at the last signal.</p>' + tracking + cash_record_html(M))
 
 
 def tab_rel(M, allowed=None):
@@ -899,6 +932,8 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
         annotation = "" if comparison is None or pd.isna(comparison) else f'<text class="excompare {"up" if comparison >= 0 else "down"}" x="{w-12}" y="{top+10}" text-anchor="end">LATEST {comparison:+.0f}% {esc(annotation_text)}</text>'
         return f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img"><line x1="{l}" y1="{h-bot}" x2="{w-8}" y2="{h-bot}"/>' + "".join(out) + annotation + '</svg>'
 
+    def duo(a, b): return f'<div class="exduo">{a}{b}</div>' if b else a
+
     def weekday_card():
         full = X["series"][["date", "premium_turnover_cr"]].dropna().copy(); full["date"] = pd.to_datetime(full["date"]); full["wd"] = full.date.dt.day_name()
         if len(full) < 10: return ""
@@ -948,7 +983,7 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
             f'<div class="card excard"><div class="ch"><span class="ct">Daily average by month</span><span class="mut">current month so far</span></div>{bars(monthly,"label","mean","exbar month",True)}</div>'
             f'<div class="exranges exrangesbelow">{range_buttons}</div></div>'
             f'<div class="card excomment"><h3>Daily read</h3><ul>{comments}</ul><a href="{esc(X["source"])}" target="_blank" rel="noopener">{esc(source_label)} ↗</a></div>'
-            f'{weekday_card()}'
+            f'{duo(weekday_card(), expiry_calendar(X))}'
             '<p class="desc">Premium turnover is the exchange-reported daily options premium value. The current month updates incrementally; if a new session is unavailable, the last verified observation remains visible with its exact date and refresh status.</p>')
 
 
@@ -1051,6 +1086,36 @@ def tab_exchange(M):
             '<div class="exswitch"><button class="exswitchbtn on" data-exchange="bse">BSE</button><button class="exswitchbtn" data-exchange="mcx">MCX</button><button class="exswitchbtn" data-exchange="nse">NSE</button></div>'
             f'<div class="exchangegroup" data-exchange-group="bse">{bse}</div><div class="exchangegroup" data-exchange-group="mcx" hidden>{mcx}</div>'
             f'<div class="exchangegroup" data-exchange-group="nse" hidden>{tab_nse(M)}</div>')
+
+
+def _short_names(names):
+    """'Gold', 'Gold Mini' -> 'Gold + Mini', so a day with several contracts stays readable in a small cell."""
+    out = []
+    for n in sorted(names):
+        base = next((i for i, x in enumerate(out) if n.startswith(x[0] + " ")), None)
+        if base is None: out.append([n, []])
+        else: out[base][1].append(n[len(out[base][0]) + 1:])
+    return [" + ".join([a] + b) for a, b in out]
+
+
+def _commodity_kind(name):
+    return "bullion" if name.startswith(("Gold", "Silver")) else "energy" if name.startswith(("Crude", "Natural")) else "metal"
+
+
+def expiry_calendar(X):
+    """The next MCX option expiries on a small calendar of trading weekdays, one row a week."""
+    ev = {pd.Timestamp(d).normalize(): names for d, names in X.get("expiries") or []}
+    if not ev: return ""
+    ref = pd.Timestamp(X["calendar_from"]).normalize(); start = ref - pd.Timedelta(days=ref.dayofweek); last = max(ev); cols = 7 if any(d.dayofweek > 4 for d in ev) else 5; rows = ""; day = start
+    while day <= last:
+        for k in range(cols):
+            d = day + pd.Timedelta(days=k); names = _short_names(ev.get(d, [])); cls = ("past " if d < ref else "") + ("now " if d == ref else "") + ("has" if names else "")
+            label = f"{d:%-d %b}" if d == start or d.day == 1 or (k == 0 and d.day <= 7) else f"{d.day}"
+            rows += (f'<div class="xcd {cls}"{f" title={chr(34)}{d:%a %d %b}: {esc(chr(44).join(ev[d]))}{chr(34)}" if names else ""}><span>{label}{" · today" if d == ref else ""}</span>' + "".join(f'<b class="{_commodity_kind(n)}">{esc(n)}</b>' for n in names) + '</div>')
+        day += pd.Timedelta(days=7)
+    head = "".join(f"<i>{n}</i>" for n in ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")[:cols])
+    return (f'<div class="card excard xcal"><div class="ch"><span class="ct">Option expiries</span><span class="xkey"><b class="bullion">Bullion</b><b class="energy">Energy</b><b class="metal">Base metals</b></span></div>'
+            f'<div class="xcg" style="grid-template-columns:repeat({cols},minmax(0,1fr))">{head}{rows}</div></div>')
 
 
 def tab_mcx(M):
@@ -1332,9 +1397,9 @@ def _stocks_chart(M):
             '<div class="rb"><span class="mut">RANGE</span><button class="seg" data-r="504">2Y</button><button class="seg on" data-r="252">1Y</button><button class="seg" data-r="126">6M</button><button class="seg" data-r="63">3M</button>'
             '<span class="mut malabel">MOVING AVG</span><button class="seg mab" data-ma="32">32</button><button class="seg mab on" data-ma="50">50</button><button class="seg mab" data-ma="100">100</button><button class="seg mab on" data-ma="200">200</button><button class="seg mab" data-ma="233">233</button><button class="seg mab" data-ma="377">377</button><button class="seg mab" data-ma="610">610</button>'
             '<span class="mut" style="margin-left:18px">ABOVE-AVERAGE DELIVERY</span><select id="thr"><option value="1">1.0×</option><option value="1.25" selected>1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></div>'
-            '<div class="chartgrid"><div class="charts"><div id="screens-row" hidden></div><div id="result-row" hidden></div><div id="outlook-row" hidden></div><div id="guidance-row" hidden></div><div id="chartbox" class="chartcard"><svg id="ch"></svg></div>'
+            '<div class="chartgrid"><div class="charts"><div id="chartbox" class="chartcard"><svg id="ch"></svg></div>'
             '<div class="chartcard"><svg id="rsch"></svg></div><div class="chartcard"><svg id="oich"></svg></div>'
-            '<div id="ro"></div><div id="lg"></div></div><div class="sidecol"><section id="fundq" hidden></section><aside id="insights"></aside></div></div><section id="callintel"></section></div></div>')
+            '<div id="ro"></div><div id="lg"></div><section id="peers" hidden></section></div><div class="sidecol"><div id="screens-row" hidden></div><div id="result-row" hidden></div><div id="outlook-row" hidden></div><div id="guidance-row" hidden></div><section id="fundq" hidden></section><aside id="insights"></aside></div></div><section id="callintel"></section></div></div>')
 
 
 def tab_stocks(M):
@@ -2177,6 +2242,16 @@ table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;borde
 .tdlead{margin:0 0 6px}.tdlead a{color:inherit;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:3px}.tdlead a:hover{text-decoration-color:var(--ac)}
 .tdchip{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line2);padding:10px 12px}.tdchip>div{min-width:0}.tdchip>div>b{display:block;margin-bottom:2px}.pline{flex:0 0 auto;display:block}.tdrd li{display:flex;align-items:center;gap:4px}.tdrd .rdt{flex:1;min-width:0}
 @media(max-width:1000px){.mkstrip{grid-template-columns:1fr 1fr}}@media(max-width:700px){.panel>h2,.subview>h2,.tdhero h1{font-size:22px}.mkc{padding:10px 11px}.mknum{flex-wrap:wrap;gap:2px 7px}.mknum b{font-size:19px}.mkline{height:44px}.tdchips{grid-template-columns:minmax(0,1fr)}}
+/* Stocks: chart first, words in the side column. */
+.chartgrid{align-items:start}.sidecol{min-width:0}.sidecol>*{margin-bottom:10px!important}.sidecol .screensrow{padding:12px}.sidecol .rdbox small{font-size:11px;line-height:1.4}.sidecol .rdbox li{display:grid;grid-template-columns:22px 92px minmax(0,1fr);gap:8px}.sidecol .scrchip{text-align:left;white-space:normal}
+.guidancerow,.outlookrow{flex-wrap:wrap;white-space:normal;overflow:visible;line-height:1.45;padding:10px 12px}.guidancerow>*,.outlookrow>*{flex:0 1 auto;min-width:0}.guidancerow>b,.guidancerow>span{flex-basis:100%}.guidancerow button,.outlookrow button{margin-left:auto}
+#peers{background:var(--panel);border-top:1px solid var(--line2);padding:12px 14px;margin-top:10px}.peerhd{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:6px;font-size:12px}.peerhd b{font-size:14px}.peerrow{display:block}.peerdot{cursor:pointer}.peerdot:hover circle:last-child{fill-opacity:1;stroke:var(--ink)}
+/* Accumulation cards and record. */
+.accbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:12px;margin:4px 0}.accbar .exswitch{display:inline-flex;margin:0}.ackey{display:inline-block;width:0;height:0;border:4px solid transparent;border-bottom:7px solid var(--ac);border-top:0;margin:0 5px 0 0}.ackey.avg{width:16px;border:0;border-top:2px dashed var(--blue);margin:0 5px 3px 10px}.acc .ptcs .newcash{margin:0}
+.arec{background:var(--panel);border-top:1px solid var(--line2);max-width:980px}.arow{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:18px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:center}.arow:last-child{border:0}.ahead{font-size:12px;color:var(--mut);padding:9px 14px}.aname small,.acell small{display:block;font-size:11.5px;color:var(--mut);margin-top:3px}.acell b{font-size:18px}.abar{display:block;position:relative;height:5px;background:var(--line);margin-top:5px}.abar i{display:block;height:100%;background:var(--slate2)}.abar:after{content:"";position:absolute;left:50%;top:-3px;width:1.5px;height:11px;background:var(--ink)}.arec+.desc{margin-top:8px}
+/* MCX expiry calendar, beside the weekday chart. */
+.exduo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:26px}.exduo .exwdwrap{width:100%;margin:0}.exduo>*{min-width:0;margin:0}.xcg{display:grid;gap:4px;padding:10px 12px 12px}.xcg i{font:400 11px var(--sans);color:var(--mut);padding:0 6px}.xcd{background:var(--inset);min-height:46px;padding:5px 6px;min-width:0;font-size:11px}.xcd span{color:var(--mut)}.xcd.past{opacity:.45}.xcd.has{background:var(--raise)}.xcd.has span{color:var(--ink)}.xcd.now{box-shadow:inset 0 0 0 1.5px var(--ac)}.xcd b,.xkey b{display:block;font-weight:600;font-size:11px;line-height:1.3;margin-top:3px;padding-left:7px;border-left:3px solid var(--am);overflow-wrap:break-word}.xcal b.energy{border-color:var(--blue)}.xcal b.metal{border-color:var(--vio)}.xkey{display:flex;gap:12px}.xkey b{margin:0;font-weight:400;color:var(--mut)}
+@media(max-width:900px){.exduo{grid-template-columns:1fr}}@media(max-width:700px){.arow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.aname{grid-column:1/-1}.ahead>div:first-child{display:none}.acell b{font-size:16px}.xcg{padding:8px;gap:3px}.xcd{padding:4px}.xcd b{font-size:10px;padding-left:5px}.xcal .ch{flex-wrap:wrap}}
 """
 
 JS = r"""
@@ -2478,6 +2553,23 @@ const callPanelBase=callPanel;
 callPanel=function(S){const plus=S.call?.analysis?.analysis_profile==='forward_plus_actuals_v1';if(!plus)return callPanelBase(S);const a=S.call.analysis,copy={...S,call:{...S.call,analysis:{...a,analysis_profile:'forward_only_v1'}}};callPanelBase(copy);const panel=document.querySelector('#callintel .actualspanel'),grid=panel?.querySelector('.metricgrid');if(panel&&grid){panel.querySelector('h4').textContent='QUICK ACTUALS & FORWARD WATCHPOINTS';grid.insertAdjacentHTML('afterbegin',(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join(''))}}
 /* ---------- ticker list ---------- */
 /* rank of the open stock among the chosen list (all stocks when it is not on that list) */
+/* The open stock against its business group: every stock is a dot on one line per period, so its place in the group is seen at a glance. */
+function peerStrip(S){const el=document.getElementById('peers'),g=(D.sectors||[]).find(r=>r[2].some(x=>x[0]===cur));el.hidden=!g;if(!g){el.innerHTML='';return}
+ const W=Math.max(300,el.clientWidth-28),sm=W<520,L=sm?104:130,Rr=sm?52:64,H=30,names=['Today','5 days','1 month','3 months'];
+ el.innerHTML=`<div class="peerhd"><b>Against its sector</b><span class="mut">${escH(g[0])} · ${g[2].length} stocks. Each dot is a stock, the tall line is the group average. Click a dot to open it</span></div>`+names.map((nm,p)=>{
+  const v=g[2].filter(x=>x[p+1]!=null).sort((a,b)=>b[p+1]-a[p+1]),me=v.find(x=>x[0]===cur);if(!me||v.length<2)return'';const hi=Math.max(0,v[0][p+1]),lo=Math.min(0,v[v.length-1][p+1]),X=z=>L+8+(z-lo)/((hi-lo)||1)*(W-L-Rr-16),y=H/2;
+  const dot=x=>{const on=x[0]===cur,cx=X(x[p+1]).toFixed(1);return `<a class="stk peerdot" data-s="${escH(x[0])}"><title>${escH(x[0])} ${pc(x[p+1],1)}</title><circle cx="${cx}" cy="${y}" r="9" fill="transparent"/><circle cx="${cx}" cy="${y}" r="${on?6:3.8}" fill="${on?'var(--ac)':'var(--slate2)'}" fill-opacity="${on?1:.6}" stroke="var(--panel)" stroke-width="${on?2:1}"/></a>`};
+  return `<svg class="peerrow" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${nm}: ${cur} ${pc(me[p+1],1)}, number ${v.indexOf(me)+1} of ${v.length}"><text x="0" y="${y+4}" font-size="12" fill="var(--mut)">${nm}</text><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" font-weight="700" fill="${me[p+1]>=0?G:R}">${pc(me[p+1],1)}</text><line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line2)"/><line x1="${X(g[1][p]).toFixed(1)}" x2="${X(g[1][p]).toFixed(1)}" y1="4" y2="${H-4}" stroke="var(--mut)" stroke-width="1.5"/>${v.filter(x=>x!==me).map(dot).join('')}${dot(me)}<text x="${W}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--ink)">${v.indexOf(me)+1} of ${v.length}</text></svg>`}).join('')}
+/* Accumulation: six months of candles, the 50-day average, and delivered shares, with the signal days picked out in both. */
+const ACC=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ACC.unobserve(e.target);const S=ensureStock(e.target.dataset.s);if(S)e.target.querySelector('.ptcc').innerHTML=accChart(S,new Set(e.target.dataset.hits.split(',').map(Number)))}),{rootMargin:'400px'});
+function accChart(S,hits){const n=S.c.length,v0=Math.max(0,n-126),W=380,H=210,L=4,Rr=44,top=8,pb=146,dt=156,db=192,xs=i=>L+3+(i-v0)*(W-L-Rr-6)/Math.max(1,n-1-v0),bw=Math.max(1.4,(W-L-Rr)/(n-v0)*.72),ma=sma(S.c,50);let lo=1e18,hi=-1e18,dm=0,q='';
+ for(let i=v0;i<n;i++){for(const v of [S.h[i],S.l[i],S.c[i]])if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}dm=Math.max(dm,S.dq[i]||0)}if(hi<=0)return'';const pad=(hi-lo)*.09||1;lo-=pad;hi+=pad*.4;const y=v=>top+(hi-v)/(hi-lo)*(pb-top);
+ for(let j=0;j<3;j++){const v=lo+pad+(hi-lo-pad*1.4)*j/2;q+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${W-Rr+5}" y="${(y(v)+3.5).toFixed(1)}" font-size="10" fill="var(--mut)">${v.toFixed(v>=1000?0:1)}</text>`}
+ let d='',pen=false;for(let i=v0;i<n;i++){const x=xs(i).toFixed(1),h=hits.has(i);if(S.o[i]!=null&&S.h[i]!=null&&S.l[i]!=null&&S.c[i]!=null){const col=S.c[i]>=S.o[i]?G:R,a=y(Math.max(S.o[i],S.c[i])),b=y(Math.min(S.o[i],S.c[i]));q+=`<line x1="${x}" x2="${x}" y1="${y(S.h[i]).toFixed(1)}" y2="${y(S.l[i]).toFixed(1)}" stroke="${col}"/><rect x="${(xs(i)-bw/2).toFixed(1)}" y="${a.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,b-a).toFixed(1)}" fill="${col}"/>`}
+  if(h&&S.l[i]!=null){const t=y(S.l[i])+4;q+=`<path d="M${x},${t.toFixed(1)}l3.6,6h-7.2z" fill="var(--ac)"><title>Signal day ${D.dates[i]}</title></path>`}
+  if(S.dq[i]!=null){const k=S.dq[i]/(dm||1)*(db-dt);q+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${(db-k).toFixed(1)}" width="${bw.toFixed(1)}" height="${k.toFixed(1)}" fill="${h?'var(--ac)':'var(--slate)'}" fill-opacity="${h?1:.55}"/>`}
+  if(ma[i]!=null&&ma[i]>=lo&&ma[i]<=hi){d+=(pen?'L':'M')+x+','+y(ma[i]).toFixed(1);pen=true}else pen=false}
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Six months of price and delivered shares with the signal days marked">${q}<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${L}" y="${H-4}" font-size="10" fill="var(--mut)">${D.dates[v0]}</text><text x="${W-Rr}" y="${H-4}" text-anchor="end" font-size="10" fill="var(--mut)">${D.dates[n-1]}</text></svg>`}
 function rankIn(k,r){if(r[0]==null)return '#–';const U=SY.includes(cur)?SY:ALL;let n=0,b=1;for(const s of U){const v=D.stocks[s]?.sm.rel[k][0];if(v!=null){n++;if(v>r[0])b++}}return `#${b}/${n}`}
 function list(){const q=document.getElementById('q').value.trim().toUpperCase(),so=document.getElementById('sort').value;
  const key={az:s=>s,ratio:s=>-(D.stocks[s].sm.ratio??-1e9),px:s=>-(D.stocks[s].sm.px??-1e9),rs:s=>-(D.stocks[s].sm.rel[1][0]??-1e9)}[so];
@@ -2563,7 +2655,7 @@ function draw(){
  const OH=sm?78:98,dl=new Array(n).fill(null);let omax=0;for(let i=1;i<n;i++){if(S.oi[i]!=null&&S.oi[i-1]!=null)dl[i]=S.oi[i]-S.oi[i-1];if(i>=v0)omax=Math.max(omax,S.oi[i]||0)}let [yo,og]=frame(0,omax*1.05||1,OH,'TOTAL SSF OPEN INTEREST · COLOUR = PRICE/OI BEHAVIOUR',fmt);if(omax){for(let i=v0;i<n;i++){const oi=S.oi[i];if(oi==null)continue;const up=i>0&&S.c[i]!=null&&S.c[i-1]!=null&&S.c[i]>=S.c[i-1],od=dl[i],col=od==null?'var(--line2)':od>=0?(up?G:R):(up?'var(--blue)':'var(--am)'),h=OH-18-yo(oi);og+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${yo(oi).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.5,h).toFixed(1)}" fill="${col}"/>`}}else og+=`<text x="${L+4}" y="${OH/2}" fill="var(--mut)" font-size="${fs}" font-family="monospace">not in F&amp;O for this period</text>`;setsvg('oich',OH,og);
  const m=S.sm,last=S.c[n-1],lastOI=S.oi[n-1],dOI=dl[n-1],dOIPct=dOI!=null&&S.oi[n-2]?dOI/S.oi[n-2]*100:null,up=S.c[n-1]>=S.c[n-2],bu=dOI==null?'–':dOI>=0?(up?'Long Buildup':'Cash Selling'):(up?'Cash Buying':'Long Unwind'),buc=dOI==null?'':bu==='Long Buildup'?'g':bu==='Cash Selling'?'r':'';
  const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">${rankIn(k,r)}</i></div>`}).join(''),rbadge=S.result?`<span class="resultmark" title="Upcoming result">${resultLabel(S.result)}</span>`:'';
- screensRow(S);resultRow(S);outlookRow(S);document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><button type="button" class="star${inWL(cur)?' on':''}" data-s="${cur}" aria-pressed="${inWL(cur)}" title="${inWL(cur)?'Remove from watchlist':'Add to watchlist'}">${inWL(cur)?'★':'☆'}</button>${rbadge}<span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div><div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div><div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOIPct)}">${pc(dOIPct)}</b></div><div><span>OI SIGNAL</span><b class="${buc}">${bu}</b></div></div><div class="rsrow">${rs}</div>`;
+ peerStrip(S);screensRow(S);resultRow(S);outlookRow(S);document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><button type="button" class="star${inWL(cur)?' on':''}" data-s="${cur}" aria-pressed="${inWL(cur)}" title="${inWL(cur)?'Remove from watchlist':'Add to watchlist'}">${inWL(cur)?'★':'☆'}</button>${rbadge}<span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div><div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div><div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOIPct)}">${pc(dOIPct)}</b></div><div><span>OI SIGNAL</span><b class="${buc}">${bu}</b></div></div><div class="rsrow">${rs}</div>`;
  const events=[];for(let i=Math.max(1,n-5);i<n;i++){const move=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null,aboveAvg=(S.rat[i]??0)>1,cashbuy=aboveAvg&&move>0&&op<0,cashsell=aboveAvg&&move<0&&op>0;if(cashbuy){events.push({i,kind:'cash',tone:'cashbuy',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if(cashsell){events.push({i,kind:'cashsell',tone:'cashsell',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if((S.rat[i]??0)>=1.5)events.push({i,kind:'del',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(move)}`});if(op!=null&&Math.abs(op)>=3){const pu=move>=0,label=dl[i]>=0?(pu?'Long Buildup':'Cash Selling'):(pu?'Cash Buying':'Long Unwind');events.push({i,kind:'oi',txt:`${label} · ${pc(op)} OI`})}}events.sort((a,b)=>b.i-a.i);let ih='<div class="ititle">Recent activity, 5 sessions</div>';if(S.result)ih+=`<div class="resultbox"><b>UPCOMING RESULT</b>${S.result.date} · ${S.result.status}</div>`;ih+=events.length?events.map(e=>`<div class="ievent${e.tone?' '+e.tone:''}"><span class="idate">${D.dates[e.i].slice(5)}</span><span class="itag ${e.kind}">${e.kind==='del'?'DELIVERY':e.kind==='cash'?'CASH BUYING':e.kind==='cashsell'?'CASH SELLING':'OI'}</span>${e.txt}</div>`).join(''):'<div class="inone">No above-average delivery cash-buying/cash-selling signal, delivery ≥1.5× average, or daily OI move ≥3% in the last 5 sessions.</div>';ih+='<div class="mahere"><div class="ititle">At a moving average</div>'+(S.at&&S.at.length?S.at.map(a=>`<div class="mahit"><b>${a.ma}-DAY MA</b>${a.crossed?'<span class="cross">CROSSED TODAY</span>':''}<br><span class="${a.new?'fresh':''}">${a.above?'above':'below'} by ${Math.abs(a.dist).toFixed(2)}% · ${Math.abs(a.dist/a.sigma).toFixed(2)}σ${a.new?' · new today':''}</span></div>`).join(''):'<div class="inone">Not currently within 0.5σ of an active moving average.</div>')+'</div>';document.getElementById('insights').innerHTML=patternPanels(S)+ih;
  callPanel(S);fundPanel(S);
  guidanceRow(S);
@@ -2594,7 +2686,8 @@ R.querySelectorAll('.ptchip').forEach(b=>b.onclick=()=>{const v=b.closest('.ptvi
  const st=v.querySelector('.ptchip[data-st].on').dataset.st,fo=!!v.querySelector('.ptchip[data-fo].on'),ev=!!v.querySelector('.ptchip[data-ev].on');let n=0;
  v.querySelectorAll('[data-status]').forEach(e=>{e.hidden=!((st==='ALL'||(st==='CONF'?e.dataset.conf==='1':e.dataset.status===st))&&(!fo||e.dataset.fo==='1')&&(!ev||e.dataset.ev==='1'));if(!e.hidden)n++});
  v.querySelector('.ptnone').hidden=n>0});
-R.querySelectorAll('.ptc').forEach(c=>PTC.observe(c));
+R.querySelectorAll('.ptc:not(.acc)').forEach(c=>PTC.observe(c));R.querySelectorAll('.acc').forEach(c=>ACC.observe(c));
+R.querySelectorAll('.accmode').forEach(b=>b.onclick=()=>{const p=b.closest('.panel');p.querySelectorAll('.accmode').forEach(x=>x.classList.toggle('on',x===b));p.querySelectorAll('[data-accview]').forEach(x=>x.hidden=x.dataset.accview!==b.dataset.v)});
 R.querySelectorAll('.ptfbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.subview');v.querySelectorAll('.ptfbtn').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.ptview').forEach(x=>x.hidden=x.dataset.tf!==b.dataset.tf)});
 R.querySelectorAll('.exwd').forEach(c=>{const f=()=>{const d=c.querySelector('.wdsel').value,p=c.querySelector('.wdper').value;c.querySelectorAll('.wdview').forEach(v=>v.hidden=!(v.dataset.wd===d&&v.dataset.wp===p))};c.querySelector('.wdsel').onchange=f;c.querySelector('.wdper').onchange=f});
 R.querySelectorAll('.exrbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.exlayout');v.querySelectorAll('.exrbtn').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.exrange').forEach(x=>x.hidden=x.dataset.xr!==b.dataset.xr)});

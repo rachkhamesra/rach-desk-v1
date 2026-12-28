@@ -209,7 +209,7 @@ def build(history, prices, expiries=None, asof=None, update_status=""):
     price = pd.Series(prices).copy(); price.index = pd.to_datetime(price.index).normalize()
     h["price"] = h.date.map(price); h["weekday"] = h.date.dt.day_name(); h["month_week"] = h.date.dt.day.map(month_week)
     last = h.iloc[-1]; weekday = last.weekday; bucket = month_week(last.date.day)
-    bucket_ranges = {1: "1–8", 2: "9–16", 3: "17–24", 4: "25–MONTH END"}
+    bucket_ranges = {1: "1–8", 2: "9–16", 3: "17–24", 4: "25–month end"}
     same_bucket = h[h.month_week == bucket].copy()
     comparison = (same_bucket.assign(month=same_bucket.date.dt.to_period("M"))
                    .groupby("month").premium_turnover_cr.agg(premium_turnover_cr="mean", count="count").reset_index())
@@ -227,13 +227,10 @@ def build(history, prices, expiries=None, asof=None, update_status=""):
         comments.append(f"Week {bucket} ({bucket_ranges[bucket]}) is averaging ₹{current_bucket:,.0f} cr per session so far, {_change(current_bucket, prior_bucket_avg):+.0f}% versus the average Week {bucket} across the prior {len(prior_bucket)} months.")
     if prev is not None:
         comments.append(f"{pd.Timestamp(now['month'] + '-01'):%B} is running at ₹{now['mean']:,.0f} cr per session ({int(now['count'])} sessions), {_change(now['mean'], prev['mean']):+.0f}% versus {pd.Timestamp(prev['month'] + '-01'):%B}.")
-    ref = pd.Timestamp(asof or last.date).normalize()
+    ref = pd.Timestamp(asof or last.date).normalize(); upcoming = []
     if expiries is not None and len(expiries):
-        upcoming = expiries[(expiries.date >= ref) & (expiries.date <= ref + pd.Timedelta(days=45))].sort_values(["date", "name"])
-        for date, group in upcoming.groupby("date"):
-            days = (pd.Timestamp(date) - ref).days
-            when = "today" if days == 0 else f"in {days}D"
-            comments.append(f"{', '.join(group.name.tolist())} options expiry {when} ({pd.Timestamp(date):%d %b}).")
+        soon = expiries[(expiries.date >= ref) & (expiries.date <= ref + pd.Timedelta(days=45))].sort_values(["date", "name"])
+        upcoming = [(pd.Timestamp(date), group.name.tolist()) for date, group in soon.groupby("date")]
     return {"available": True, "asof": last.date, "latest": float(last.premium_turnover_cr), "weekday": weekday,
             "series": h[["date", "premium_turnover_cr", "roll5", "price"]],
             "comparison": comparison[["date", "premium_turnover_cr", "count"]],
@@ -241,5 +238,5 @@ def build(history, prices, expiries=None, asof=None, update_status=""):
             "comparison_count_label": "MONTHS",
             "comparison_annotation": "VS PRIOR BUCKET AVG",
             "comparison_month_axis": False,
-            "monthly": monthly.tail(24), "commentary": comments, "source": HISTORY_PAGE, "source_label": "MCX HISTORICAL DATA",
+            "monthly": monthly.tail(24), "commentary": comments, "expiries": upcoming, "calendar_from": ref, "source": HISTORY_PAGE, "source_label": "MCX HISTORICAL DATA",
             "price_label": "MCX price", "update_status": update_status}

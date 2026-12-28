@@ -89,7 +89,7 @@ class GuidanceTests(unittest.TestCase):
 
     def test_row_above_chart_hides_without_change_and_opens_evidence(self):
         html = webpage.tab_stocks({})
-        self.assertLess(html.index('id="guidance-row"'), html.index('id="chartbox"'))
+        self.assertLess(html.index('id="chartbox"'), html.index('id="guidance-row"'))
         node = shutil.which("node") or os.environ.get("TEST_NODE")
         self.assertTrue(node, "Set TEST_NODE to run JavaScript interaction checks")
         script = webpage.JS

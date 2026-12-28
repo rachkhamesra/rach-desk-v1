@@ -21,7 +21,7 @@ def test_build_uses_same_weekday_and_monthly_average():
     html = webpage.tab_exchange({"exchange_tracker": out})
     assert "Premium turnover, 5-day average" in html
     assert "3M" in html and "6M" in html and "1YR" in html and "2YR" in html
-    assert f"{out['weekday'].upper()}S · YTD" in html
+    assert f"{out['weekday']}s this year" in html
     assert html.count('class="exgridline"') == 25
     assert html.count('class="exbargrid"') == 10 + 15 * 5          # two main bar charts, plus five weekdays in three windows
     assert html.count('class="wdview"') == 15 and 'class="exsel wdsel"' in html and 'class="exsel wdper"' in html

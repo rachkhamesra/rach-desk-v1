@@ -43,6 +43,35 @@ def appeared_today(flags, cooldown=2, min_days=1):
     return bool(now and now["days"] >= min_days and (not prev or prev["days"] < min_days))
 
 
+RECORD_HORIZONS = (5, 20, 63)
+
+
+def list_entries(flags, cooldown=2, min_days=CASH_MIN_DAYS):
+    """The sessions on which an episode reached `min_days` qualifying days: the close after which the stock would first have appeared on the table."""
+    hits, misses, out = 0, cooldown + 1, []
+    for i, hit in enumerate(flags):
+        if hit:
+            hits = hits + 1 if hits and misses <= cooldown else 1; misses = 0
+            if hits == min_days: out.append(i)
+        elif hits:
+            misses += 1
+            if misses > cooldown: hits = 0
+    return out
+
+
+def signal_record(flags, C, symbols):
+    """What each past listing went on to do: the stock's move over each horizon less the average move of all `symbols` over the same sessions.
+    Returns ({horizon: {n, avg, median, beat}}, {symbol: [count, average after about a month]}); a listing too recent for a horizon is left out of it."""
+    symbols = [s for s in symbols if s in C.columns]; F = C[symbols].ffill(); entries = {s: list_entries(flags[s].tolist()) for s in symbols}; total, each = {}, {}
+    for h in RECORD_HORIZONS:
+        move = (F.shift(-h) / F - 1) * 100; gap = move.sub(move.mean(axis=1), axis=0); vals = []
+        for s in symbols:
+            v = gap[s].iloc[entries[s]].dropna().tolist(); vals += v
+            if h == 20 and v: each[s] = [len(v), float(np.mean(v))]
+        a = np.array(vals); total[h] = dict(n=len(a), avg=float(a.mean()), median=float(np.median(a)), beat=float((a > 0).mean() * 100)) if len(a) else None
+    return total, each
+
+
 def _touches(values, level, tolerance=.02):
     """Count separate visits to the resistance zone, not consecutive days in one visit."""
     inside = values.notna() & (values >= level * (1 - tolerance)) & (values <= level * (1 + tolerance))
@@ -322,7 +351,7 @@ def build(parsed, overrides=None, memberships=None, cache_dir=None):
     qualifies, tracking = split_cash_signals(base, above)
 
     def episode_rows(flags, track=False):
-        rows = []
+        rows = []; record, each = signal_record(flags, C, memberships.get("fo", [])); M.setdefault("cash_record", {})["tracking" if track else "confirmed"] = record
         for s in memberships.get("fo", []):
             state = episode_state(flags[s].tolist(), cooldown=2)
             if not state or state["days"] < CASH_MIN_DAYS: continue
@@ -331,7 +360,7 @@ def build(parsed, overrides=None, memberships=None, cache_dir=None):
             rows.append(dict(sym=s, days=state["days"], cooldown=state["cooldown"], new=appeared_today(flags[s].tolist(), min_days=CASH_MIN_DAYS), signal_date=dates[i],
                              ratio=RAT[s].iloc[i], px1d=ret1[s].iloc[i] * 100, **ma_distance,
                              oi=oi_adj[s].iloc[i], doi=delta, doi_pct=delta / prior_oi * 100 if pd.notna(prior_oi) and prior_oi else np.nan,
-                             close=C[s].iloc[i]))
+                             close=C[s].iloc[i], hits=[int(k) for k in np.flatnonzero(flags[s].to_numpy(dtype=bool))], past=each.get(s)))
         out = pd.DataFrame(rows)
         if len(out): out = out.sort_values(["cooldown", "days", "ratio"], ascending=[True, False, False]).reset_index(drop=True)
         return out
