@@ -1,6 +1,7 @@
 """Static page: tabs, tables and an in-page chart. Everything is inline (no external requests), so it works on GitHub Pages or from a file."""
 import shorts as shorts_mod
 import patterns as patterns_mod
+import technicals
 import sectors as sectors_mod
 import readout as readout_mod
 import html, json, re
@@ -1143,6 +1144,9 @@ def screen_flags(M):
                 g = r["daily"]
                 out[r["sym"]]["pt"].append(dict(tf=tf[0], k=kind, st=r["status"], lines=g["lines"], th=g["touches"], tg=g["target"], br=g["brk"], d=fl_detail(r, kind, X["cfg"].unit),
                                                  cf=bool(r.get("confirmed")), bx=None if pd.isna(r.get("brk_ratio", np.nan)) else round(float(r["brk_ratio"]), 1)))
+    for r in [x for side in ("up", "down") for x in (M.get("technicals") or {}).get(side, [])]:
+        up = r["side"] == "up"
+        add(r["sym"], g="tech", l=f'SHORTLIST · {"BULLISH" if up else "BEARISH"}', t="up" if up else "down", tab="patterns", sub="shortlist", d=f'{SL_LABEL[(r["side"], r["kind"])]}, strength {r["score"]} of 100', ev="NEW" if r["ago"] == 0 else None)
     for c in (M.get("sector_clusters") or []):
         for m in c["members"]:
             others = ", ".join(x["sym"] for x in c["members"] if x["sym"] != m["sym"])
@@ -1490,9 +1494,9 @@ def tab_shorts(M):
     head = '<h2>Short Ideas<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">F&amp;O · PRICE ACTION THAT POINTS TO A POTENTIAL SHORT · THE 200DMA RETEST ALSO COVERS EVERY LIQUID SHARE, WITH AN F&amp;O FILTER</div>'
     if not X:
         return head + '<div class="card rempty">Short ideas need an F&amp;O universe and about 70 sessions of history.</div>'
-    note = ('<div class="expnote"><b>Read with care.</b> These are screens, not recommendations. Each flags F&amp;O stocks whose price action looks weak by a stated rule; none says a stock will fall. '
+    note = ('<p>These are screens, not recommendations. Each flags F&amp;O stocks whose price action looks weak by a stated rule; none says a stock will fall. '
             'The replay column applies the same rule to the sessions this desk holds and shows what the stock did against Nifty over the next 10 sessions: a few hundred sessions, overlapping windows, no costs, one market regime. '
-            'Shorting in a rising market has unlimited loss, and F&amp;O stocks can gap against you on results or news. Not investment advice.</div>')
+            'Shorting in a rising market has unlimited loss, and F&amp;O stocks can gap against you on results or news. Not investment advice.</p>')
     base = X.get("baseline")
     base_txt = (f'For comparison, the average F&amp;O stock moved {base["avg"]:+.1f}% against Nifty over 10 sessions and underperformed {base["hit"]:.0f}% of the time.' if base else "")
 
@@ -1557,7 +1561,7 @@ def tab_shorts(M):
             continue
         body += (f'<div class="subview" data-sub="{k}" hidden><p class="desc">{esc(v["desc"])}</p><div class="msum">{replay_line(v["replay"])} {base_txt}</div>{rows_table(v["rows"])}'
                  + (f'<h3 class="fuh">CHARTS</h3>' + short_cards(list(v["rows"]["sym"]), M, X, lambda sym, k=k: [k]) if len(v["rows"]) else "") + '</div>')
-    return head + f'<div class="hmeta">As of <b>{X["asof"]:%d %b %Y}</b> · {sum(len(v["rows"]) for v in X["screens"].values())} flags across {len(conf)} F&amp;O stocks</div>' + note + body
+    return head + f'<div class="hmeta">As of <b>{X["asof"]:%d %b %Y}</b> · {sum(len(v["rows"]) for v in X["screens"].values())} flags across {len(conf)} F&amp;O stocks</div>' + body + _fold("HOW TO READ THESE SCREENS", note)
 
 
 def tab_credit(M):
@@ -1635,11 +1639,11 @@ def range_svg(r):
 def tab_ranges(M):
     """Range breakouts: the stricter rectangle, with its trade plan and a replay of every past break as a trade against the existing rectangle scan. Experimental."""
     X = M.get("ranges"); RP = M.get("range_replay")
-    head = ('<div class="expnote"><b>New rectangle set-up, shown beside the old one.</b> A horizontal range whose breaking boundary has at least three touches (the other side two), spaced apart, each within 12% of the range height of the level, '
+    head = ('<p>A horizontal range whose breaking boundary has at least three touches (the other side two), spaced apart, each within 12% of the range height of the level, '
             'with the touches alternating between the two sides, the closes crossing the middle at least four times, and no earlier excursion through the boundary. Pure price action: no volume, no delivery. '
             'Each set-up is a trade: entry at the boundary, stop at the middle of the range, the measured-move target, and the prior trend, so a break is read as continuing that trend or reversing it. '
             'The replay below runs every past break as a trade and reports win rate, average win and loss in R (the distance to the stop) and expectancy, beside the same numbers for the old rectangle scan. '
-            'The table is ordered by status, then by that replayed expectancy for breaks of the same timeframe and side (split by continuation or reversal of the prior trend where at least 30 trades were replayed), shown in the last column.</div>')
+            'The table is ordered by status, then by that replayed expectancy for breaks of the same timeframe and side (split by continuation or reversal of the prior trend where at least 30 trades were replayed), shown in the last column.</p>')
 
     def replay():
         if not RP: return '<div class="card rempty">The replay has not been run yet (python range_replay.py).</div>'
@@ -1678,7 +1682,7 @@ def tab_ranges(M):
                 f'({tn.get("weekly", 8)} weeks on the weekly scan). Target: leave at the measured move. A stop at the far side of the range did no better. Replayed over {RP["sessions"]} sessions to {esc(RP["asof"])}; the same scan times and exits for both rules. '
                 'Overlapping trades, one market regime, no costs: a sanity check, not a back-test. The old rectangle finds far fewer breaks, so its rows are noisier.</div></div>')
 
-    if not X: return '<h2>Ranges</h2>' + head + replay() + '<div class="card rempty">No range scan is available in this build.</div>'
+    if not X: return '<h2>Ranges</h2><div class="card rempty">No range scan is available in this build.</div>' + _fold("HOW RANGES ARE DEFINED AND HOW PAST BREAKS DID", head + replay())
     cls_ = {"BREAKOUT": "up", "BREAKDOWN": "down", "AT TOP": "near", "AT BOTTOM": "near"}
     arrow = {"up": "▲", "down": "▼", "flat": "▬", "none": "–"}
 
@@ -1700,7 +1704,7 @@ def tab_ranges(M):
             rows.append(f'<tr data-fo="{int(r["fo"])}" data-status="{r["status"]}"><td class="l">{stk(r["sym"], M)}{fo}</td><td class="l"><span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}</td><td>{prior}</td>'
                         f'<td>{r["bottom"]:,.0f} – {r["top"]:,.0f} <span class="mut">({r["height_pct"]:.0f}%)</span></td><td>{r["nt"]} / {r["nb"]}</td><td>{r["days"]}</td><td>{r["close"]:,.2f}</td><td>{ext}</td>'
                         f'<td>{r["level"]:,.0f}</td><td>{r["mid"]:,.0f}</td><td>{r["target"]:,.0f} <span class="mut">({(r["target"] / r["level"] - 1) * 100:+.0f}%)</span></td>{redge(r)}</tr>')
-            if len(cards) < 30 and r["status"] in ("BREAKOUT", "BREAKDOWN", "AT TOP", "AT BOTTOM"):
+            if len(cards) < 12 and r["status"] in ("BREAKOUT", "BREAKDOWN", "AT TOP", "AT BOTTOM"):
                 cards.append(f'<div class="card shcard" data-fo="{int(r["fo"])}" data-status="{r["status"]}"><div class="shhead"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span>'
                              f'<span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}<span class="mut shdays">PRIOR {prior}</span></div>'
                              f'<div class="shzones">{r["nt"]} touches on top · {r["nb"]} at the bottom · {r["days"]} {unit} · {r["height_pct"]:.0f}% tall · {r["switches"]} side changes · {r["crossings"]} crossings of the middle · '
@@ -1715,15 +1719,94 @@ def tab_ranges(M):
     fobar = (f'<div class="fobar"><span class="mut">SHOW</span><div class="urgrp"><button class="fochip fotoggle on" data-fo="all">ALL · {ntot}</button><button class="fochip fotoggle" data-fo="1">F&amp;O ONLY · {nfo}</button></div></div>')
     panes = "".join(f'<div class="ptview" data-tf="{tf}"{"" if k == 0 else " hidden"}>{tf_block(tf, XX)}</div>' for k, (tf, XX) in enumerate(tfs))
     meta = f'<div class="hmeta">As of <b>{tfs[0][1]["asof"]:%d %b %Y}</b> · ' + " · ".join(f'{tf}: {len(XX["found"])} set-ups among {XX["scanned"]} stocks' for tf, XX in tfs) + '</div>'
-    return head + replay() + meta + tfbar + fobar + panes
+    return meta + tfbar + fobar + panes + _fold("HOW RANGES ARE DEFINED AND HOW PAST BREAKS DID", head + replay())
+
+
+def _fold(summary, html):
+    """Detail kept out of the way: one line that opens."""
+    return f'<details class="ptrules"><summary>{summary}</summary>{html}</details>' if html else ""
+
+
+SL_LABEL = {("up", "weekly"): "Broke out of a weekly triangle", ("up", "daily"): "Broke out of a daily triangle", ("up", "range"): "Broke out of a range", ("up", "close55"): "New 55-day closing high",
+            ("down", "weekly"): "Broke down from a weekly triangle", ("down", "daily"): "Broke down from a daily triangle", ("down", "range"): "Broke down from a range",
+            ("down", "rally"): "Rally in a weak stock"}
+
+
+def tab_shortlist(M):
+    """Bullish and bearish names whose strength and a fresh trigger agree (technicals.py), each with a small chart drawn in the browser, and the record of the rule."""
+    X = M.get("technicals"); RP = M.get("technical_replay") or {}
+    if not X: return '<div class="card rempty">The shortlist needs about a year of price history, so it is not available yet.</div>'
+    G, base = RP.get("groups") or {}, RP.get("baseline") or {}
+
+    def rec(key, cut="all", h="60"): return (((G.get(key) or {}).get(cut) or {}).get(h)) or {}
+
+    def record(side, cut):
+        """One plain line: what past names on this side did over about three months against the average liquid stock."""
+        out = []
+        for key, name in ((("up", "names like these"),) if side == "up" else (("rally", "rallies in weak stocks"), ("breakdown", "breakdowns"))):
+            r = rec(key, cut)
+            if r.get("n", 0) < 15: continue
+            cls = "pup" if r["avg"] > 0 else "pdn"
+            out.append(f'{name} <b class="{cls}">{pc(r["avg"], 1)}</b> <span class="mut">({r["n"]:,} cases)</span>')
+        if not out: return '<span class="mut">Too few past cases to read.</span>' if G else ""
+        s = f'Past record, ~3 months on, against the average stock: {" · ".join(out)}.'
+        d = [rec("breakdown", cut, h) for h in ("20", "60")]
+        return s + (' <b class="warn">Breakdowns here have tended to rebound first: read them as weak, not as shorts.</b>' if side == "down" and any(x.get("n", 0) >= 15 and x["avg"] > 0 for x in d) else "")
+
+    def card(r):
+        up = r["side"] == "up"; ago = "today" if r["ago"] == 0 else f'{r["ago"]} session{"" if r["ago"] == 1 else "s"} ago'
+        return (f'<li class="slrow" data-s="{esc(r["sym"])}" data-fo="{int(r["fo"])}" data-lv="{r["level"]:.2f}" hidden><div class="sltxt"><div><b>{stk(r["sym"], M)}</b>{" <span class=\"fotag\">F&amp;O</span>" if r["fo"] else ""}</div>'
+                f'<div class="slpx">{r["close"]:,.2f} <span class="{"pup" if (r["px1d"] or 0) >= 0 else "pdn"}">{pc(r["px1d"])}</span></div><div class="slwhy {"up" if up else "dn"}">{SL_LABEL[(r["side"], r["kind"])]}</div>'
+                f'<div class="mut">{ago} · strength {r["score"]}</div></div><div class="slchart"></div></li>')
+
+    def column(side, title):
+        rows = X[side]; nfo = sum(r["fo"] for r in rows)
+        body = f'<ol>{"".join(card(r) for r in rows)}</ol><p class="slnone mut" hidden>None today.</p><button type="button" class="slmore" hidden></button>'
+        return (f'<section class="slcol {side}"><h3>{title} <span class="slcount" data-all="{len(rows)}" data-fo="{nfo}">{len(rows)}</span></h3>'
+                f'<p class="slrec" data-rec="all">{record(side, "all")}</p><p class="slrec" data-rec="fo" hidden>{record(side, "fo")}</p>{body}</section>')
+
+    def chips(side):
+        W = [r for r in X["watch"] if r["side"] == side]
+        shape = {"ascending": "triangle", "descending": "triangle", "rectangle": "range"}
+        return " ".join(f'<span class="ptdchip" data-fo="{int(r["fo"])}">{stk(r["sym"], M)} <span class="mut">{r["tf"]} {shape[r["pattern"]]} · {r["level"]:,.0f} ({pc(r["gap"], 1)} away)</span></span>' for r in W[:12])
+
+    wu, wd = chips("up"), chips("down")
+    watch = ('<section class="slwatch"><h3>About to trigger</h3><p class="desc">Not broken yet: strong stocks just under resistance and weak stocks just over support.</p>'
+             + (f'<div class="ptdchips"><b class="pup">STRONG</b> {wu}</div>' if wu else "") + (f'<div class="ptdchips"><b class="pdn">WEAK</b> {wd}</div>' if wd else "") + '</section>') if wu or wd else ""
+
+    def cells(key, cut="all"):
+        out = ""
+        for h in ("20", "60"):
+            r = rec(key, cut, h)
+            out += (f'<td><b class="slv {"up" if r["avg"] > 0 else "dn"}">{pc(r["avg"], 1)}</b></td><td>{r["right"]:.0f}%</td><td class="mut">{r["n"]:,}</td>' if r.get("n", 0) >= 15 else '<td colspan="3" class="mut">too few</td>')
+        return out
+
+    how = ""
+    if G and base:
+        lines = [("Bullish list", "up", "all"), ("&nbsp;&nbsp;of which weekly triangles", "up_weekly", "all"), ("&nbsp;&nbsp;F&amp;O only", "up", "fo"), ("Bearish list", "bear", "all"), ("&nbsp;&nbsp;rallies in weak stocks", "rally", "all"), ("&nbsp;&nbsp;rallies, F&amp;O only", "rally", "fo"),
+                 ("&nbsp;&nbsp;breakdowns", "breakdown", "all"), ("&nbsp;&nbsp;breakdowns, F&amp;O only", "breakdown", "fo"), ("Left out: 55-day closing lows in weak stocks", "lows", "all"), ("Old default: high-delivery breakouts, any stock", "old_up", "all"), ("Old default: high-delivery breakdowns, any stock", "old_down", "all")]
+        halves = [("Bullish list", "up"), ("Bearish list", "bear")]
+        half = "; ".join(f'{n.lower()} {pc(rec(k, "first")["avg"], 1)} then {pc(rec(k, "second")["avg"], 1)}' for n, k in halves if rec(k, "first").get("n") and rec(k, "second").get("n"))
+        how = (table([("", "l"), ("~1 MONTH", ""), ("WENT THE LIST'S WAY", ""), ("CASES", ""), ("~3 MONTHS", ""), ("WENT THE LIST'S WAY", ""), ("CASES", "")],
+                     [f'<tr><td class="l">{n}</td>{cells(k, c)}</tr>' for n, k, c in lines], "cashwatch sltable")
+               + f'<p>Average move against the average liquid stock of the same day. For scale, {base["20"]["above"]:.0f}% of all stocks beat that average over a month and {base["60"]["above"]:.0f}% over three, because a few big winners lift it. '
+                 f'The two halves of the history, over three months: {half}. Measured on {RP["sessions"]} sessions to {esc(RP["asof"])}, including shares since delisted, from the close after the trigger, without costs. '
+                 'The rule was chosen on this same history, cases overlap, and it is one market period, so expect less in future. Not investment advice.</p>')
+    rules = ('<ul><li><b>Strength</b> (0 to 100) ranks each liquid stock on its 12-month return against Nifty, leaving out the last month, and its distance from its 52-week high.</li>'
+             f'<li><b>Bullish:</b> strength {technicals.STRONG} or more, with a first close above every close of the last {technicals.LOOK} sessions or a breakout from a triangle or range.</li>'
+             f'<li><b>Bearish:</b> strength {technicals.WEAK} or less, with either a rally (the same upside breaks, which have tended to fade in weak stocks) or a breakdown from a triangle or range.</li>'
+             f'<li>A trigger stays for {technicals.FRESH} sessions while the price holds beyond the level (dashed on the chart); rallies in weak stocks stay either way. Weekly triangles lead the bullish list and rallies lead the bearish one, then the strongest or weakest names.</li></ul>')
+    nfo = sum(r["fo"] for s in ("up", "down") for r in X[s])
+    bar = (f'<div class="fobar"><span class="mut">SHOW</span><div class="urgrp"><button type="button" class="fochip slfo on" data-fo="all">ALL · {len(X["up"]) + len(X["down"])}</button><button type="button" class="fochip slfo" data-fo="1">F&amp;O ONLY · {nfo}</button></div>'
+           f'<span class="mut slscan">{X["scanned"]:,} liquid stocks ranked</span></div>')
+    return f'<div class="slist">{bar}<div class="slgrid">{column("up", "Bullish")}{column("down", "Bearish")}</div>{watch}{_fold("HOW THE LIST WORKS AND HOW IT HAS DONE", rules + how)}</div>'
 
 
 def tab_patterns(M):
     P = M.get("patterns") or {}
-    head = '<h2>Technicals<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">TRIANGLES AND RECTANGLES FROM SWING HIGHS AND LOWS · BREAKOUT BASES · SHORT IDEAS</div>'
-    note = ('<div class="expnote"><b>Read with care.</b> A rule-based reading of the chart, not a forecast. Patterns are found on adjusted prices, on daily candles and again, with the same rules, on weekly candles, for the top-1,000 shares that trade at least ₹2 crore a day; '
-            'the lines are drawn through swing points by a fixed rule, so another analyst may draw them differently. Many patterns resolve the other way, and a break on thin delivery often fails. On simulated random price paths these same rules still find a pattern in about four paths in ten, so a pattern on its own is weak evidence: read it with the delivery on the break and the stock\'s sector. '
-            'The longest patterns are limited by the price history the desk holds. Each table is headed by a replay of how past fresh breaks of that pattern went, high-delivery breaks first (see its caveats): the results differ a good deal by pattern and timeframe, and some show no edge at all. Not investment advice.</div>')
+    head = '<h2>Technicals</h2>'
+    note = ('<p>A rule-based reading of the chart, not a forecast. Patterns are found on adjusted prices for the top-1,000 shares that trade at least ₹2 crore a day; the lines are drawn through swing points by a fixed rule, so another analyst may draw them differently. '
+            'On simulated random price paths these same rules still find a pattern in about four paths in ten, so a pattern on its own is weak evidence. Not investment advice.</p>')
     cls = {"BREAKOUT": "up", "BREAKDOWN": "down", "SETUP": "near", "AT TOP": "near", "AT BOTTOM": "near", "FORMING": "mut", "IN RANGE": "mut"}
     pretty = {k: t for k, t, _ in patterns_mod.KINDS}
 
@@ -1777,27 +1860,6 @@ def tab_patterns(M):
         return ('<div class="msum ptreplay">' + "".join(blocks) + f'<div class="mut">High delivery means delivered shares on the break session at least 1.25× their own recent average. Replayed over {RP["sessions"]} sessions to {esc(RP["asof"])}. Each break is counted once, at the moment it would have been visible; '
                 'later horizons count only breaks with that much history after them. The average stock is every liquid stock sampled the same way. Overlapping windows, one market regime, no costs: a sanity check, not a forecast.</div></div>') if blocks else ""
 
-    def digest():
-        rows, parts = [], []
-        for tf in ("daily", "weekly"):
-            XX = P.get(tf)
-            if not XX or not XX.get("compared"): continue
-            marked = [r for kind, _, _ in patterns_mod.KINDS for r in XX["found"][kind] if r.get("event")]
-            hi = sum(1 for r in marked if r.get("confirmed"))
-            parts.append(f'{tf.title()}: <b>{XX["changes"]["new"]}</b> new, <b>{XX["changes"]["broke"]}</b> just broke, <b>{hi}</b> of them breaks on high delivery')
-            for kind, title, _ in patterns_mod.KINDS:
-                rows += [(r, tf, title) for r in XX["found"][kind] if r.get("event") and r.get("confirmed")]
-        sh = M.get("shorts"); n_short = sum(int(bool(getattr(r, "new", False)) and bool(getattr(r, "fo", True))) for v in ((sh or {}).get("screens") or {}).values() for r in v["rows"].itertuples())
-        cash = M.get("cash_accumulation"); n_cash = int(cash["new"].sum()) if cash is not None and len(cash) and "new" in cash else 0
-        bases = M.get("breakout_bases"); n_fresh = int((bases["stage"] == "fresh").sum()) if bases is not None and len(bases) else 0
-        if not parts and not n_short and not n_cash: return ""
-        rows.sort(key=lambda x: (x[0]["event"] != "BROKE", x[0].get("edge") is None, -(x[0].get("edge") or 0), -x[0].get("conv", 0)))
-        chips = " ".join(f'<span class="ptdchip">{stk(r["sym"], M)} <span class="mut">{esc(title.title())} · {tf}</span> <span class="ptst {cls.get(r["status"], "mut")}">{"BROKE OUT" if r["status"] == "BREAKOUT" else "BROKE DOWN"} · {r["brk_ratio"]:.1f}× DELIVERY</span></span>' for r, tf, title in rows[:16])
-        more = f' <span class="mut">and {len(rows) - 16} more</span>' if len(rows) > 16 else ""
-        return ('<div class="card ptdigest"><div class="ititle">SINCE THE PREVIOUS SESSION</div>'
-                f'<div>Patterns: {" · ".join(parts) or "no earlier scan to compare with"}. Short Ideas: <b>{n_short}</b> new today. Cash accumulation: <b>{n_cash}</b> new. Breakout bases: <b>{n_fresh}</b> fresh breakouts.</div>'
-                + (f'<div class="ptdchips">{chips}{more}</div>' if rows else '<div class="mut">No fresh break on high delivery since the previous session.</div>') + '<div id="pt-wl" class="ptwl"></div></div>')
-
     def info(r, unit="sessions"):
         if r["kind"] == "rectangle":
             return (f'Range {r["bottom"]:,.0f} to {r["top"]:,.0f} ({r["height_pct"]:.0f}% tall) · {r["touches_flat"]} touches at the top, {r["touches_line"]} at the bottom · {r["days"]} {unit} · '
@@ -1810,20 +1872,19 @@ def tab_patterns(M):
         only = start_on_confirmed(rows)
         if not rows: return '<div class="card rempty">No stock matches these rules today.</div>'
         body = []
-        for i, r in enumerate(rows):
+        for r in rows:
             lvl = f'{r["bottom"]:,.0f} – {r["top"]:,.0f}' if kind == "rectangle" else f'{r["level"]:,.1f}'
             if kind == "rectangle":                              # the nearer side of the range is the trigger
                 dist = min(((r["close"] / r["top"] - 1) * 100, (r["close"] / r["bottom"] - 1) * 100), key=abs)
             else:
                 dist = (r["close"] / r["level"] - 1) * 100
-            body.append(f'<tr data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><td class="mut">{i + 1}</td><td class="l">{stk(r["sym"], M)}{" <span class=\"mut\">F&amp;O</span>" if r["fo"] else ""}</td>'
-                        f'<td class="l"><span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span> {ev_badge(r)} {dv_badge(r)} {regime_badge(M, r["status"])}</td><td>{r["days"]}</td><td>{lvl}</td><td{heat(dist, 8)}>{pc(dist)}</td><td>{r["height_pct"]:.0f}%</td>'
-                        f'<td>{r["touches_flat"]} / {r["touches_line"]}</td><td>{r["target"]:,.0f} <span class="mut">({pc((r["target"] / r["close"] - 1) * 100, 0)})</span></td>'
-                        f'<td{heat(r["rs3m"], 30)}>{pc(r["rs3m"])}</td><td>{"–" if pd.isna(r["ratio"]) else f"{r["ratio"]:.2f}×"}</td><td>{"–" if r["status"] not in ("BREAKOUT", "BREAKDOWN") or pd.isna(r.get("brk_ratio", np.nan)) else f"{r["brk_ratio"]:.2f}×"}</td>{edge_td(r)}<td><b>{r.get("conv", 0)}</b><span class="mut">/5</span></td></tr>')
-        headr = [("#", "mut"), ("STOCK", "l"), ("STATUS", "l"), (unit.upper(), ""), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("HEIGHT", ""), ("TOUCHES", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY NOW ÷ 20D", ""), ("DELIVERY ON THE BREAK", ""), ("REPLAY EDGE · BREAKS", ""), ("SCORE", "")]
+            body.append(f'<tr data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><td class="l">{stk(r["sym"], M)}{" <span class=\"mut\">F&amp;O</span>" if r["fo"] else ""}</td>'
+                        f'<td class="l"><span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span> {ev_badge(r)}</td><td>{lvl}</td><td{heat(dist, 8)}>{pc(dist)}</td><td>{r["target"]:,.0f} <span class="mut">({pc((r["target"] / r["close"] - 1) * 100, 0)})</span></td>'
+                        f'<td{heat(r["rs3m"], 30)}>{pc(r["rs3m"])}</td><td>{"–" if r["status"] not in ("BREAKOUT", "BREAKDOWN") or pd.isna(r.get("brk_ratio", np.nan)) else f"{r["brk_ratio"]:.2f}×"}</td>{edge_td(r)}</tr>')
+        headr = [("STOCK", "l"), ("STATUS", "l"), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY ON THE BREAK", ""), ("REPLAY EDGE · BREAKS", "")]
         return table(headr, body, "cashwatch ptable")
 
-    def cards_for(kind, rows, XX, cap=30):
+    def cards_for(kind, rows, XX, cap=12):
         only = start_on_confirmed(rows)
         out = []; total = len(rows); rows = [r for r in rows if r["status"] not in ("FORMING", "IN RANGE")]            # charts for the actionable ones; the rest stay in the table
         for r in rows[:cap]:
@@ -1832,7 +1893,7 @@ def tab_patterns(M):
             pat = ch["patterns"][kind]; start = max(0, min(a[0] for ln in pat["lines"] for a in (ln["a"], ln["b"])) - 12)
             px1 = r["px1d"]
             out.append(f'<div class="card shcard" data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><div class="shhead"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span><span class="{"pup" if px1 >= 0 else "pdn"}">{pc(px1)}</span>'
-                       f'{ev_badge(r)}{dv_badge(r)}{regime_badge(M, r["status"])}<span class="ptst {cls.get(r["status"], "mut")} shdays">{esc(r["status"])}</span></div><div class="shzones">{info(r, XX["cfg"].unit)}</div>{short_chart(r["sym"], ch, [], start=start, pattern=dict(pat, earlier=earlier_touches(ch, pat, start)[0]))}{earlier_touches(ch, pat, start)[1]}</div>')
+                       f'{ev_badge(r)}{dv_badge(r)}<span class="ptst {cls.get(r["status"], "mut")} shdays">{esc(r["status"])}</span></div><div class="shzones">{info(r, XX["cfg"].unit)}</div>{short_chart(r["sym"], ch, [], start=start, pattern=dict(pat, earlier=earlier_touches(ch, pat, start)[0]))}{earlier_touches(ch, pat, start)[1]}</div>')
         more = (f'<p class="desc">Charts for the {len(out)} stocks that have broken out or are at or near their trigger level; the {total - len(rows)} still forming or sitting mid-range are in the table only.'
                 + (f' Showing the first {cap} of {len(rows)}.' if len(rows) > cap else "") + '</p>')
         legend = ('<div class="shlegend"><i class="shln" style="border-color:#ef5a4d"></i>Resistance <i class="shln" style="border-color:#2fbf71"></i>Support <i class="shln" style="border-color:#ffd17a;border-top-style:dashed"></i>Target '
@@ -1843,16 +1904,15 @@ def tab_patterns(M):
 
     def pane(kind, tf, XX):
         rows = XX["found"][kind]; unit = XX["cfg"].unit
-        statuses = [st for st in ("BREAKOUT", "BREAKDOWN", "AT TOP", "AT BOTTOM", "SETUP", "IN RANGE", "FORMING") if any(r["status"] == st for r in rows)]
         n_conf = sum(1 for r in rows if r.get("confirmed")); on_conf = n_conf > 0
         chips = ('<div class="ptchips">'
                  + (f'<button type="button" class="ptchip{" on" if on_conf else ""}" data-st="CONF">HIGH-DELIVERY BREAKS {n_conf}</button>' if rows else "")
                  + f'<button type="button" class="ptchip{"" if on_conf else " on"}" data-st="ALL">ALL {len(rows)}</button>'
-                 + "".join(f'<button type="button" class="ptchip" data-st="{st}">{st} {sum(1 for r in rows if r["status"] == st)}</button>' for st in statuses)
                  + ('<button type="button" class="ptchip" data-ev="1">NEW / JUST BROKE</button>' if any(r.get("event") for r in rows) else "")
                  + '<button type="button" class="ptchip" data-fo="1">F&amp;O ONLY</button></div>') if rows else ""
-        return (f'<p class="desc">{len(rows)} found among {XX["scanned"]} stocks scanned on {tf} candles. Breaks with high delivery on the break session (at least 1.25× its own recent average) are shown first and are the default view; the other patterns are one click away. Ordered by status (breaks, then setups at the trigger, then the rest), then by the <b>replay edge</b>: how far past breaks of the same pattern, timeframe and direction went their way against Nifty in about a month, less the average stock, from the high-delivery breaks for a high-delivery break (at least 30 replayed, otherwise from all breaks; the small number is how many). Within the same edge, by a 0 to 5 score: a fresh break or a setup near the trigger, delivery at least 1.25× its average, relative strength leaning the pattern\'s way, and the other timeframe agreeing.</p>{replay_html(kind, tf)}{chips}{table_for(kind, rows, unit)}'
-                + (f'<h3 class="fuh">CHARTS</h3>{cards_for(kind, rows, XX)}' if rows else ""))
+        order = '<p>Breaks come first, then setups at the trigger, then the rest. Within each, by the replay edge: how far past breaks of the same kind moved their way against Nifty in about a month, less the average stock (at least 30 replayed; the small number is how many).</p>'
+        return (f'{chips}{table_for(kind, rows, unit)}' + (f'<h3 class="fuh">CHARTS</h3>{cards_for(kind, rows, XX)}' if rows else "")
+                + _fold(f"HOW PAST {tf.upper()} BREAKS DID, AND THE ORDER", order + replay_html(kind, tf)))
 
     subs, views = [], ""
     for i, (kind, title, _) in enumerate(patterns_mod.KINDS if P else []):
@@ -1860,20 +1920,21 @@ def tab_patterns(M):
         have = [(tf, lbl) for tf, lbl in TF if P.get(tf)]
         weekly_note = (f'<li>Weekly candles: the same rules, counted in weeks. A swing point beats {patterns_mod.WEEKLY.k} weeks either side, a flat level\'s first and last touch are at least {patterns_mod.WEEKLY.gap} weeks apart, '
                        f'the pattern is {patterns_mod.WEEKLY.min_bars} to {patterns_mod.WEEKLY.max_bars} weeks old, and a break stays fresh for {patterns_mod.WEEKLY.recent} weeks. Every percentage in the rules is unchanged. The week in progress is the last candle.</li>')
-        rule_html = '<details class="ptrules"><summary>HOW THIS PATTERN IS DEFINED</summary><ul>' + "".join(f'<li>{esc(x)}</li>' for x in rules) + weekly_note + '</ul></details>'
+        rule_html = _fold("HOW THIS PATTERN IS DEFINED", note + '<ul>' + "".join(f'<li>{esc(x)}</li>' for x in rules) + weekly_note + '</ul>')
         tfbar = '<div class="ptfbar">' + "".join(f'<button type="button" class="ptfbtn{" on" if j == 0 else ""}" data-tf="{tf}">{lbl}</button>' for j, (tf, lbl) in enumerate(have)) + '</div>'
         panes = "".join(f'<div class="ptview" data-tf="{tf}"{"" if j == 0 else " hidden"}>{pane(kind, tf, P[tf])}</div>' for j, (tf, _) in enumerate(have))
-        views += f'<div class="subview" data-sub="{kind}"{"" if i == 0 else " hidden"}><p class="desc">{esc(desc)}</p>{rule_html}{tfbar}{panes}</div>'
+        views += f'<div class="subview" data-sub="{kind}"{"" if i == 0 else " hidden"}><p class="desc">{esc(desc)}</p>{tfbar}{panes}{rule_html}</div>'
         subs.append((kind, title))
-    first = not subs
-    subs += [("ranges", "RANGES (NEW)"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")]
-    views += (f'<div class="subview" data-sub="ranges" hidden>{_embed(tab_ranges(M))}</div>')
-    views += (f'<div class="subview" data-sub="bases"{"" if first else " hidden"}><div id="p-bases">{_embed(tab_breakout_bases(M))}</div></div>'
-              f'<div class="subview" data-sub="shorts" hidden>{_embed(tab_shorts(M))}</div>')
+    subs.append(("ranges", "RANGES")); first = not views
+    views += f'<div class="subview" data-sub="ranges"{"" if first else " hidden"}>{_embed(tab_ranges(M))}</div>'
+    gap = "" if P else '<div class="card rempty">Pattern scans need about 120 sessions of history, so the triangle and rectangle views are not available yet.</div>'
     live = P.get("daily") or P.get("weekly")
     meta = f'<div class="hmeta">As of <b>{live["asof"]:%d %b %Y}</b></div>' if live else ""
-    gap = "" if P else '<div class="card rempty">Pattern scans need about 120 sessions of history, so the triangle and rectangle views are not available yet.</div>'
-    return head + meta + regime_banner(M) + (note if P else gap) + digest() + _subtabs(subs) + views
+    return (head + meta + _subtabs([("shortlist", "SHORTLIST"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
+            + f'<div class="subview" data-sub="shortlist">{tab_shortlist(M)}</div>'
+              f'<div class="subview" data-sub="patterns" hidden>{gap}{_subtabs(subs)}{views}</div>'
+              f'<div class="subview" data-sub="bases" hidden><div id="p-bases">{_embed(tab_breakout_bases(M))}</div></div>'
+              f'<div class="subview" data-sub="shorts" hidden>{_embed(tab_shorts(M))}</div>')
 
 
 def tab_calls(M):
@@ -1897,7 +1958,7 @@ def render(M, asof_text):
                   ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
-    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}{" exp" if k in ("alt", "shorts", "patterns") else ""}" data-t="{k}"{" title=\"Experimental\"" if k in ("alt", "shorts", "patterns") else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
+    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}{" exp" if k == "alt" else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
     LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
@@ -1985,6 +2046,10 @@ table.ca td.note{white-space:normal;min-width:340px;max-width:560px;color:#b9b9b
 .rdscore{font:800 22px var(--mono)}.rdlean{font:800 11px var(--sans);letter-spacing:.08em}.rdbox.up .rdscore,.rdbox.up .rdlean,.rdbox li b.up,.tdrd b.up{color:var(--g)}.rdbox.dn .rdscore,.rdbox.dn .rdlean,.rdbox li b.dn,.tdrd b.dn{color:var(--r)}.rdbox.mix .rdscore,.rdbox.mix .rdlean{color:var(--am)}
 .rdsplit{font:11px var(--mono)}.rdbox ul{list-style:none;margin:6px 0 4px;padding:0}.rdbox li{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.55;min-width:0;overflow-wrap:anywhere}.rdbox li b{flex:0 0 22px;font:700 11px var(--mono);text-align:right}
 .rdoff{color:var(--mut)}.rdg{flex:0 0 96px;font:800 8.5px var(--sans);letter-spacing:.08em;color:var(--mut)}.rdbox small{display:block;font-size:10px}
+.slgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.slcol h3,.slwatch h3{margin:0 0 4px;font:800 15px var(--sans)}.slcol.up h3{color:var(--g)}.slcol.down h3{color:var(--r)}.slcount{color:var(--mut);font:700 13px var(--mono);margin-left:4px}.slrec{margin:0 0 8px;font-size:12px;line-height:1.45;color:#b9b9b2;min-height:35px}.slrec .warn{color:#ffd17a;font-weight:600}
+.slcol ol{margin:0;padding:0;list-style:none}.slrow{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.sltxt{flex:1;min-width:0;font-size:12px;line-height:1.5}.sltxt b{font-size:14px}.slpx{font-family:var(--mono);font-size:11px}.slwhy.up{color:#4fd18b}.slwhy.dn{color:#ff7a5c}.slchart{flex:0 0 250px;max-width:52%}.slchart svg{display:block;width:100%;height:auto}
+.sltable b.slv.up{color:var(--g)}.sltable b.slv.dn{color:var(--r)}.sltable{margin-top:12px}@media(max-width:800px){.sltable td.l{white-space:normal;min-width:120px;max-width:140px}.sltable th{white-space:normal}.sltable td,.sltable th{padding-left:5px;padding-right:5px}}
+.slmore{background:none;border:0;border-top:1px solid var(--line);width:100%;text-align:left;cursor:pointer;font:800 10px var(--sans);letter-spacing:.08em;color:#ffd17a;padding:11px 0}.slwatch{margin:22px 0 10px}.slwatch .ptdchips>b{font:800 10px var(--sans);letter-spacing:.08em;margin-right:4px}.slscan{letter-spacing:0;font:11px var(--mono)}.slist .ptrules{margin-top:18px}.ptrules p{max-width:1000px;line-height:1.55;margin:8px 0}@media(max-width:800px){.slgrid{grid-template-columns:minmax(0,1fr)}.slrec{min-height:0}}
 .tdrdgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}.tdrd{background:var(--panel);padding:12px 14px;min-width:0}.tdrd ol{margin:0;padding:0;list-style:none}.tdrd li{padding:6px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.45;min-width:0;overflow-wrap:anywhere}.tdrd li:first-child{border-top:0}.tdrd li b{font:700 12px var(--mono);margin-right:6px}button.tdrdmore{background:none;border:0;cursor:pointer;font:800 10px var(--sans);letter-spacing:.08em;color:#ffd17a;padding:8px 0 0}.tdreadouts .fobar{margin:-4px 0 12px}.scrlab{font:800 10px var(--sans);letter-spacing:.1em}.scrchip{border:1px solid currentColor;background:transparent;font:11px var(--mono);padding:3px 9px;cursor:pointer;color:var(--ink)}.scrchip b{font-weight:800}.scrchip i{font-style:normal;opacity:.85}.scrchip small{opacity:.75}.scrchip.up{color:#4fd18b;background:rgba(79,209,139,.1)}.scrchip.down{color:#ff7a5c;background:rgba(255,122,92,.1)}.scrchip.near{color:#ffd17a;background:rgba(255,209,122,.08)}.scrchip.mut{color:#9a9a94}.scrchip:hover{filter:brightness(1.25)}#screens-row[hidden]{display:none}.btrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 0;border-top:1px solid var(--line);font-size:11px}.btrow:first-of-type{border-top:0}.btrow b{min-width:86px}.btrow svg{margin-left:auto}.btbands{display:flex;justify-content:flex-end}.btlab{display:flex;width:220px;font:9px var(--mono);color:var(--mut)}.btlab span{width:55px;text-align:center}.mgrid.c4{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:700px){.mgrid.c4{grid-template-columns:1fr}}.mgrid{display:grid;gap:10px;margin-bottom:6px}.mgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.mchart{background:var(--panel);padding:9px 9px 7px;min-width:0;margin-bottom:6px}.mtitle{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px;font-size:12px;letter-spacing:.06em}.mtitle b{font:800 12px var(--sans)}.ycbox{position:relative;min-height:150px}.ycbox svg{display:block;width:100%;height:auto}.hctl .seg{font:800 10px var(--sans);letter-spacing:.06em;padding:7px 12px}.ytip{position:absolute;top:4px;background:#0d0d0d;border:1px solid #444;padding:6px 8px;font:10px var(--mono);pointer-events:none;min-width:130px;z-index:2}.msum{font:11px var(--mono);line-height:1.6;color:var(--mut);margin-top:2px}.ylegendrow{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:6px;font-size:11px}@media (max-width:1000px){.mgrid.c3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.mgrid.c3{grid-template-columns:1fr}}.mgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:640px){.mgrid.c2{grid-template-columns:1fr}}.mgrid.c21{grid-template-columns:2fr 1fr}@media (max-width:900px){.mgrid.c21{grid-template-columns:1fr}}.pco{cursor:pointer;color:var(--ink)}.pco:hover{text-decoration:underline}.pup{color:#4fd18b}.pdn{color:#ff7a5c}.ppick{cursor:pointer;color:var(--ink)}.ppick:hover{text-decoration:underline}.pnote{margin:8px 0 0;font-size:11px;line-height:1.5}#pchart{position:relative;min-height:240px}#pchart svg{display:block;max-width:100%}.htipbox{position:absolute;top:8px;background:#0d0d0d;border:1px solid #444;padding:7px 9px;font:11px var(--mono);pointer-events:none;min-width:150px;z-index:2}.expnote code{font:11px var(--mono);color:#ffd17a}.tab.exp{color:#e8b04d;background:rgba(232,169,58,.1);box-shadow:inset 0 -2px rgba(232,169,58,.55)}.tab.exp.on{background:#e8a93a;color:#0a0a0a;box-shadow:none}.expbadge{display:inline-block;margin-left:12px;padding:3px 8px;border:1px solid rgba(232,169,58,.6);background:rgba(232,169,58,.14);color:#ffd17a;font:800 9px var(--sans);letter-spacing:.12em;vertical-align:middle}#p-alt h2{margin-top:16px}.expnote{border-left:3px solid var(--am);background:rgba(232,169,58,.08);padding:9px 12px;margin:0 0 14px;font-size:12px;line-height:1.5;color:#c9c9c2;max-width:1100px}.hmeta{margin:0 0 10px;color:var(--mut);font:11px var(--mono)}.hmeta b{color:var(--ink)}.hcards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:6px}.hcard{background:var(--panel);border-top:3px solid #555;padding:11px 12px;min-width:0}.hcard h4{margin:0 0 4px;font:800 11px var(--sans);letter-spacing:.1em;display:flex;justify-content:space-between}.hcard h4 small{color:var(--mut);font-weight:600;letter-spacing:.04em}.hbig{font:800 26px var(--mono);margin:2px 0}.hsub{color:var(--mut);font-size:11px;margin-bottom:8px;line-height:1.35}.hrow{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);font:11px var(--mono)}.hrow span{color:var(--mut);font-family:var(--sans)}.hhot{color:#ff7a5c}.hcool{color:#6db0ff}.hflat{color:var(--mut)}.hctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:11px}.hctl select{background:#101010;color:var(--ink);border:1px solid #444;padding:7px 8px;font:600 12px var(--mono)}.hctl .seg.on{background:#f4f4f0;color:#0a0a0a}.hchartcard{padding:8px}#hchart{position:relative;min-height:240px}#hchart svg{display:block;max-width:100%}#htip{position:absolute;top:8px;background:#0d0d0d;border:1px solid #444;padding:7px 9px;font:11px var(--mono);pointer-events:none;min-width:150px;z-index:2}#hlegend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:6px 4px 2px;font-size:11px}.hleg{background:none;border:0;color:var(--ink);cursor:pointer;font:700 12px var(--mono);display:inline-flex;gap:6px;align-items:center;padding:2px 4px}.hleg i{display:inline-block;width:16px;height:3px}.hleg.off{opacity:.35;text-decoration:line-through}.hsumbox{background:var(--panel);border-left:3px solid #ff7a3d;padding:10px 12px;margin-top:8px;font-size:12px;line-height:1.6}.hverdict{font:800 15px var(--sans);margin:4px 0 6px}.hgrid th,.hgrid td{padding:5px 4px;font-size:11px}.hgrid td.hc{text-align:center;min-width:34px;font:600 10px var(--mono)}.hgrid tr.hfirst td{border-top:2px solid #333}.hpick{cursor:pointer;color:var(--ink);text-decoration:none}.hpick:hover{text-decoration:underline}@media (max-width:900px){.hcards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:480px){.hcards{grid-template-columns:1fr}}.resultrow{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;border-left:3px solid var(--am);background:rgba(232,169,58,.14);padding:8px 10px;margin-bottom:8px;font-size:12px;white-space:nowrap;overflow-x:auto}.resultrow>*{flex:0 0 auto}.resultrow.soon{background:rgba(232,169,58,.26)}.resultrow b{color:#ffd17a}.resultrow small{color:var(--mut)}.resultrow a{color:#ffd17a;margin-left:auto}#result-row[hidden]{display:none}.urbar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 12px}.urgrp{display:flex;border:1px solid #444}.urchip{border:0;background:#111;color:var(--mut);padding:8px 12px;font:800 10px var(--sans);letter-spacing:.06em;cursor:pointer}.urchip.on{background:#f4f4f0;color:#090909}.urchip:focus-visible{outline:2px solid var(--am);outline-offset:2px}#ur-q{background:#101010;color:var(--ink);border:1px solid #444;padding:8px 10px;font:600 12px var(--mono);min-width:200px}.rname{font:10px var(--sans);margin-top:2px;white-space:normal}.soonc{color:#ffd17a;font-weight:700}.urtable tr[hidden]{display:none}.fuh{margin:22px 0 8px;font:800 10px var(--sans);letter-spacing:.1em;color:var(--mut)}#fu-summary tr.mut td{color:var(--mut)}.star{background:none;border:0;color:var(--mut);font-size:20px;line-height:1;cursor:pointer;padding:0 4px}.star.on,.wlmark{color:#ffd17a;font-style:normal}.star:focus-visible,.wlx:focus-visible,#wlonly:focus-visible{outline:2px solid var(--am);outline-offset:2px}#wlonly{flex:0 0 auto;padding:6px 11px;font-size:14px;line-height:1}#wlonly.on{background:#f4f4f0;color:#0a0a0a}.wlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}.wlbar input{background:#101010;color:var(--ink);border:1px solid #444;padding:8px 10px;font:600 12px var(--mono);text-transform:uppercase}.wlx{background:none;border:0;color:var(--mut);cursor:pointer;padding:4px 8px}.wlx:hover{color:var(--r)}.callhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:var(--panel);border-top:3px solid #f4f4f0;padding:12px 14px;margin-bottom:8px}.callhead h3{margin:0;font-size:16px;letter-spacing:.04em}.callhead a{color:#ffd17a;font:11px var(--mono)}.callmeta{color:var(--mut);font:10px var(--mono);margin-top:3px}.callpanels{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:8px}.callsection{background:var(--panel);border-top:3px solid #444;padding:12px;min-width:0}.callsection.outlookpanel{border-color:var(--g)}.callsection.focuspanel{border-color:var(--am)}.callsection.actualspanel{border-color:#5aa9ff}.callsection h4{margin:0 0 9px;font:800 10px var(--sans);letter-spacing:.1em;color:var(--mut)}.outlook{padding:9px 10px;margin-bottom:7px;background:#191919;border-left:3px solid #777;font-size:12px;line-height:1.45}.outlook.positive{border-color:var(--g)}.outlook.cautious,.outlook.negative{border-color:var(--r)}.outlook b{display:block;margin-bottom:2px}.evidence{display:block;color:#9d9d96;font:10px var(--mono);margin-top:4px}.focus{display:grid;grid-template-columns:1fr auto;gap:9px;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px}.focus small{display:block;color:var(--mut);margin-top:2px}.qcount{font:700 11px var(--mono);color:#ffd17a}.metricgrid{display:grid;grid-template-columns:1fr;gap:7px}.metric{background:#191919;padding:8px 9px;font-size:11px;line-height:1.4}.metric b{display:block;color:var(--mut);font:800 9px var(--sans);letter-spacing:.07em;margin-bottom:2px}.congrats{display:flex;gap:16px;align-items:baseline;padding:10px;background:rgba(232,169,58,.1);margin-top:12px}.congrats strong{font:700 24px var(--mono);color:#ffd17a}.congrats span{font-size:11px;color:var(--mut)}.callnone{background:var(--panel);border-top:3px solid #444;padding:12px;color:var(--mut);font-size:12px}.sidecol{align-self:start;min-width:0;display:flex;flex-direction:column;gap:10px}.sidecol #insights{align-self:stretch}#fundq{background:var(--panel);border-top:3px solid #5aa9ff;padding:8px 8px 6px}.fqhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;font-size:10px;letter-spacing:1px}.fqhead b{font-weight:600}.fqhead span{color:var(--mut);letter-spacing:.3px;cursor:help}.fqgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fqc{background:#0f0f0f;padding:4px 5px 1px;min-width:0}.fqc svg{display:block;width:100%;height:auto;touch-action:manipulation}.fqt{display:flex;justify-content:space-between;gap:4px;font-size:9.5px;letter-spacing:.4px;line-height:1.35;min-height:13px}.fqt .fqn{color:var(--mut)}.fqt .fqv{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fqt b{font-weight:600}.fqc .fb{transition:opacity .1s}.fqnone{color:var(--mut);font-size:10px;display:flex;align-items:center;min-height:70px;line-height:1.35}.fqnote{font-size:9.5px;color:var(--mut);margin-top:5px;line-height:1.35}.aicaveat{margin-top:8px;color:#666;font-size:10px}
 .calllibmeta{display:flex;flex-direction:column;margin:12px 0}.calllibmeta span{font:800 9px var(--sans);letter-spacing:.1em;color:var(--mut)}.calllibmeta b{font:700 15px var(--mono)}.calllibrary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.callcard{background:var(--panel);border-top:3px solid #f4f4f0;padding:13px;min-width:0}.callcardhead{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;padding-bottom:11px;border-bottom:1px solid var(--line)}.callcardhead h3{margin:0 0 2px;font-size:18px}.callcardhead>div>div{color:var(--mut);font:10px var(--mono)}.callscore{display:flex;gap:7px;align-items:center;text-align:right}.callscore strong{font:800 23px var(--mono);color:#ffd17a}.callscore span{font:800 8px var(--sans);letter-spacing:.07em;color:var(--mut)}.callcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.callcard h4{margin:13px 0 5px;font:800 9px var(--sans);letter-spacing:.1em;color:var(--mut)}.callcard ol,.callcard ul{margin:0;padding-left:20px}.callcard li{position:relative;padding:6px 0 7px 2px;border-bottom:1px solid var(--line);font-size:11px;line-height:1.4}.callcard li b{display:block;font-size:11px;margin-bottom:1px}.callcard .concerns li{padding-right:28px}.callcard .concerns li span{position:absolute;right:0;top:7px;color:#ffd17a;font:700 10px var(--mono)}.takeaways{border-top:2px solid #333;margin-top:8px}.takeaways ul{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;list-style:none;padding:0}.callsource{display:inline-block;margin-top:10px;color:#ffd17a;font:800 9px var(--sans);letter-spacing:.08em}
 .calllibrary{display:flex;flex-direction:column;gap:10px}.callrow{background:var(--panel);border-top:3px solid #f4f4f0;padding:10px 12px;min-width:0}.callrowhead{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:7px}.callrowhead h3{display:inline;margin:0 9px 0 0;font-size:16px}.callrowhead span{color:var(--mut);font:9px var(--mono)}.callrowhead a{color:#ffd17a;font:800 9px var(--sans)}.callrowgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}.callrowgrid>section{min-width:0;padding:10px 13px;border-left:1px solid var(--line)}.callrowgrid>section:first-child{border-left:0;padding-left:0}.callrowgrid h4{margin:0 0 6px;font:800 9px var(--sans);letter-spacing:.1em;color:var(--mut)}.callrowgrid ul{list-style:none;margin:0;padding:0}.callrowgrid li{padding:5px 0;border-bottom:1px solid var(--line);font-size:10px;line-height:1.35}.callrowgrid li:last-child{border-bottom:0}.callrowgrid li b,.callrowgrid li span{display:block}.callrowgrid li span{color:#b4b4ad;margin-top:1px}.callrowgrid .shift.upgrade,.callrowgrid .shift.increase,.callrowgrid .shift.improvement{border-left:3px solid var(--g);padding-left:7px}.callrowgrid .shift.reduction,.callrowgrid .shift.downgrade{border-left:3px solid var(--r);padding-left:7px}.callchart{display:block;width:100%;height:auto;background:#111}.callchartline{fill:none;stroke-linejoin:round;stroke-linecap:round}.callchartline.price{stroke:#f4f4f0;stroke-width:2}.callchartline.ma50{stroke:#f5a623}.callchartline.ma100{stroke:#b58cff}.callchartline.ma200{stroke:#ffd84d}.callchartlegend{color:var(--mut);font:8px var(--mono);margin-top:4px}.callchartlegend i{display:inline-block;width:10px;border-top:2px solid #f4f4f0;margin:0 3px 2px 6px}.callchartlegend i:first-child{margin-left:0}.callchartlegend i.m50{border-color:#f5a623}.callchartlegend i.m100{border-color:#b58cff}.callchartlegend i.m200{border-color:#ffd84d}.callchartempty{height:115px;display:grid;place-items:center;background:#111;color:var(--mut);font:10px var(--mono)}
@@ -2060,8 +2125,8 @@ function rdBox(r){if(!r)return'';const sg=v=>v>0?'+'+v:v<0?'\u2212'+(-v):'0',cls
  `<ul>${r.why.map(w=>`<li${w[3]?'':' class="rdoff"'}><b class="${w[3]?(w[0]>0?'up':w[0]<0?'dn':''):''}">${w[0]&&w[3]?sg(w[0]):'·'}</b><span class="rdg">${RDG[w[1]]||''}</span>${escH(w[2])}</li>`).join('')}</ul><small class="mut">A tally of what the page's screens say about this stock today. Each kind of evidence counts once (short screens up to two); greyed lines are listed but not added. Not a forecast.</small></div>`}
 function screensRow(S){const row=document.getElementById('screens-row');row.hidden=true;row.innerHTML='';const f=S.fl||[];if(!f.length&&!S.rd)return;row.hidden=false;row.className='screensrow';
  row.innerHTML=rdBox(S.rd)+(f.length?'<span class="mut scrlab">FLAGGED IN</span>':'')+f.map(x=>`<button type="button" class="scrchip ${x.t}" data-goto-tab="${x.tab}" data-goto-sub="${x.sub||''}" data-goto-sub2="${x.sub2||''}" data-goto-tf="${x.tf||''}" title="${escH(x.d||'')} · open this screen"><b>${escH(x.l)}</b>${x.st?` <i>${escH(x.st)}</i>`:''}${x.d&&!x.st?` <small>${escH(x.d)}</small>`:''}</button>`).join('')}
-function gotoScreen(tab,sub,tf,sub2){const tb=document.querySelector('.tab[data-t="'+tab+'"]');if(!tb)return;tb.click();const p=document.getElementById('p-'+tab);if(sub){const sb=p.querySelector('.subtab[data-sub="'+sub+'"]');if(sb)sb.click()}
- const cur=p.querySelector(':scope > .subview:not([hidden])');                       /* the visible screen of this tab, not a nested one */
+function gotoScreen(tab,sub,tf,sub2){const tb=document.querySelector('.tab[data-t="'+tab+'"]');if(!tb)return;tb.click();const p=document.getElementById('p-'+tab);let host=p;if(sub){const sb=p.querySelector('.subtab[data-sub="'+sub+'"]');if(sb){const up=sb.closest('.subview'),ub=up&&p.querySelector(':scope > .subtabs .subtab[data-sub="'+up.dataset.sub+'"]');if(ub)ub.click();sb.click();host=sb.closest('.subtabs').parentElement}}
+ const cur=host.querySelector(':scope > .subview:not([hidden])');                       /* the visible screen of this tab, not a nested one */
  if(tf&&cur){const fb=cur.querySelector('.ptfbtn[data-tf="'+tf+'"]');if(fb)fb.click()}
  if(sub2&&cur){const sb2=cur.querySelector('.subtab[data-sub="'+sub2+'"]');if(sb2)sb2.click()}window.scrollTo(0,0)}
 function resultRow(S){const row=document.getElementById('result-row'),r=S.result;row.hidden=true;row.innerHTML='';row.className='';if(!r)return;const n=daysTo(r.date);if(n<0)return;
@@ -2426,7 +2491,22 @@ function rdApply(sec,expand){if(!sec)return;let fo=false;try{fo=localStorage.get
 document.addEventListener('click',e=>{const b=e.target.closest('.tdreadouts .rdfo');if(b){try{localStorage.setItem('desk-rd-fo',b.dataset.fo==='1'?'1':'0')}catch(x){}rdApply(b.closest('.tdreadouts'));return}
  const m=e.target.closest('.tdreadouts button.tdrdmore');if(m)rdApply(m.closest('.tdreadouts'),m.closest('.tdrd'))});
 function renderToday(){rdApply(document.querySelector('.tdreadouts'));document.querySelectorAll('.tdfocus[data-s]').forEach(el=>{const S=ensureStock(el.dataset.s),p=(D.stocks[el.dataset.s].pt||[]).find(x=>x.k===el.dataset.k&&x.tf===el.dataset.tf&&x.st===el.dataset.st);if(S&&p)el.querySelector('.tdchart').innerHTML=patChart(S,p)})}
-const LAZY_INIT={calls:()=>renderUpcoming(),patterns:()=>{wlDigest();applyBaseFilters()}};
+const SL_CAP=8;
+function slChart(S,lv){const n=S.c.length,from=Math.max(0,n-90),W=250,H=92,L=2,Rr=2,T=4,Bt=4;let lo=1e18,hi=-1e18;const ma=[];
+ for(let i=from;i<n;i++){if(S.h[i]!=null)hi=Math.max(hi,S.h[i]);if(S.l[i]!=null)lo=Math.min(lo,S.l[i]);let s=0,m=0;for(let j=Math.max(0,i-49);j<=i;j++)if(S.c[j]!=null){s+=S.c[j];m++}ma.push(m>=50?s/m:null)}
+ if(hi<=lo)return'';const pad=(hi-lo)*.05;lo-=pad;hi+=pad;const st=(W-L-Rr)/(n-from),x=i=>L+(i-from+.5)*st,y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bt),bw=Math.max(1,st*.62);let g='';
+ if(lv>lo&&lv<hi)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(lv).toFixed(1)}" y2="${y(lv).toFixed(1)}" stroke="#ffd17a" stroke-dasharray="4 3"/>`;
+ for(let i=from;i<n;i++){const o=S.o[i],h=S.h[i],l=S.l[i],c=S.c[i];if(o==null||h==null||l==null||c==null)continue;const col=c>=o?G:R;g+=`<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(h).toFixed(1)}" y2="${y(l).toFixed(1)}" stroke="${col}" stroke-width=".8"/><rect x="${(x(i)-bw/2).toFixed(1)}" y="${y(Math.max(o,c)).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.8,Math.abs(y(o)-y(c))).toFixed(1)}" fill="${col}"/>`}
+ const pts=ma.map((v,k)=>v!=null&&v>lo&&v<hi?x(from+k).toFixed(1)+','+y(v).toFixed(1):null).filter(Boolean);if(pts.length>1)g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#e8a93a" stroke-width="1.1"/>`;
+ return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Last ${n-from} sessions, the 50-day average and the trigger level">${g}</svg>`}
+function slApply(expand){const root=document.querySelector('.slist');if(!root)return;let fo=false;try{fo=localStorage.getItem('desk-sl-fo')==='1'}catch(e){}
+ root.querySelectorAll('.slfo').forEach(b=>b.classList.toggle('on',(b.dataset.fo==='1')===fo));root.querySelectorAll('.slrec').forEach(e=>e.hidden=(e.dataset.rec==='fo')!==fo);
+ root.querySelectorAll('.ptdchip').forEach(e=>e.hidden=fo&&e.dataset.fo!=='1');root.querySelectorAll('.slwatch .ptdchips').forEach(e=>e.hidden=!e.querySelector('.ptdchip:not([hidden])'));{const w=root.querySelector('.slwatch');if(w)w.hidden=!w.querySelector('.ptdchips:not([hidden])')}
+ root.querySelectorAll('.slcol').forEach(box=>{if(expand===box){if(box.dataset.open)delete box.dataset.open;else box.dataset.open='1'}const open=!!box.dataset.open,rows=[...box.querySelectorAll('.slrow')],keep=rows.filter(r=>!fo||r.dataset.fo==='1');
+  rows.forEach(r=>r.hidden=true);keep.forEach((r,i)=>{r.hidden=!open&&i>=SL_CAP;const c=r.querySelector('.slchart');if(!r.hidden&&!c.firstChild){const S=ensureStock(r.dataset.s);if(S&&S.c)c.innerHTML=slChart(S,+r.dataset.lv)}});
+  box.querySelector('.slcount').textContent=keep.length;box.querySelector('.slnone').hidden=keep.length>0;const m=box.querySelector('.slmore');m.hidden=keep.length<=SL_CAP;m.textContent=open?'SHOW FEWER':'SHOW ALL '+keep.length})}
+document.addEventListener('click',e=>{const b=e.target.closest('.slfo');if(b){try{localStorage.setItem('desk-sl-fo',b.dataset.fo==='1'?'1':'0')}catch(x){}slApply();return}const m=e.target.closest('.slmore');if(m)slApply(m.closest('.slcol'))});
+const LAZY_INIT={calls:()=>renderUpcoming(),patterns:()=>{slApply();applyBaseFilters()}};
 function ensurePanel(k){const p=document.getElementById('p-'+k);if(!p||!p.dataset.lazy)return;const t=document.getElementById('lazy-'+k);
  p.innerHTML=t.textContent.replace(/<\\\/script/g,'</script').replace(/<\\!--/g,'<!--');delete p.dataset.lazy;bindPanel(p);if(LAZY_INIT[k])LAZY_INIT[k]()}
 bindPanel(document);renderWatch();renderHeat();renderPower();list();draw();renderToday();renderVisit();if(D.stocks[h0])tab('stocks');

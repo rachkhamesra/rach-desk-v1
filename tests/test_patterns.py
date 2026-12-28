@@ -85,7 +85,7 @@ def test_build_scans_the_universe_and_charts_each_find():
 def test_the_tab_has_three_subtabs_with_rules_filters_tables_and_charts():
     M = world(); M["patterns"] = P.build(M); M["results"] = []
     html = webpage.tab_patterns(M)
-    for t in ("ASCENDING TRIANGLE", "DESCENDING TRIANGLE", "RECTANGLE", "EXPERIMENTAL", "HOW THIS PATTERN IS DEFINED"): assert t in html
+    for t in ("ASCENDING TRIANGLE", "DESCENDING TRIANGLE", "RECTANGLE", "SHORTLIST", "ALL PATTERNS", "HOW THIS PATTERN IS DEFINED"): assert t in html
     assert html.count('data-sub="ascending"') == 2 and html.count('data-sub="bases"') == 2 and html.count('data-sub="shorts"') == 2 and html.count("<svg") >= 3
     assert "BREAKOUT BASES" in html and "SHORT IDEAS" in html and 'id="p-bases"' in html          # the two former tabs now live here, with the base scanner's id kept for its filters and 'class="ptchip' in html and 'data-fo="1"' in html and "TARGET" in html
     assert "need about 120 sessions" in webpage.tab_patterns({"patterns": None})
@@ -219,11 +219,12 @@ def fake_replay(n=40, avg=3.2, base=0.4):
                 groups={"daily|ascending|BREAKOUT": grp(n, avg), "weekly|ascending|BREAKOUT": grp(6, 1.0), "daily|rectangle|BREAKOUT": grp(30, -1.0), "daily|rectangle|BREAKDOWN": grp(20, -2.5)})
 
 
-def test_the_tab_shows_a_digest_badges_a_score_column_and_the_replay():
+def test_the_pattern_tables_come_first_and_the_replay_is_folded_below():
     M = world(); M["patterns"] = P.build(M); M["results"] = []; M["pattern_replay"] = fake_replay()
     html = webpage.tab_patterns(M)
-    assert "SINCE THE PREVIOUS SESSION" in html and 'id="pt-wl"' in html and "Short Ideas:" in html
-    assert "SCORE" in html and 'data-ev="' in html
+    assert "SINCE THE PREVIOUS SESSION" not in html and 'data-ev="' in html                      # Today carries what is new; the tables keep the filter
+    assert html.count("<th") and "TOUCHES</th>" not in html and "REPLAY EDGE" in html
+    assert html.index("HOW PAST DAILY BREAKS DID") > html.index('data-sub="ascending">')          # the replay is folded under the list, not in front of it
     assert "Replay · past daily breakouts on high delivery" in html and "HIGH-DELIVERY BREAKS" in html and "ALL BREAKS" in html
     assert "~1 month" in html and "~2 months" in html and "~3 months" in html                                                    # three horizons
     assert "+5.1%" in html and "+3.0%" in html and "67%" in html                                                                  # the high-delivery breaks lead: average, median, share that went up
