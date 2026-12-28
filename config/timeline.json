@@ -1,5 +1,5 @@
 {
- "covered_pr": 133,
+ "covered_pr": 134,
  "phases": [
   {
    "key": "foundation",
@@ -1210,6 +1210,18 @@
    "title": "Built for the phone",
    "what": "On phones the tabs are a bar at the bottom, with the less-used ones behind More, and Today is a list of sections that open on a tap. The summary line's links open the section they point to.",
    "insight": "On a test page with simulated prices, Today at phone width went from 6,055 to 1,365 pixels tall before anything is opened."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    134
+   ],
+   "kind": "removed",
+   "tab": "Today, Stocks",
+   "title": "Accumulation no longer adds to the readout score",
+   "what": "Confirmed cash accumulation used to add one point to a stock's readout. It is still listed as a reason, greyed out, but no longer counts.",
+   "insight": "Past listings trailed the average F&O stock: by 0.2% after a week, 0.6% after a month (875 cases, 45% beat it) and 0.7% after three months."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
