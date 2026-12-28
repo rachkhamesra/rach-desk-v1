@@ -4,6 +4,11 @@ name: Replays
 # config/pattern_replay.json and config/range_replay.json to the branch replay-results, to be merged through a pull request.
 on:
   workflow_dispatch:
+    inputs:
+      study:
+        description: run only the technical-signal study
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -42,13 +47,19 @@ jobs:
             data/nse_share_price.csv
           key: desk-data-replay-${{ github.run_id }}
           restore-keys: desk-data-
+      - name: Technical signals
+        run: python technical_replay.py
+        env: { PYTHONUNBUFFERED: "1" }
       - name: Pattern replay
+        if: ${{ !inputs.study }}
         run: python pattern_replay.py
         env: { PYTHONUNBUFFERED: "1" }
       - name: Range replay
+        if: ${{ !inputs.study }}
         run: python range_replay.py
         env: { PYTHONUNBUFFERED: "1" }
       - name: Commit the results
+        if: ${{ !inputs.study }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
