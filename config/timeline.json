@@ -1,5 +1,5 @@
 {
- "covered_pr": 122,
+ "covered_pr": 123,
  "phases": [
   {
    "key": "foundation",
@@ -945,6 +945,18 @@
    "title": "Quarterly results charts down to ₹25,000 crore",
    "what": "The quarterly results panel now also covers the 73 companies between ₹25,000 and ₹50,000 crore market cap that are not F&O stocks, such as Sundaram Finance, HDB Financial, Emcure, KPR Mill and IRCTC. 332 stocks now have it.",
    "insight": "StockScans listed 113 companies in that band; 33 were already F&O stocks, six are REITs or InvITs (left out) and Encube Ethicals has no quarterly results on StockScans. Ten are lenders or insurers and show ROE instead of EBITDA."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Technicals",
+   "prs": [
+    123
+   ],
+   "title": "Technicals rebuilt around a tested bullish and bearish shortlist",
+   "what": "Technicals now opens on a shortlist: strong stocks with a fresh upside break, and weak stocks that are rallying or breaking down, each with a small chart. The triangle, rectangle and range lists moved under All Patterns with 8 columns instead of 14 and at most 12 charts each. The note, digest and Nifty banner at the top were removed, and the replay tables are folded under the lists.",
+   "insight": "Thirteen signals were replayed over 735 sessions, delisted shares included. Two were enough: 12-month strength and closeness to the 52-week high. Three months on, bullish names beat the average stock by 2.4% (the old default list: 1.0%) and bearish names lagged by 3.4% (old: 1.9%), in both halves of the history. Only half the bullish names beat the average; the gain comes from the bigger winners. Breakdowns in weak F&O stocks tended to rebound in the first month, and the page says so."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
