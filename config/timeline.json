@@ -1,5 +1,5 @@
 {
- "covered_pr": 134,
+ "covered_pr": 135,
  "phases": [
   {
    "key": "foundation",
@@ -1222,6 +1222,42 @@
    "title": "Accumulation no longer adds to the readout score",
    "what": "Confirmed cash accumulation used to add one point to a stock's readout. It is still listed as a reason, greyed out, but no longer counts.",
    "insight": "Past listings trailed the average F&O stock: by 0.2% after a week, 0.6% after a month (875 cases, 45% beat it) and 0.7% after three months."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    135
+   ],
+   "kind": "improved",
+   "tab": "Today",
+   "title": "Sector map drawn to size",
+   "what": "Bigger groups by market value now get bigger tiles, and every name shows in full. A line below names the three strongest and weakest groups.",
+   "insight": "The old map gave every group the same tile, so a small group's move looked as important as a large one's. The smallest groups are drawn larger than their true share so their names can be read."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    135
+   ],
+   "kind": "improved",
+   "tab": "Stocks",
+   "title": "Chart settings behind one button",
+   "what": "Moving averages, the delivery threshold and the order of the search list moved into Chart settings. Search, the stock list and the time ranges stay in view.",
+   "insight": "On a phone those controls took two extra rows above the chart."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    135
+   ],
+   "kind": "improved",
+   "tab": "All tabs",
+   "title": "One top, one label style",
+   "what": "Every tab opens with a title, one line and one row of buttons. Tags such as results dates and Active share one quiet outline, and only something new is filled in. On phones the temperature tables on Alternatives turn sideways, with a column per region.",
+   "insight": "The tags came in several colours and competed with the stock names; the season tables ran off the side of a phone."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

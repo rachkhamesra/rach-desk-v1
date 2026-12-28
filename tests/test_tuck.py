@@ -14,3 +14,14 @@ def test_short_lines_stay_and_cautions_keep_their_label():
     assert webpage.tuck(short) == short
     care = webpage.tuck('<div class="expnote"><b>Read with care.</b> Model estimates.</div>')
     assert "<span>Read with care</span>" in care and "Model estimates." in care
+
+
+def test_explanations_in_a_row_share_a_line():
+    html = webpage.tuck(f'<p class="desc">{LONG}</p><div class="expnote"><b>Read with care.</b> Estimates.</div><p>x</p>')
+    assert html.startswith('<div class="whys"><details') and html.endswith("</details></div><p>x</p>") and html.count("</details>") == 2
+
+
+def test_tabs_open_with_a_title_a_line_and_then_buttons():
+    import re
+    html = webpage.tab_catalysts({"results": [], "syms": [], "dates": [__import__("pandas").Timestamp("2026-12-28")], "unresolved": []})
+    assert re.match(r'<h2>Catalysts</h2><div class="subl">[^<]+</div><div class="subtabs"', html)

@@ -69,7 +69,7 @@ def stk(s, M):
     event = M["_next_result"].get(s)
     result = ""
     if event:
-        result = f' <span class="resultmark" title="Upcoming result: {event["event_date"]:%d %b %Y}">RESULT {event["event_date"]:%d %b}</span>'
+        result = f' <span class="resultmark" title="Upcoming result: {event["event_date"]:%d %b %Y}">Results {event["event_date"]:%-d %b}</span>'
     return f'<a class="stk" data-s="{esc(s)}">{esc(s)}</a>{result}{w}'
 
 
@@ -202,15 +202,15 @@ def tab_52w_highs(M):
         return (block("F&amp;O", True) + block("NON F&amp;O", False)
                 + f'<p class="desc">As of {M["dates"][-1]:%d %b %Y}. Sorted by the day\'s change. Each Copy Table button puts its table on the clipboard, tab-separated, ready to paste into a spreadsheet.</p>')
 
-    charts = ('<p class="desc">Three compact one-year charts per row. Delivery bars are highlighted when they are at least 1.25× the prior 20-session average. Click a ticker to open its full Stocks chart.</p>'
-              '<div class="h52tabs"><button class="h52tab on" data-h52="fo">F&amp;O</button><button class="h52tab" data-h52="nonfo">NON F&amp;O</button></div>'
-              f'<div class="h52group" data-h52-group="fo">{group(True)}</div><div class="h52group" data-h52-group="nonfo" hidden>'
+    charts = (f'<div class="h52group" data-h52-group="fo">{group(True)}</div><div class="h52group" data-h52-group="nonfo" hidden>'
               '<div class="h52caps"><button class="h52cap on" data-mcap-filter="all">ALL</button><button class="h52cap" data-mcap-filter="under5">&lt; ₹5,000 CR</button>'
               '<button class="h52cap" data-mcap-filter="5to10">₹5,000–10,000 CR</button><button class="h52cap" data-mcap-filter="10to20">₹10,000–20,000 CR</button>'
               '<button class="h52cap" data-mcap-filter="over20">&gt; ₹20,000 CR</button></div>'
               f'{group(False)}</div>')
     return ('<h2>Fresh 52-Week Highs</h2><div class="subl">Today’s intraday high reached the prior 252-session high, and the close is above every close in that window</div>'
-            + _subtabs([("charts", "CHARTS"), ("copy", "COPY TABLE")])
+            '<p class="desc">Three compact one-year charts per row. Delivery bars are highlighted when they are at least 1.25× the prior 20-session average. Click a ticker to open its full Stocks chart.</p>'
+            + '<div class="btnrow">' + _subtabs([("charts", "CHARTS"), ("copy", "COPY TABLE")])
+            + '<div class="h52tabs"><button class="h52tab on" data-h52="fo">F&amp;O</button><button class="h52tab" data-h52="nonfo">NON F&amp;O</button></div></div>'
             + f'<div class="subview" data-sub="charts">{charts}</div><div class="subview" data-sub="copy" hidden>{copy_table()}</div>')
 
 
@@ -490,8 +490,8 @@ SECTOR_MIN = 4                       # fewer stocks than this and one name decid
 
 
 def sector_moves(M):
-    """[group, [average % move over each period], [[symbol, move, ...], ...]] for every business group with enough stocks: a plain average, so a large company counts the same as a small one."""
-    C = M.get("C"); groups = {}
+    """[group, [average % move over each period], [[symbol, move, ...], ...], market value in ₹ crore] for every business group with enough stocks: a plain average, so a large company counts the same as a small one."""
+    C = M.get("C"); groups = {}; caps = M.get("market_cap_cr") or {}
     if C is None: return []
     for s, g in sectors_mod.load().items():
         if s in C.columns: groups.setdefault(g, []).append(s)
@@ -501,7 +501,7 @@ def sector_moves(M):
     for g, syms in groups.items():
         if len(syms) < SECTOR_MIN: continue
         avg = [clean(moves[n][syms].mean()) if n in moves else None for n in SECTOR_PERIODS]
-        if avg[0] is not None: out.append([g, avg, [[s] + [clean(moves[n][s]) if n in moves else None for n in SECTOR_PERIODS] for s in syms]])
+        if avg[0] is not None: out.append([g, avg, [[s] + [clean(moves[n][s]) if n in moves else None for n in SECTOR_PERIODS] for s in syms], int(sum(caps.get(s, 0) or 0 for s in syms))])
     return sorted(out, key=lambda x: -x[1][0])
 
 
@@ -513,8 +513,8 @@ def sector_map_html(M):
     if not rows: return ""
     M.setdefault("_sector_moves", rows)
     segs = "".join(f'<button type="button" class="fochip smp{" on" if i == 0 else ""}" data-p="{i}">{lab}</button>' for i, lab in enumerate(("TODAY", "5 DAYS", "1 MONTH", "3 MONTHS")))
-    return (f'<section class="tdsec" id="td-sectors"><div class="tdsech"><h2>Sector map</h2><span class="mut">Average move of the stocks in each group, best to worst. Click one for its stocks</span><div class="urgrp smseg">{segs}</div></div>'
-            '<div class="smgrid"></div><div class="smopen" hidden></div></section>')
+    return (f'<section class="tdsec" id="td-sectors"><div class="tdsech"><h2>Sector map</h2><span class="mut">Bigger tiles are bigger groups by market value; colour is the average move of their stocks. Click one for its stocks</span><div class="urgrp smseg">{segs}</div></div>'
+            '<div class="smgrid"></div><div class="smopen" hidden></div><p class="smends"></p></section>')
 
 
 def tab_today(M):
@@ -654,15 +654,15 @@ def intel_html(M):
 
 def tab_catalysts(M):
     """Catalysts: the pharma tracker, plus upcoming result meetings (moved here from the switched-off Call Library)."""
-    return (_subtabs([("pharma", "PHARMA"), ("results", "UPCOMING RESULTS")])
+    return ('<h2>Catalysts</h2><div class="subl">Dated pharma events, updated weekly, and company result meetings to come</div>'
+            + _subtabs([("pharma", "PHARMA"), ("results", "UPCOMING RESULTS")])
             + f'<div class="subview" data-sub="pharma">{_tab_pharma_catalysts(M)}</div>'
-            f'<div class="subview" data-sub="results" hidden>{tab_upcoming_results(M)}</div>')
+            f'<div class="subview" data-sub="results" hidden>{_embed(tab_upcoming_results(M))}</div>')
 
 
 def _tab_pharma_catalysts(M):
     """Pharma catalyst tracker: its own page (catalysts/index.html, written by catalysts/build.py and copied into the Pages build), shown here in a frame."""
-    return ('<h2>Catalysts<span class="sub">PHARMA &middot; UPDATED WEEKLY</span></h2>'
-            '<p class="desc">Dated catalysts for Indian pharma above 30,000 cr, with what each could mean for FY28E revenue, EBITDA or PAT. '
+    return ('<p class="desc">Dated catalysts for Indian pharma above 30,000 cr, with what each could mean for FY28E revenue, EBITDA or PAT. '
             'Open the <a class="stk" href="catalysts/index.html" target="_blank" rel="noopener">full page</a>.</p>'
             '<iframe src="catalysts/index.html?embed=1" loading="lazy" title="Pharma catalyst tracker" '
             'style="width:100%;height:calc(100vh - 190px);min-height:620px;border:0;background:var(--bg)"></iframe>')
@@ -750,18 +750,18 @@ RECORD_WORDS = ((5, "After a week"), (20, "After a month"), (63, "After three mo
 
 def tab_cash_accumulation(M):
     def card(r):
-        state = '<span class="setupstate active">ACTIVE</span>' if r.cooldown == 0 else f'<span class="setupstate cool">COOLDOWN {int(r.cooldown)}/2</span>'
+        state = '<span class="setupstate active">Active</span>' if r.cooldown == 0 else f'<span class="setupstate cool">Cooldown {int(r.cooldown)}/2</span>'
         past = getattr(r, "past", None); n_ = past[0] if isinstance(past, list) else 0
         record = f'Earlier listings: {n_}, averaging <b class="{"pup" if past[1] >= 0 else "pdn"}">{pc(past[1], 1)}</b> against the average F&amp;O stock a month later' if n_ else "No earlier listing old enough to measure"
         return (f'<div class="card ptc acc" data-s="{esc(r.sym)}" data-hits="{",".join(map(str, getattr(r, "hits", [])))}"><div class="ptch"><b>{stk(r.sym, M)}</b><span class="mut">{r.close:,.2f}</span><span class="{"pup" if r.px1d >= 0 else "pdn"}">{pc(r.px1d)}</span>'
-                f'<span class="ptcs">{"<span class=newcash>NEW TODAY</span>" if r.new else ""}{state}</span></div><div class="ptcc"></div>'
+                f'<span class="ptcs">{"<span class=newcash>New today</span>" if r.new else ""}{state}</span></div><div class="ptcc"></div>'
                 f'<div class="ptci"><b>{int(r.days)}</b> signal days, last {r.signal_date:%d %b} · delivery <b>{r.ratio:.2f}×</b> · open interest <b>{pc(r.doi_pct)}</b><br>{record}</div></div>')
 
     def block(df, empty_text):
         rows = []
         for i, r in df.iterrows():
-            state = f'<span class="setupstate active">ACTIVE</span>' if r.cooldown == 0 else f'<span class="setupstate cool">COOLDOWN {int(r.cooldown)}/2</span>'
-            fresh = '<span class="newcash">NEW TODAY</span>' if r.new else ''
+            state = f'<span class="setupstate active">Active</span>' if r.cooldown == 0 else f'<span class="setupstate cool">Cooldown {int(r.cooldown)}/2</span>'
+            fresh = '<span class="newcash">New today</span>' if r.new else ''
             rows.append(f'<tr class="{"cashnew" if r.new else ""}"><td class="mut">{i + 1}</td><td class="l">{stk(r.sym, M)} {fresh}</td><td>{state}</td><td><b>{int(r.days)}D</b></td>'
                         f'<td>{r.signal_date:%d %b}</td><td{heat(r.ratio - 1, 1.5)}>{r.ratio:.2f}×</td><td{heat(r.px1d, 5)}>{pc(r.px1d)}</td>'
                         f'<td>{fs(r.oi)}</td><td{heat(r.doi_pct, 8)}>{fl(r.doi)}</td><td{heat(r.doi_pct, 8)}>{pc(r.doi_pct)}</td><td>{r.close:,.2f}</td>'
@@ -815,7 +815,7 @@ def tab_results(M, allowed=None):
     for r in events:
         if r["symbol"] not in allowed: continue
         hits = [x for x in r["sessions"] if x["hit"]]
-        signal = ('<span class="rsig">PRE-RESULT ACTIVITY</span>' if hits else '<span class="mut">—</span>')
+        signal = ('<span class="rsig">Pre-result activity</span>' if hits else '<span class="mut">—</span>')
         trail = []
         by_lag = {x["lag"]: x for x in r["sessions"]}
         for lag in (3, 2, 1):
@@ -1273,7 +1273,9 @@ def tuck(html):
     P = r'<p class="desc">((?:(?!</p>).)*)</p>'
     html = re.sub(r'(<div class="subl">(?:(?!</div>).)*</div>|<h3 class="cashsub[^"]*">(?:(?!</h3>).)*</h3>)\s*' + P, lambda m: fold(m[1].replace("<div", "<span").replace("</div>", "</span>"), m[2]) if long(m[2]) else m[0], html, flags=re.S)
     html = re.sub(r'(<details class="why">(?:(?!</details>).)*</details>)|' + P, lambda m: m[1] or (fold("<span>About this</span>", m[2]) if long(m[2]) else m[0]), html, flags=re.S)
-    return re.sub(r'<div class="expnote"><b>Read with care\.</b>((?:(?!</div>).)*)</div>', lambda m: fold("<span>Read with care</span>", m[1].strip(), " care"), html, flags=re.S)
+    html = re.sub(r'<div class="expnote"><b>Read with care\.</b>((?:(?!</div>).)*)</div>', lambda m: fold("<span>Read with care</span>", m[1].strip(), " care"), html, flags=re.S)
+    D = r'<details class="why[^"]*">(?:(?!</details>).)*</details>'
+    return re.sub(D + r'(?:\s*' + D + ')+', lambda m: f'<div class="whys">{m[0]}</div>', html, flags=re.S)
 
 
 def lazy_panel(k, html):
@@ -1411,18 +1413,19 @@ def _stocks_chart(M):
     return ('<div class="sx"><aside class="sl"><input id="q" placeholder="Search a stock (press /)" aria-label="Search a stock" autocomplete="off" autocapitalize="characters" spellcheck="false">'
             '<button type="button" class="seg" id="wlonly" aria-pressed="false" title="Show only my watchlist" aria-label="Show only my watchlist">★</button>'
             f'<select id="universe" aria-label="Which stocks to list" title="Which stocks the list shows. Search always looks through all of them">{opts}</select>'
-            '<select id="sort" aria-label="Sort the list"><option value="az">Sort: A to Z</option><option value="ratio">Sort: delivery ÷ 20d avg</option><option value="px">Sort: price move today</option><option value="rs">Sort: 20-day relative strength</option></select>'
             '<div id="list"></div></aside><div class="sr"><div id="sh"></div>'
-            '<div class="rb"><span class="mut">RANGE</span><button class="seg" data-r="504">2Y</button><button class="seg on" data-r="252">1Y</button><button class="seg" data-r="126">6M</button><button class="seg" data-r="63">3M</button>'
-            '<span class="mut malabel">MOVING AVG</span><button class="seg mab" data-ma="32">32</button><button class="seg mab on" data-ma="50">50</button><button class="seg mab" data-ma="100">100</button><button class="seg mab on" data-ma="200">200</button><button class="seg mab" data-ma="233">233</button><button class="seg mab" data-ma="377">377</button><button class="seg mab" data-ma="610">610</button>'
-            '<span class="mut" style="margin-left:18px">ABOVE-AVERAGE DELIVERY</span><select id="thr"><option value="1">1.0×</option><option value="1.25" selected>1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></div>'
+            '<div class="rb"><span class="mut rlab">Range</span><button class="seg" data-r="504">2Y</button><button class="seg on" data-r="252">1Y</button><button class="seg" data-r="126">6M</button><button class="seg" data-r="63">3M</button>'
+            '<button type="button" class="seg" id="cset" aria-expanded="false" aria-controls="csetp">Chart settings</button></div>'
+            '<div class="rb cset" id="csetp" hidden><span class="csg"><span class="mut">Averages</span><button class="seg mab" data-ma="32">32</button><button class="seg mab on" data-ma="50">50</button><button class="seg mab" data-ma="100">100</button><button class="seg mab on" data-ma="200">200</button><button class="seg mab" data-ma="233">233</button><button class="seg mab" data-ma="377">377</button><button class="seg mab" data-ma="610">610</button></span>'
+            '<label class="csg"><span class="mut">Highlight delivery above</span><select id="thr"><option value="1">1.0×</option><option value="1.25" selected>1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></label>'
+            '<label class="csg"><span class="mut">Order of the search list</span><select id="sort"><option value="az">A to Z</option><option value="ratio">Delivery ÷ 20-day average</option><option value="px">Price move today</option><option value="rs">20-day relative strength</option></select></label></div>'
             '<div class="chartgrid"><div class="charts"><div id="chartbox" class="chartcard"><svg id="ch"></svg></div>'
             '<div class="chartcard"><svg id="rsch"></svg></div><div class="chartcard"><svg id="oich"></svg></div>'
             '<div id="ro"></div><div id="lg"></div><section id="peers" hidden></section><aside id="insights"></aside></div><div class="sidecol"><div id="screens-row" hidden></div><section id="fundq" hidden></section><div id="result-row" hidden></div><div id="outlook-row" hidden></div><div id="guidance-row" hidden></div></div></div><section id="callintel"></section></div></div>')
 
 
 def tab_stocks(M):
-    return (_subtabs([("chart", "CHART"), ("watch", "WATCHLIST")]) + f'<div class="subview" data-sub="chart" id="sv-chart">{_stocks_chart(M)}</div>'
+    return ('<h2>Stocks</h2><div class="subl">Price, delivery, open interest and results, one stock at a time</div>' + _subtabs([("chart", "CHART"), ("watch", "WATCHLIST")]) + f'<div class="subview" data-sub="chart" id="sv-chart">{_stocks_chart(M)}</div>'
             f'<div class="subview" data-sub="watch" hidden>{tab_watchlist(M)}</div>')
 
 
@@ -1448,7 +1451,7 @@ def tab_upcoming_results(M):
                     f'<td class="l">{stk(s, M).split(" <span class=\"resultmark")[0]}<div class="mut rname">{esc(r.get("name", ""))}</div></td>'
                     f'<td class="l">{r["event_date"]:%a %d %b}</td><td class="l rin"></td><td class="l">{esc(r.get("purpose", ""))}<div class="mut rname">{esc(r.get("period", ""))}</div></td>'
                     f'<td>{"–" if cap is None else f"{cap:,.0f}"}</td><td>{"F&amp;O" if s in fo else "–"}</td><td class="l mut">{esc(r.get("industry", "") if r.get("industry") not in ("-", None) else "")}</td>'
-                    f'<td>{"<span class=\"rsig\">PRE-RESULT ACTIVITY</span>" if hit else "<span class=\"mut\">–</span>"}</td><td>{status or filing}</td></tr>')
+                    f'<td>{"<span class=\"rsig\">Pre-result activity</span>" if hit else "<span class=\"mut\">–</span>"}</td><td>{status or filing}</td></tr>')
     head = [("STOCK", "l"), ("DATE", "l"), ("IN", "l"), ("MEETING", "l"), ("MKT CAP ₹ CR", ""), ("F&amp;O", ""), ("SECTOR", "l"), ("PRE-RESULT", ""), ("NSE FILING", "")]
     chips = lambda grp, items: f'<div class="urgrp" data-grp="{grp}">' + "".join(f'<button type="button" class="urchip{" on" if i == 0 else ""}" data-v="{v}">{label}</button>' for i, (v, label) in enumerate(items)) + '</div>'
     return ('<h2>Upcoming Results</h2><div class="subl">Board meetings to consider financial results, from NSE announcements</div>'
@@ -1462,7 +1465,7 @@ def tab_upcoming_results(M):
 
 
 def tab_alt_data(M):
-    head = ('<h2>Alternatives<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">Weather and power: demand signals from outside the exchanges</div>')
+    head = ('<h2>Alternatives<span class="expbadge">Experimental</span></h2><div class="subl">Weather and power: demand signals from outside the exchanges</div>')
     temp = ('<p class="desc">A read on cooling and heating demand for consumer durables (ACs, coolers, fans, heaters, geysers) from how 25 large cities are running against their own history; six of them are charted below. '
             'Each city is compared with the same days of the last two years and with its 1991–2020 normal. North, East, West and South are simple averages of their cities, not weighted by population or sales.</p>'
             '<div class="expnote"><b>Read with care.</b> Values are ERA5 model grid-cell estimates from Open-Meteo, not weather-station readings, and can differ from IMD by a degree or so, especially on the coast. '
@@ -1653,7 +1656,7 @@ def short_cards(syms, M, X, keys_for, cap=SHORT_CHART_CAP):
 
 def tab_shorts(M):
     X = M.get("shorts")
-    head = '<h2>Short Ideas<span class="expbadge">EXPERIMENTAL</span></h2><div class="subl">F&amp;O stocks whose price action points to a potential short. The 200DMA retest also covers every liquid share</div>'
+    head = '<h2>Short Ideas<span class="expbadge">Experimental</span></h2><div class="subl">F&amp;O stocks whose price action points to a potential short. The 200DMA retest also covers every liquid share</div>'
     if not X:
         return head + '<div class="card rempty">Short ideas need an F&amp;O universe and about 70 sessions of history.</div>'
     note = ('<p>These are screens, not recommendations. Each flags F&amp;O stocks whose price action looks weak by a stated rule; none says a stock will fall. '
@@ -1674,7 +1677,7 @@ def tab_shorts(M):
         if not len(df): return '<div class="card rempty">No F&amp;O stock meets this rule today.</div>'
         rows = []
         for i, r in df.iterrows():
-            new = '<span class="newcash">NEW TODAY</span>' if r.new else ""
+            new = '<span class="newcash">New today</span>' if r.new else ""
             rows.append(f'<tr class="{"cashnew" if r.new else ""}"><td class="mut">{i + 1}</td><td class="l">{stk(r.sym, M)} {new}</td><td><b>{int(r.days)}D</b></td><td>{r.close:,.2f}</td>'
                         f'<td{heat(r.px1d, 5)}>{pc(r.px1d)}</td><td{heat(r.px3d, 8)}>{pc(r.px3d)}</td><td{heat(r.rel20, 15)}>{pc(r.rel20)}</td><td{heat(r.rel63, 30)}>{pc(r.rel63)}</td>'
                         f'<td{heat(r.ma50, 15)}>{pc(r.ma50)}</td><td>{"–" if pd.isna(r.ratio) else f"{r.ratio:.2f}×"}</td><td{heat(-(r.oi3 if pd.notna(r.oi3) else 0), 15)}>{"–" if pd.isna(r.oi3) else pc(r.oi3)}</td></tr>')
@@ -1701,7 +1704,7 @@ def tab_shorts(M):
         df = v["rows"]
         rows = []
         for i, r in df.iterrows():
-            tag = '<span class="newcash">NEW TODAY</span>' if r.new else ""
+            tag = '<span class="newcash">New today</span>' if r.new else ""
             fo = ' <span class="fotag" title="Has single-stock futures">F&amp;O</span>' if r.fo else ""
             rows.append(f'<tr class="{"cashnew" if r.new else ""}" data-fo="{int(bool(r.fo))}"><td class="l">{stk(r.sym, M)}{fo} {tag}</td><td>{int(r.days)}</td><td>{r.brk_date:%d %b}</td><td{heat(r.brk_ratio - 1, 3)}>{r.brk_ratio:.1f}×</td>'
                         f'<td{heat(r.depth, 15)}>{pc(r.depth)}</td><td{heat(r.dist, 4)}>{pc(r.dist)}</td><td>{r.close:,.2f}</td><td{heat(r.px1d, 5)}>{pc(r.px1d)}</td><td>{"–" if pd.isna(r.ratio) else f"{r.ratio:.2f}×"}</td></tr>')
@@ -1974,7 +1977,7 @@ def tab_patterns(M):
 
     def ev_badge(r):
         e = r.get("event")
-        return "" if not e else '<span class="newcash">NEW</span>' if e == "NEW" else f'<span class="newcash">JUST BROKE {"OUT" if r["status"] == "BREAKOUT" else "DOWN"}</span>'
+        return "" if not e else '<span class="newcash">New</span>' if e == "NEW" else f'<span class="newcash">Just broke {"out" if r["status"] == "BREAKOUT" else "down"}</span>'
 
     def dv_badge(r):
         x = r.get("brk_ratio")
@@ -2092,7 +2095,7 @@ def tab_patterns(M):
     views += f'<div class="subview" data-sub="ranges"{"" if first else " hidden"}>{_embed(tab_ranges(M))}</div>'
     gap = "" if P else '<div class="card rempty">Pattern scans need about 120 sessions of history, so the triangle and rectangle views are not available yet.</div>'
     live = P.get("daily") or P.get("weekly")
-    meta = f'<div class="hmeta">As of <b>{live["asof"]:%d %b %Y}</b></div>' if live else ""
+    meta = '<div class="subl">Breakouts, breakdowns and bases worth a look' + (f', as of {live["asof"]:%d %b %Y}' if live else "") + '</div>'
     return (head + meta + _subtabs([("shortlist", "SHORTLIST"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
             + f'<div class="subview" data-sub="shortlist">{tab_shortlist(M)}</div>'
               f'<div class="subview" data-sub="patterns" hidden>{gap}{_subtabs(subs)}{views}</div>'
@@ -2278,6 +2281,19 @@ table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;borde
 /* An explanation behind a small i. */
 .why{margin:0 0 10px}.why>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--mut);font-size:12.5px}.why>summary::-webkit-details-marker{display:none}.why>summary>.subl,.why>summary>h3{margin-bottom:0!important}.why>summary>i{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;border:1px solid var(--line2);border-radius:50%;font:700 10px/1 var(--sans);color:var(--mut)}.why>summary:hover>i,.why[open]>summary>i{border-color:var(--ac);color:var(--ac)}.why>summary:has(h3)>i{margin-top:26px}.why>.desc{margin:7px 0 4px;padding-left:12px;border-left:2px solid var(--line2)}.why.care>summary{color:var(--am)}.why.care>summary>i{border-color:var(--am);color:var(--am)}.why+.why{margin-top:-2px}
 .tico,#moretabs{display:none}
+/* Chart settings on the Stocks tab. */
+.rb{letter-spacing:0;font:500 12px var(--sans)}#cset{margin-left:8px}.cset{gap:10px 24px;padding:10px 12px;margin:0 0 8px;background:var(--panel);border:1px solid var(--line)}.cset[hidden]{display:none}.csg{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.csg>.mut{margin-right:3px}.sl{width:min(560px,100%)}@media(min-width:901px){#sv-chart .sx{margin-top:0;padding-top:0!important}#sv-chart .sl{top:-52px;left:190px}}
+/* Every tab opens the same way: title, one line, one row of buttons. */
+.panel>h2{margin:18px 0 4px}.panel>h2+.subl,.panel>h2+.why{margin-bottom:10px}.panel>.subtabs,.btnrow .subtabs,.btnrow .h52tabs,.panel>.exswitch{margin:0}.panel>.subtabs,.panel>.exswitch,.btnrow{margin:0 0 14px}.btnrow{display:flex;flex-wrap:wrap;gap:8px 14px}.btnrow:has(.subtab.on[data-sub="copy"]) .h52tabs{display:none}.whys{display:flex;flex-wrap:wrap;gap:0 22px}.whys .why{margin:0 0 10px}.whys .why[open]{flex-basis:100%}
+/* One quiet label; only something new is filled in. */
+.resultmark,.today .resultmark,.ptch .resultmark,.setupstate,.setupstate.active,.setupstate.cool,.expbadge,.expbadge.red,.rsig,.fotag{display:inline-block!important;height:auto;min-width:0;margin:0 0 0 6px;padding:1px 6px;border:1px solid var(--line2);border-radius:3px;background:none;color:var(--mut)!important;font:500 10.5px/1.45 var(--sans)!important;letter-spacing:0;text-transform:none;vertical-align:1px;white-space:nowrap}.setupstate.active::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:var(--g);vertical-align:1px}h2 .expbadge{vertical-align:5px}.newcash{padding:2px 6px;border-radius:3px;font:600 10.5px/1.45 var(--sans);letter-spacing:0}
+.ptst,.ptst.up,.ptst.down,.ptst.near,.ptst.mut,.basestage,.basestage.fresh{padding:1px 6px;border:1px solid var(--line2);border-radius:3px;background:none;font:600 10.5px/1.45 var(--sans);letter-spacing:0}
+.scrchip,.scrchip.up,.scrchip.down,.scrchip.near,.scrchip.mut{border:1px solid var(--line2);border-radius:3px;background:none;color:var(--ink);font:400 11.5px/1.45 var(--sans);text-align:left;padding:4px 9px}.scrchip b{font-weight:600}.scrchip::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--mut);vertical-align:1px}.scrchip.up::before{background:var(--g)}.scrchip.down::before{background:var(--r)}.scrchip.near::before{background:var(--am)}.scrchip:hover{filter:none;background:var(--raise)}
+/* Sector map drawn to size. */
+.smgrid{display:block;position:relative}.smt{position:absolute;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:1px;padding:5px 7px;font:600 11.5px/1.18 var(--sans);overflow:hidden}.smt span{white-space:normal;overflow:visible;text-overflow:clip}.smends{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0 0;font-size:12.5px;color:var(--mut)}.smends b{font-weight:600}.smends .small{background:none;border:0;padding:6px 0;color:var(--ac);font:600 12px var(--sans);cursor:pointer}
+.hph{display:none}
+@media(max-width:700px){.hph{display:table}p.hph{display:block;font-size:12px;margin:6px 0 0}.hcards,.hdk{display:none!important}.hflip{width:100%;table-layout:fixed;font-size:12.5px;border-collapse:collapse;background:var(--panel)}.hflip th,.hflip td{padding:8px 3px;text-align:right;white-space:normal}.hflip th{font-size:10.5px;letter-spacing:0;text-transform:none}.hflip tr:last-child td:not(.l){font-size:11px}.hflip .l{width:27%;text-align:left;padding-left:9px;color:var(--mut)}.hflip td:last-child,.hflip th:last-child{padding-right:6px}.today .smseg{flex:0 0 auto}
+.sl{width:100%;flex-wrap:nowrap}.sl #q{flex:1 1 auto;min-width:0}.sl #universe{flex:0 0 132px;width:132px}.sx{padding-top:50px!important}.rlab{display:none}#cset{margin-left:auto}.cset .csg{width:100%}span.csg>.mut{flex-basis:100%}.csg .mab{min-height:34px}}
 @media(max-width:700px){
 .exmain .ch{flex-wrap:wrap;gap:8px 14px}.exmain .ch>span:last-child{flex:0 0 auto;font-size:11.5px}
 body{padding-bottom:62px}nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;height:auto;display:grid;grid-template-columns:repeat(20,1fr);gap:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);border-bottom:0;background:var(--panel);overflow:visible}
@@ -2402,15 +2418,18 @@ function winButtons(attr,cur){return [14,30].map(w=>`<button type="button" class
 /* ---------- alternative data: temperature ---------- */
 const HEAT_SIX=['Delhi','Mumbai','Bengaluru','Hyderabad','Chennai','Kolkata'];
 function heatSix(){return HEAT_SIX.map(n=>HEAT.cities.find(c=>c.name===n)).filter(Boolean)}
+/* On phones a region is a column and a measure is a row, so five regions fit without scrolling sideways. */
+const hD=v=>v==null?'\u2013':hT(v).replace('°C','°');
+function hFlip(regs,cells){const cols=regs.map(([n,r])=>[n,cells(r)]).filter(c=>c[1]);if(!cols.length)return '';return `<table class="hflip hph"><thead><tr><th class="l">°C</th>${cols.map(c=>`<th>${escH(c[0].replace('ALL ',''))}</th>`).join('')}</tr></thead><tbody>${cols[0][1].map((m,i)=>`<tr><td class="l">${m[0]}</td>${cols.map(c=>`<td class="${c[1][i][2]||''}">${c[1][i][1]}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
 function renderHeat(){const root=document.getElementById('heat-root');if(!root||!HEAT)return;
  const Y=HEAT.years,regs=[['ALL INDIA',HEAT.all],...['North','East','West','South'].filter(k=>HEAT.regions[k]).map(k=>[k.toUpperCase(),HEAT.regions[k]])];
  const cards=regs.map(([n,r])=>`<div class="hcard"><h4>${n}<small>${r.n} cities</small></h4><div class="hbig ${hCls(r.p1)}">${hT(r.p1)}</div><div class="hsub">${Y[0]} vs ${Y[1]}, same days so far · <b class="${hCls(r.p1)}">${hWord(r.p1)}</b></div><div class="hrow"><span>vs ${Y[2]}</span><b class="${hCls(r.p2)}">${hT(r.p2)}</b></div><div class="hrow"><span>Warmer days vs ${Y[1]}</span><b>${r.w1==null?'–':Math.round(r.w1)+'%'}</b></div><div class="hrow"><span>Year to date vs 1991–2020</span><b class="${hCls(r.ytd)}">${hT(r.ytd)}</b></div><div class="hrow"><span>Last 30 days vs normal</span><b class="${hCls(r.last30)}">${hT(r.last30)}</b></div></div>`).join('');
  const seasonTable=(key,title,summer)=>{const rows=regs.map(([n,r])=>{const s=r.seasons[key];if(!s)return '';const d=s.d_prev,read=summer?(d>.2?'HOTTER · cooling tailwind':d<-.2?'COOLER · cooling headwind':'ABOUT THE SAME'):(d<-.2?'COLDER · heating tailwind':d>.2?'WARMER · heating headwind':'ABOUT THE SAME');
    return `<tr><td class="l"><b>${n}</b></td><td>${s.label}${s.partial?` <span class="mut">(${s.days} days so far)</span>`:''}</td><td>${s.mean.toFixed(1)}°C</td><td class="${hCls(d)}">${hT(d)}</td><td class="${hCls(s.d_norm)}">${hT(s.d_norm)}</td><td class="${hCls(s.max_prev)}">${hT(s.max_prev)}</td>${summer?`<td>${s.hot.toFixed(1)} <span class="mut">(${s.hot_prev>=0?'+':'−'}${Math.abs(s.hot_prev).toFixed(1)})</span></td>`:''}<td class="l"><b class="${summer?hCls(d):hCls(-d)}">${read}</b></td></tr>`}).join('');
-  const first=regs[0][1].seasons[key];return `<h3 class="fuh">${title}${first?` · ${first.label} vs ${first.prev_label}`:''}</h3><div class="card"><div class="tw"><table><thead><tr><th class="l">REGION</th><th>SEASON</th><th>AVG TEMP</th><th>VS LAST SEASON</th><th>VS 1991–2020</th><th>AVG MAX VS LAST</th>${summer?'<th>DAYS ≥40°C PER CITY (VS LAST)</th>':''}<th class="l">TEMPERATURE READ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`};
+  const first=regs[0][1].seasons[key];return `<h3 class="fuh">${title}${first?` · ${first.label} vs ${first.prev_label}`:''}</h3><div class="card hdk"><div class="tw"><table><thead><tr><th class="l">REGION</th><th>SEASON</th><th>AVG TEMP</th><th>VS LAST SEASON</th><th>VS 1991–2020</th><th>AVG MAX VS LAST</th>${summer?'<th>DAYS ≥40°C PER CITY (VS LAST)</th>':''}<th class="l">TEMPERATURE READ</th></tr></thead><tbody>${rows}</tbody></table></div></div>`+hFlip(regs,r=>{const s=r.seasons[key];if(!s)return null;const d=s.d_prev,wd=d>.2?(summer?'Hotter':'Warmer'):d<-.2?(summer?'Cooler':'Colder'):'Same';return [['Average',s.mean.toFixed(1)+'°'],['Against last season',hD(d),hCls(d)],['Against 1991\u20132020',hD(s.d_norm),hCls(s.d_norm)],['Average high, against last',hD(s.max_prev),hCls(s.max_prev)],...(summer?[['Days at 40° or more',s.hot.toFixed(1)]]:[]),['Read',wd,summer?hCls(d):hCls(-d)]]})+(regs[0][1].seasons[key]&&regs[0][1].seasons[key].partial?`<p class="mut hph">${regs[0][1].seasons[key].days} days so far</p>`:'')};
  const grid='<div class="card"><div class="tw"><table class="hgrid"><thead><tr><th class="l">CITY</th>'+HEAT.months.map(m=>`<th>${H_NAMES[+m.slice(5)-1].toUpperCase()}<div class="mut">${m.slice(2,4)}</div></th>`).join('')+'</tr></thead><tbody>'+['North','East','West','South'].map(rg=>HEAT.cities.filter(c=>c.region===rg).map((c,i)=>`<tr${i===0?' class="hfirst"':''}><td class="l">${escH(c.name)} <span class="mut">${rg[0]}</span></td>${c.grid.map(hCell).join('')}</tr>`).join('')).join('')+'</tbody></table></div></div>';
  const oni=Object.entries(HEAT.oni),lastO=oni[oni.length-1],six=heatSix();
- root.innerHTML=`<div class="hmeta">Data through <b>${HEAT.asof}</b>${lastO?` · Niño 3.4 (ONI) <b>${lastO[1]>=0?'+':'−'}${Math.abs(lastO[1]).toFixed(2)}</b> for ${lastO[0]}${lastO[1]>=.5?' · El Niño conditions':lastO[1]<=-.5?' · La Niña conditions':''}`:''}</div><div class="hcards">${cards}</div>${seasonTable('summer','Cooling season, March–June',true)}${seasonTable('winter','Heating season, December–February',false)}
+ root.innerHTML=`<div class="hmeta">Data through <b>${HEAT.asof}</b>${lastO?` · Niño 3.4 (ONI) <b>${lastO[1]>=0?'+':'−'}${Math.abs(lastO[1]).toFixed(2)}</b> for ${lastO[0]}${lastO[1]>=.5?' · El Niño conditions':lastO[1]<=-.5?' · La Niña conditions':''}`:''}</div><div class="hcards">${cards}</div>${hFlip(regs,r=>[[`Against ${Y[1]}, same days`,hD(r.p1),hCls(r.p1)],[`Against ${Y[2]}`,hD(r.p2),hCls(r.p2)],[`Days warmer than ${Y[1]}`,r.w1==null?'\u2013':Math.round(r.w1)+'%'],['Year to date, against normal',hD(r.ytd),hCls(r.ytd)],['Last 30 days, against normal',hD(r.last30),hCls(r.last30)]])}${seasonTable('summer','Cooling season, March–June',true)}${seasonTable('winter','Heating season, December–February',false)}
  <h3 class="fuh">Year against year, six large cities</h3><div class="hctl"><span class="mut">SMOOTHING</span><span id="hwin">${winButtons('hw',heatWin)}</span><span class="mut">METRIC</span><button type="button" class="seg" data-hm="mean">MEAN</button><button type="button" class="seg" data-hm="max">MAX</button><span id="hlegend" class="ylegendrow"></span></div>
  <div class="mgrid c3">${six.map((c,i)=>`<div class="mchart"><div class="mtitle"><b>${escH(c.name)}</b><span class="mut">${c.region}</span></div><div class="ycbox" id="hm${i}"></div><div class="msum" id="hs${i}"></div></div>`).join('')}</div>
  <h3 class="fuh">Monthly temperature against the 1991–2020 normal, °C, last 18 months</h3>${grid}`;
@@ -2549,6 +2568,7 @@ function loadCredit(){document.querySelectorAll('#p-credit .subview:not([hidden]
 document.querySelectorAll('#p-credit .subtab').forEach(b=>b.addEventListener('click',loadCredit));
 window.addEventListener('message',e=>{const d=e.data;if(!d||!d.creditFrame)return;const f=document.querySelector('iframe.creditframe[data-key="'+d.creditFrame+'"]');if(f&&e.source===f.contentWindow)f.style.height=Math.max(520,+d.height||0)+'px'});
 document.querySelectorAll('.mab').forEach(b=>{const m=+b.dataset.ma;b.disabled=D.dates.length<m+1;b.classList.toggle('on',selectedMas.has(m)&&!b.disabled);b.title=b.disabled?`Needs ${m+1} sessions; currently ${D.dates.length}`:`Toggle ${m}-day moving average`;b.onclick=()=>{selectedMas.has(m)?selectedMas.delete(m):selectedMas.add(m);b.classList.toggle('on',selectedMas.has(m));try{localStorage.setItem('desk-mas',JSON.stringify([...selectedMas]))}catch(e){}draw()}});
+document.getElementById('cset').onclick=e=>{const p=document.getElementById('csetp');p.hidden=!p.hidden;e.currentTarget.setAttribute('aria-expanded',String(!p.hidden));e.currentTarget.classList.toggle('on',!p.hidden)};
 document.getElementById('thr').onchange=e=>{thr=+e.target.value;draw()};
 document.getElementById('universe').onchange=e=>{universe=e.target.value;SY=D.universes[universe]||ALL;document.querySelectorAll('.uview').forEach(v=>v.hidden=v.dataset.u!==universe);if(!SY.includes(cur))cur=SY[0]||D.default;list();draw()};
 function sma(a,n){const o=new Array(a.length).fill(null);let s=0,c=0;for(let i=0;i<a.length;i++){const v=a[i];if(v!=null){s+=v;c++}if(i>=n){const u=a[i-n];if(u!=null){s-=u;c--}}if(c===n&&i>=n-1)o[i]=s/n}return o}
@@ -2556,7 +2576,7 @@ function fmt(x){if(x==null)return'–';const a=Math.abs(x);return a>=1e7?(x/1e7)
 function fL(x){return x==null?'–':(x>=0?'+':'−')+Math.abs(x/1e5).toLocaleString(undefined,{maximumFractionDigits:1,minimumFractionDigits:1})+' L'}
 function pc(x,d=1){return x==null?'–':(x>=0?'+':'−')+Math.abs(x).toFixed(d)+'%'}
 function cls(x){return x==null?'':x>=0?'g':'r'}
-function resultLabel(r){if(!r)return'';const d=new Date(r.date+'T00:00:00');return 'RESULT '+d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}).toUpperCase()}
+function resultLabel(r){if(!r)return'';const d=new Date(r.date+'T00:00:00');return 'Results '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}
 function escH(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function guidanceEvidence(e){return `<blockquote>${escH(e.quote)}</blockquote><p>${escH(e.speaker)} · ${escH(e.role)} · ${escH(e.location)} · ${escH(e.call_period)}<br><a href="${escH(e.source_url)}" target="_blank" rel="noopener">Exchange transcript · ${escH(e.filing_date)} ↗</a></p>`}
 function guidanceDetails(changes){return changes.length?`<section aria-label="Material Guidance Changes"><h3>MATERIAL GUIDANCE CHANGES</h3>${changes.map((g,i)=>{const pair=g.old_guidance&&g.new_guidance?`${escH(g.old_guidance)} → ${escH(g.new_guidance)}`:escH(g.magnitude);return `<details class="guidancechange ${escH(g.direction)}" id="guidance-${i}" tabindex="-1"><summary>${escH(g.direction.toUpperCase())} · ${escH(g.topic)} · ${pair}</summary><p>${escH(g.explicit_statement)}</p>${guidanceEvidence(g.evidence)}</details>`}).join('')}</section>`:''}
@@ -2745,15 +2765,25 @@ R.querySelectorAll('.exrbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.exla
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(a){e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){e.preventDefault();tab(a.dataset.go);window.scrollTo(0,0)}});
-/* Sector map: one tile per group, coloured by its average move against the largest move on show; a click lists the group's stocks. */
-let smP=0,smOpen=null,smAll=false;
+/* Sector map: one tile per group, sized by market value and coloured by its average move against the largest move on show; a click lists the group's stocks. */
+let smP=0,smOpen=null,smAll=false,smW=0;
+/* Rows of tiles, largest first: a row's height follows its total and a tile's width its share of the row, so area follows the value. The rows are split to keep tiles near two wide by one tall. minW and minH keep the smallest names readable. */
+function smRows(v,W,H,minW,minH){const n=v.length,sum=v.reduce((a,b)=>a+b,0)||1,best=[[0,null]];
+ const widths=(a,b)=>{const s=v.slice(a,b);let fix=s.map(()=>false),out=s;for(let k=0;k<8;k++){const free=s.reduce((t,x,i)=>t+(fix[i]?0:x),0)||1,room=W-minW*fix.filter(Boolean).length;out=s.map((x,i)=>fix[i]?minW:x/free*room);const next=out.map((x,i)=>fix[i]||x<minW);if(next.every((x,i)=>x===fix[i]))break;fix=next}return out};
+ const row=(a,b)=>({a,b,h:Math.max(minH,v.slice(a,b).reduce((p,q)=>p+q,0)/sum*H),ws:widths(a,b)});
+ for(let b=1;b<=n;b++){best[b]=[1e9,null];for(let a=b-1;a>=0&&(b-a)*minW<=W;a--){const r=row(a,b),c=best[a][0]+r.ws.reduce((t,x)=>t+Math.abs(Math.log(x/r.h/2)),0)+r.h/minH*.6;if(c<best[b][0])best[b]=[c,r]}}
+ const out=[];for(let b=n;b>0;b=best[b][1].a)out.unshift(best[b][1]);return out}
 function renderSectors(){const box=document.getElementById('td-sectors');if(!box||!D.sectors)return;const rows=D.sectors.filter(r=>r[1][smP]!=null).sort((a,b)=>b[1][smP]-a[1][smP]),mx=Math.max(...rows.map(r=>Math.abs(r[1][smP])),.5);
  const tint=v=>`color-mix(in srgb,var(${v>=0?'--hg':'--hr'}) ${Math.round(8+62*Math.min(1,Math.abs(v)/mx))}%,var(--panel))`;
  box.querySelectorAll('.smp').forEach(b=>b.classList.toggle('on',+b.dataset.p===smP));
- const few=innerWidth<700&&!smAll&&rows.length>14,show=few?[...rows.slice(0,6),...rows.slice(-6)]:rows;
- box.querySelector('.smgrid').innerHTML=show.map(r=>`<button type="button" class="smt${smOpen===r[0]?' on':''}" data-g="${escH(r[0])}" aria-expanded="${smOpen===r[0]}" title="${escH(r[0])} · ${r[2].length} stocks" style="background:${tint(r[1][smP])}"><span>${escH(r[0])}</span><b>${pc(r[1][smP],1)}</b></button>`).join('')+(few?`<button type="button" class="small">SHOW ALL ${rows.length} GROUPS</button>`:'');
+ const grid=box.querySelector('.smgrid'),W=grid.clientWidth;if(!W)return;const phone=W<600,by=[...rows].sort((a,b)=>(b[3]||0)-(a[3]||0)||b[2].length-a[2].length),few=phone&&!smAll&&by.length>24,show=few?by.slice(0,24):by,caps=show.some(r=>r[3]>0),size=r=>caps?r[3]||0:r[2].length,cr=v=>v>=1e5?`\u20b9${(v/1e5).toFixed(1)} lakh crore`:`\u20b9${Math.round(v).toLocaleString('en-IN')} crore`;
+ const lay=smRows(show.map(size),W,few?380:phone?640:270,phone?Math.floor(W/3)-1:106,phone?52:46);
+ for(let go=0;go<9;go++){let y=0;grid.innerHTML=lay.map((R,k)=>{let x=0;const top=y;y+=R.h;return R.ws.map((w,q)=>{const r=show[R.a+q],l=x;x+=w;return `<button type="button" class="smt${smOpen===r[0]?' on':''}" data-row="${k}" data-g="${escH(r[0])}" aria-expanded="${smOpen===r[0]}" title="${escH(r[0])} \u00b7 ${r[2].length} stocks${r[3]?' \u00b7 '+cr(r[3]):''}" style="left:${l.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(w-2).toFixed(1)}px;height:${(R.h-2).toFixed(1)}px;background:${tint(r[1][smP])}"><span>${escH(r[0])}</span><b>${pc(r[1][smP],1)}</b></button>`}).join('')}).join('');grid.style.height=y+'px';
+  const tight=new Set([...grid.children].filter(t=>t.scrollHeight>t.clientHeight+1).map(t=>+t.dataset.row));if(!tight.size)break;tight.forEach(k=>lay[k].h+=7)}
+ const name=r=>`${escH(r[0])} <b class="${cls(r[1][smP])}">${pc(r[1][smP],1)}</b>`;box.querySelector('.smends').innerHTML=`<span>Strongest: ${rows.slice(0,3).map(name).join(', ')}</span><span>Weakest: ${rows.slice(-3).reverse().map(name).join(', ')}</span>`+(few?`<button type="button" class="small">Show all ${rows.length} groups</button>`:'');
  const o=box.querySelector('.smopen'),g=rows.find(r=>r[0]===smOpen);o.hidden=!g;if(g)o.innerHTML=`<b>${escH(g[0])}</b> `+g[2].filter(x=>x[smP+1]!=null).sort((a,b)=>b[smP+1]-a[smP+1]).map(x=>`<span class="smst"><a class="stk" data-s="${escH(x[0])}">${escH(x[0])}</a> <span class="${cls(x[smP+1])}">${pc(x[smP+1],1)}</span></span>`).join('')}
-document.addEventListener('click',e=>{const p=e.target.closest('.smp'),t=e.target.closest('.smt');if(e.target.closest('.smgrid .small')){smAll=true;renderSectors()}else if(p){smP=+p.dataset.p;renderSectors()}else if(t){smOpen=smOpen===t.dataset.g?null:t.dataset.g;renderSectors()}});
+{const g=document.querySelector('.smgrid');if(g)new ResizeObserver(()=>{if(g.clientWidth&&g.clientWidth!==smW){smW=g.clientWidth;renderSectors()}}).observe(g)}
+document.addEventListener('click',e=>{const p=e.target.closest('.smp'),t=e.target.closest('.smt');if(e.target.closest('.smends .small')){smAll=true;renderSectors()}else if(p){smP=+p.dataset.p;renderSectors()}else if(t){smOpen=smOpen===t.dataset.g?null:t.dataset.g;renderSectors()}});
 function rdApply(sec,expand){if(!sec)return;let fo=false;try{fo=localStorage.getItem('desk-rd-fo')==='1'}catch(e){}
  sec.querySelectorAll('.rdfo').forEach(b=>b.classList.toggle('on',(b.dataset.fo==='1')===fo));
  sec.querySelectorAll('.tdrd').forEach(box=>{const lis=[...box.querySelectorAll('li')],keep=lis.filter(li=>!fo||li.dataset.fo==='1'),open=expand&&expand===box?!box.dataset.open:!!box.dataset.open;

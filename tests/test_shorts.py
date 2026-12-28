@@ -43,7 +43,7 @@ def test_no_history_or_no_fo_universe_gives_nothing():
 def test_the_tab_renders_with_the_experimental_badge_and_every_screen():
     M = world(); M["unresolved"] = set(); M["shorts"] = shorts.build(M); M["results"] = []
     html = webpage.tab_shorts(M)
-    assert "EXPERIMENTAL" in html and "Short Ideas" in html
+    assert "Experimental" in html and "Short Ideas" in html
     for _, title, _ in shorts.SCREENS: assert title in html
     assert html.count('class="subview"') + html.count("class=\"subview\"") >= 1 and "Replay:" in html
     assert "need an F&amp;O universe" in webpage.tab_shorts({"shorts": None})
