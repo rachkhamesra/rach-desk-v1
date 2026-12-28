@@ -1,5 +1,5 @@
 {
- "covered_pr": 132,
+ "covered_pr": 133,
  "phases": [
   {
    "key": "foundation",
@@ -1174,6 +1174,42 @@
    "title": "MCX expiries on a calendar",
    "what": "The next 45 days of MCX option expiries are on a small weekday calendar beside the weekday chart, coloured by bullion, energy and base metals. They were a list of bullets in the daily read, which now covers turnover only.",
    "insight": "Fills the empty half of the row and shows which weeks have expiries at a glance."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    133
+   ],
+   "kind": "added",
+   "tab": "All tabs",
+   "title": "A card when you point at a stock",
+   "what": "Pointing at any stock name shows six months of price with the 50-day average, the latest move, one and three-month moves, delivery against normal and the readout score.",
+   "insight": "A name can be sized up without leaving the list it is in."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    133
+   ],
+   "kind": "improved",
+   "tab": "All tabs",
+   "title": "Readable charts, fewer words",
+   "what": "Titles and notes moved off the bars and lines on the Stocks and Exchange Tracker charts, axis text is larger, and slanted month labels are gone. Long explanations under headings are folded behind a small i.",
+   "insight": "The open-interest bars also stopped short of their zero line; they now start on it."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    133
+   ],
+   "kind": "improved",
+   "tab": "All tabs",
+   "title": "Built for the phone",
+   "what": "On phones the tabs are a bar at the bottom, with the less-used ones behind More, and Today is a list of sections that open on a tap. The summary line's links open the section they point to.",
+   "insight": "On a test page with simulated prices, Today at phone width went from 6,055 to 1,365 pixels tall before anything is opened."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

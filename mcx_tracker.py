@@ -236,7 +236,7 @@ def build(history, prices, expiries=None, asof=None, update_status=""):
             "comparison": comparison[["date", "premium_turnover_cr", "count"]],
             "comparison_title": f"Week {bucket} ({bucket_ranges[bucket]}) by month",
             "comparison_count_label": "MONTHS",
-            "comparison_annotation": "VS PRIOR BUCKET AVG",
+            "comparison_annotation": "against the same week of earlier months",
             "comparison_month_axis": False,
             "monthly": monthly.tail(24), "commentary": comments, "expiries": upcoming, "calendar_from": ref, "source": HISTORY_PAGE, "source_label": "MCX HISTORICAL DATA",
             "price_label": "MCX price", "update_status": update_status}

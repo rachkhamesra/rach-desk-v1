@@ -240,3 +240,8 @@ A flat boundary (the flat side of an ascending or descending triangle, both side
 
 ## Accumulation: charts and track record
 Each listed stock is a card whose chart is drawn in the browser (`accChart`) with its signal days marked. **How past signals did** (`metrics.signal_record`) replays both lists over the whole history: a listing is the close on which an episode reached two signal days, and its result is the stock's move over 5, 20 and 63 sessions less the average move of today's F&O stocks over the same sessions. Cells with fewer than 20 cases say so. Stocks that have left F&O are missing, and costs are not included.
+
+## Explanations, hover card and phone layout
+- **Explanations:** write them as `<p class="desc">` under the heading. `webpage.tuck` folds any of 110 characters or more behind a small i when the page is built; shorter lines stay visible.
+- **Hover card:** any `a.stk` link gets it (`hcShow`), on devices with a real pointer.
+- **Phones (700px and below):** the first four tabs and MORE sit in a bar at the bottom, and Today's sections start closed (`foldToday`). Tab icons are in `TAB_ICONS`; a new tab needs one.
