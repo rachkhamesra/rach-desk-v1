@@ -1988,7 +1988,7 @@ def render(M, asof_text):
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
     opts = "".join(f'<option value="{k}">{label}</option>' for k, label in choices)
-    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><select id="universe" aria-label="Stock universe">{opts}</select>{theme.picker()}<div class="meta">{asof_text}</div></div></header>')
+    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><select id="universe" aria-label="Stock universe">{opts}</select>{theme.BUTTON}<div class="meta">{asof_text}</div></div></header>')
     names = {k: lbl for k, lbl, _ in candidates}
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
@@ -2093,12 +2093,8 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 .tdsec{scroll-margin-top:48px;padding-top:30px}.tdsech{margin-bottom:12px;justify-content:flex-start}.tdsech h2{font-size:22px}.tdsech .mut{font-size:12.5px}.tdsech .tdlink{margin-left:auto}.today .tdlab{letter-spacing:.06em}.today .resultmark{background:none;border:1px solid color-mix(in srgb,var(--am) 50%,transparent);color:var(--am)!important;height:15px;font-size:8.5px!important}
 .tdnone{margin:12px 0 0;font-size:12.5px}.offtabs,footer{max-width:1168px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}footer{font-size:12px;padding-top:8px}
 @media(min-width:901px){.tdfocusgrid.n1,.tdfocusgrid.n2,.tdactgrid.n1,.tdactgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.thwrap{position:relative}#thbtn{font:700 12px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:8px 12px;cursor:pointer}#thbtn:hover{background:var(--raise)}
-#thpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:320px;max-width:calc(100vw - 24px);padding:12px;background:var(--panel);border:1px solid var(--line2);border-radius:6px;box-shadow:0 12px 30px var(--shadow)}
-.thmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-bottom:10px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}.thmode{border:0;padding:9px 0;background:var(--panel);color:var(--mut);font:600 12.5px var(--sans);cursor:pointer}.thmode[aria-pressed=true]{background:var(--ink);color:var(--on)}
-.thscheme{display:flex;align-items:center;gap:8px;width:100%;padding:8px;border:1px solid transparent;border-radius:4px;background:none;color:var(--ink);text-align:left;cursor:pointer}.thscheme:hover{background:var(--raise)}.thscheme[aria-pressed=true]{border-color:var(--ac)}.thnames{flex:1;min-width:0}.thnames b{display:block;font:700 13px var(--sans)}.thnames small{font:11.5px var(--sans);color:var(--mut)}
-.thsw{display:flex;gap:4px;padding:7px 6px;border:1px solid;border-radius:4px}.thsw i{width:8px;height:8px;border-radius:50%}#thbtn:focus-visible,.thmode:focus-visible,.thscheme:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-@media(max-width:640px){header{flex-direction:row;flex-wrap:wrap;align-items:center}.headright{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.headright .meta{flex:1;min-width:0;text-align:right}.thwrap{position:static}header{position:relative}#thpanel{right:12px;left:12px;width:auto;top:100%}}
+#thbtn{font:700 12px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:8px 12px;cursor:pointer}#thbtn:hover{background:var(--raise)}#thbtn:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+@media(max-width:640px){header{flex-direction:row;flex-wrap:wrap;align-items:center}.headright{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.headright .meta{flex:1;min-width:0;text-align:right}}
 .tab.on{background:var(--ac);color:var(--on)}#universe{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:3px;padding:8px 9px}.offtabs,footer{max-width:none;padding-left:6px;padding-right:6px}main:has(#p-today:not([hidden]))>.offtabs,main:has(#p-today:not([hidden]))>footer{max-width:1180px}
 .clrow{border-top:1px solid var(--line)}.clrow summary{display:grid;grid-template-columns:250px 150px 230px minmax(0,1fr) 16px;gap:4px 18px;align-items:baseline;padding:11px 0;font-size:13px;cursor:pointer;list-style:none}.clrow summary::-webkit-details-marker{display:none}.clrow summary::after{content:"+";color:var(--mut);font:600 15px var(--sans);text-align:right}.clrow[open] summary::after{content:"\2212"}.clrow summary:hover .clname{color:var(--ac)}.clname{font-weight:700}.cltone.abovenormal{color:var(--g)}.clnames{font-size:12px}.clrow .tdclh{display:none}.clrow .tdclus{border-left:0;padding:0 0 16px;background:none}
 .fotag{font:700 9.5px var(--sans);color:var(--mut);border:1px solid var(--line2);border-radius:2px;padding:0 4px;margin-right:3px}
@@ -2559,15 +2555,13 @@ const LAZY_INIT={calls:()=>renderUpcoming(),patterns:()=>{slApply();applyBaseFil
 function ensurePanel(k){const p=document.getElementById('p-'+k);if(!p||!p.dataset.lazy)return;const t=document.getElementById('lazy-'+k);
  p.innerHTML=t.textContent.replace(/<\\\/script/g,'</script').replace(/<\\!--/g,'<!--');delete p.dataset.lazy;bindPanel(p);if(LAZY_INIT[k])LAZY_INIT[k]()}
 bindPanel(document);renderWatch();renderHeat();renderPower();list();draw();renderToday();renderVisit();
-/* Colours: the picks live in this browser; <head> applies them before the first paint, this keeps the picker, the device setting and the embedded pages in step. */
-const TH=document.documentElement,thMQ=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null;
+/* Dark or light: the choice lives in this browser; <head> applies it before the first paint, this runs the switch and keeps the embedded pages in step. */
+const TH=document.documentElement;
 function thFrame(f){try{const d=f.contentDocument.documentElement,c=getComputedStyle(TH);[['bg','bg'],['fg','ink'],['mut','mut'],['line','line'],['card','panel']].forEach(([a,b])=>d.style.setProperty('--'+a,c.getPropertyValue('--'+b)));d.style.colorScheme=TH.dataset.mode}catch(e){}}
-function thApply(){const m=TH.dataset.pick;TH.dataset.mode=m==='auto'?(thMQ&&thMQ.matches?'light':'dark'):m;document.querySelectorAll('.thmode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===m));document.querySelectorAll('.thscheme').forEach(b=>b.setAttribute('aria-pressed',b.dataset.schemePick===TH.dataset.scheme));
+function thApply(){const b=document.getElementById('thbtn'),to=TH.dataset.mode==='light'?'Dark':'Light';if(b){b.textContent=to;b.setAttribute('aria-label','Switch to '+to.toLowerCase()+' mode')}
  const t=document.querySelector('meta[name=theme-color]');if(t)t.content=getComputedStyle(TH).getPropertyValue('--bg').trim();document.querySelectorAll('iframe').forEach(thFrame)}
-document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')thFrame(e.target)},true);if(thMQ&&thMQ.addEventListener)thMQ.addEventListener('change',thApply);
-document.addEventListener('click',e=>{const p=document.getElementById('thpanel'),b=document.getElementById('thbtn');if(!p)return;const show=v=>{p.hidden=!v;b.setAttribute('aria-expanded',v)};if(e.target.closest('#thbtn')){show(p.hidden);return}
- const m=e.target.closest('.thmode'),s=e.target.closest('.thscheme');if(m)TH.dataset.pick=m.dataset.pick;if(s)TH.dataset.scheme=s.dataset.schemePick;if(m||s){try{localStorage.setItem('desk-mode',TH.dataset.pick);localStorage.setItem('desk-scheme',TH.dataset.scheme)}catch(x){}thApply();return}if(!e.target.closest('#thpanel'))show(false)});
-document.addEventListener('keydown',e=>{const p=document.getElementById('thpanel');if(e.key==='Escape'&&p&&!p.hidden){p.hidden=true;const b=document.getElementById('thbtn');b.setAttribute('aria-expanded',false);b.focus()}});thApply();
+document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')thFrame(e.target)},true);
+document.addEventListener('click',e=>{if(!e.target.closest('#thbtn'))return;TH.dataset.mode=TH.dataset.mode==='light'?'dark':'light';try{localStorage.setItem('desk-mode',TH.dataset.mode)}catch(x){}thApply()});thApply();
 /* The page always opens on Today, at the top. An old link that names a stock (#CUB) only picks that stock for the Stocks tab. */
 try{history.scrollRestoration='manual';if(location.hash)history.replaceState(null,'',location.pathname+location.search)}catch(e){}window.scrollTo(0,0);
 """
