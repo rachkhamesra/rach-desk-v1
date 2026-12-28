@@ -1,5 +1,5 @@
 {
- "covered_pr": 128,
+ "covered_pr": 129,
  "phases": [
   {
    "key": "foundation",
@@ -1065,6 +1065,54 @@
    "title": "One colour scheme, dark or light",
    "what": "Harbour, Salmon, Moss and Plum were removed, with the Colours panel and the Auto setting. One button now switches the original look between dark and light.",
    "insight": "Taken out at the owner's request: a dark and a light tone were all that was needed."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    129
+   ],
+   "kind": "improved",
+   "tab": "Technicals",
+   "title": "A chart for every pattern in the tables",
+   "what": "All Patterns now shows one compact chart per listed stock, including those still setting up, with a switch to the table. Filters split the list into broke, at the trigger and setting up. Ranges and Short Ideas chart every listed stock too.",
+   "insight": "On 28 December, 50 of the 93 triangle and rectangle rows had no chart, because only the first 12 stocks at or through their trigger were drawn. Charts are now drawn in the browser as they scroll into view."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    129
+   ],
+   "kind": "added",
+   "tab": "Today",
+   "title": "Sector map",
+   "what": "A tile for each business group of four or more stocks, coloured by its average move over today, 5 days, 1 month or 3 months. Clicking a tile lists the group's stocks.",
+   "insight": "Shows where the market moved at a glance. It is a plain average, so a small company counts as much as a large one."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    129
+   ],
+   "kind": "removed",
+   "tab": "Today",
+   "title": "Since your last visit and From a call",
+   "what": "Both sections were removed at the owner's request, along with the NEW tags the first one placed on stock names.",
+   "insight": "The call card repeated the newest call on file, so it rarely changed."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "prs": [
+    129
+   ],
+   "kind": "fixed",
+   "tab": "All tabs",
+   "title": "Overlapping bars, and a stock list that starts on F&O",
+   "what": "The section links on Today now stop below the tab bar instead of covering it. The stock-list dropdown moved from the header to the Stocks search row and starts on F&O; search looks through every stock. A sun or moon icon switches the tone.",
+   "insight": "On the current tabs the dropdown only filtered the Stocks list. Its ranks compared a stock's place among all stocks with the size of the chosen list; they now rank within the list."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

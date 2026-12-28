@@ -1,3 +1,4 @@
+import re
 import numpy as np, pandas as pd
 import patterns as P, webpage
 
@@ -86,9 +87,14 @@ def test_the_tab_has_three_subtabs_with_rules_filters_tables_and_charts():
     M = world(); M["patterns"] = P.build(M); M["results"] = []
     html = webpage.tab_patterns(M)
     for t in ("ASCENDING TRIANGLE", "DESCENDING TRIANGLE", "RECTANGLE", "SHORTLIST", "ALL PATTERNS", "HOW THIS PATTERN IS DEFINED"): assert t in html
-    assert html.count('data-sub="ascending"') == 2 and html.count('data-sub="bases"') == 2 and html.count('data-sub="shorts"') == 2 and html.count("<svg") >= 3
+    assert html.count('data-sub="ascending"') == 2 and html.count('data-sub="bases"') == 2 and html.count('data-sub="shorts"') == 2
     assert "BREAKOUT BASES" in html and "SHORT IDEAS" in html and 'id="p-bases"' in html          # the two former tabs now live here, with the base scanner's id kept for its filters and 'class="ptchip' in html and 'data-fo="1"' in html and "TARGET" in html
     assert "need about 120 sessions" in webpage.tab_patterns({"patterns": None})
+    listed = [(r["sym"], kind, tf[0]) for tf in ("daily", "weekly") for kind, rows in M["patterns"][tf]["found"].items() for r in rows]
+    cards = re.findall(r'<div class="card ptc" data-s="([^"]+)" data-k="(\w+)" data-tf="(\w)"', html)
+    assert listed and sorted(cards) == sorted(listed)                                      # a chart card for every stock in every table, setting up or broken out
+    drawn = {(s, p["k"], p["tf"]) for s, x in webpage.screen_flags(M).items() for p in x["pt"]}
+    assert set(listed) <= drawn                                                           # and the browser holds the lines to draw for each
 
 
 def test_signal_confluence_is_archived_and_credit_desk_renamed():
@@ -262,7 +268,7 @@ def test_high_delivery_is_judged_on_the_break_session_and_leads_the_tables():
     rows = out["found"]["ascending"]; breaks = [r for r in rows if r["status"] == "BREAKOUT"]
     assert [r["confirmed"] for r in breaks] == sorted([r["confirmed"] for r in breaks], reverse=True)         # confirmed breaks come first within the break status
     M["patterns"] = P.build(M); M["results"] = []; html = webpage.tab_patterns(M)
-    assert "HIGH-DELIVERY BREAKS" in html and "DELIVERY ON THE BREAK" in html and "HIGH DELIVERY" in html and 'data-conf="1"' in html
+    assert "ON HIGH DELIVERY" in html and "DELIVERY ON THE BREAK" in html and "× delivery" in html and 'data-conf="1"' in html
 
 
 def swings_reference(x, k, high):

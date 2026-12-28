@@ -407,32 +407,8 @@ def today_data(M):
         for r, tf, kind in br:
             if r["status"] == want and r["sym"] not in [p["s"] for p in pick]:
                 pick.append(dict(s=r["sym"], k=kind, tf=tf[0], st=want)); break
-    M["_today"] = dict(focus=pick, asof=f"{M['dates'][-1]:%Y-%m-%d}", items=visit_items(M, br))
+    M["_today"] = dict(focus=pick)
     return M["_today"]
-
-
-def visit_items(M, br=None):
-    """Everything the Today page lists, as [key, group, symbol, label] rows. The browser keeps the keys of the last build it showed and highlights what is new since then."""
-    br = _breaks(M) if br is None else br; kinds = {k: t for k, t, _ in patterns_mod.KINDS}; out = []
-    for r, tf, kind in br:
-        way = "breakout" if r["status"] == "BREAKOUT" else "breakdown"
-        out.append([f'b|{r["sym"]}|{kind}|{tf}|{way}', "brk", r["sym"], f'{way} · {tf} {kinds[kind].lower()} · {r["brk_ratio"]:.1f}×'])
-    X = M.get("shorts") or {}; seen = {}
-    for k, v in (X.get("screens") or {}).items():
-        for r in v["rows"].itertuples():
-            if bool(getattr(r, "fo", True)): seen.setdefault(r.sym, []).append(v["title"].lower())
-    out += [[f"s|{s}", "short", s, " · ".join(t)] for s, t in seen.items()]
-    cash = M.get("cash_accumulation")
-    if cash is not None and len(cash): out += [[f"c|{r.sym}", "cash", r.sym, f"{int(r.days)}D · {r.ratio:.1f}×"] for r in cash.itertuples()]
-    bases = M.get("breakout_bases")
-    if bases is not None and len(bases): out += [[f"f|{r.sym}", "base", r.sym, f"{int(r.base_days)}D base"] for r in bases[bases["stage"] == "fresh"].itertuples()]
-    out += [[f'g|{c["group"]}', "cluster", "", f'{len(c["members"])} stocks near a breakout'] for c in (M.get("sector_clusters") or [])]
-    ups, downs = readout_mod.top(M.get("readout"))
-    out += [[f'r|{s}|{"up" if r["score"] > 0 else "down"}', "readout", s, f'readout {"+" if r["score"] > 0 else MINUS}{abs(r["score"])}'] for s, r in ups + downs]
-    seen_keys = set(); uniq = []
-    for row in out:
-        if row[0] not in seen_keys: seen_keys.add(row[0]); uniq.append(row)
-    return uniq
 
 
 def _spark(vals, colour="var(--am)", w=220, h=46):
@@ -454,8 +430,39 @@ def _pace(now, before):
     return f"{d:+.0f}%".replace("-", MINUS), "pup" if d >= 0 else "pdn"
 
 
+SECTOR_MIN = 4                       # fewer stocks than this and one name decides the group's average
+
+
+def sector_moves(M):
+    """[group, [average % move over each period], [[symbol, move, ...], ...]] for every business group with enough stocks: a plain average, so a large company counts the same as a small one."""
+    C = M.get("C"); groups = {}
+    if C is None: return []
+    for s, g in sectors_mod.load().items():
+        if s in C.columns: groups.setdefault(g, []).append(s)
+    filled = C.ffill(); last = filled.iloc[-1]; moves = {n: (last / filled.iloc[-1 - n] - 1) * 100 for n in SECTOR_PERIODS if len(C) > n}
+    clean = lambda v: None if v is None or pd.isna(v) or not np.isfinite(v) else round(float(v), 1)
+    out = []
+    for g, syms in groups.items():
+        if len(syms) < SECTOR_MIN: continue
+        avg = [clean(moves[n][syms].mean()) if n in moves else None for n in SECTOR_PERIODS]
+        if avg[0] is not None: out.append([g, avg, [[s] + [clean(moves[n][s]) if n in moves else None for n in SECTOR_PERIODS] for s in syms]])
+    return sorted(out, key=lambda x: -x[1][0])
+
+
+SECTOR_PERIODS = (1, 5, 20, 63)
+
+
+def sector_map_html(M):
+    rows = sector_moves(M)
+    if not rows: return ""
+    M.setdefault("_sector_moves", rows)
+    segs = "".join(f'<button type="button" class="fochip smp{" on" if i == 0 else ""}" data-p="{i}">{lab}</button>' for i, lab in enumerate(("TODAY", "5 DAYS", "1 MONTH", "3 MONTHS")))
+    return (f'<section class="tdsec" id="td-sectors"><div class="tdsech"><h2>Sector map</h2><span class="mut">Average move of the stocks in each group, best to worst. Click one for its stocks</span><div class="urgrp smseg">{segs}</div></div>'
+            '<div class="smgrid"></div><div class="smopen" hidden></div></section>')
+
+
 def tab_today(M):
-    """The landing page: a headline, the three charts worth a look, what exchange and power activity says, the short ideas, one call, and the rest of what is new."""
+    """The landing page: a headline, the three charts worth a look, what exchange and power activity says, the short ideas, and the rest of what is new."""
     br = _breaks(M); focus = today_data(M)["focus"]; date = M["dates"][-1]
     nifty = M["nifty"].dropna(); nchg = (nifty.iloc[-1] / nifty.iloc[-2] - 1) * 100 if len(nifty) > 1 else None
     ups = [t for t in br if t[0]["status"] == "BREAKOUT"]; downs = [t for t in br if t[0]["status"] == "BREAKDOWN"]
@@ -480,7 +487,7 @@ def tab_today(M):
     tile = lambda big, lab, cls="", to="": f'<{"a data-jump=" + chr(34) + to + chr(34) if to else "div"} class="tdtile"><b class="{cls if big not in ("0", "–") else "mut"}">{big}</b><span>{lab}</span></{"a" if to else "div"}>'
     tiles = (tile(pc(nchg, 2) if nchg is not None else "–", "NIFTY TODAY", "pup" if (nchg or 0) >= 0 else "pdn") + tile(str(len(ups)), "HIGH-DELIVERY BREAKOUTS", "pup", "td-new") + tile(str(len(downs)), "HIGH-DELIVERY BREAKDOWNS", "pdn", "td-new")
              + tile(str(len(newshort)), "NEW SHORT IDEAS", "", "td-short") + tile("–" if newcash is None else str(len(newcash)), "NEW ACCUMULATION", "", "td-new") + tile("–" if fresh is None else str(len(fresh)), "FRESH BASES", "", "td-new"))
-    hero = (f'<section class="tdhero"><h1>{date:%A, %-d %B %Y}</h1><p class="tdlead">{headline}</p><div class="tdtiles">{tiles}</div>{regime_banner(M)}<div id="td-visit" class="tdvisit"></div></section>')
+    hero = (f'<section class="tdhero"><h1>{date:%A, %-d %B %Y}</h1><p class="tdlead">{headline}</p><div class="tdtiles">{tiles}</div>{regime_banner(M)}</section>')
 
     clus = cluster_html(M, charts=3, rows=True)
     clus_html = (f'<section class="tdsec" id="td-clusters"><div class="tdsech"><h2>Sector clusters</h2><span class="mut">Groups with several stocks near a breakout together, and whether delivery is above normal. Open one for its charts</span></div>{clus}</section>' if clus else "")
@@ -505,11 +512,11 @@ def tab_today(M):
     XB = M.get("exchange_tracker") or {}
     if XB.get("available"):
         s_ = XB["series"]; r5 = s_["roll5"].iloc[-1]; r5b = s_["roll5"].iloc[-6] if len(s_) > 6 else None; d, c = _pace(r5, r5b)
-        tiles2.append(('BSE OPTIONS', f'₹{r5:,.0f} cr', f'5-session average per day <b class="{c}">{d}</b> against five sessions ago. {esc(XB["commentary"][2]) if len(XB.get("commentary", [])) > 2 else ""}', _spark(s_["roll5"].tail(80)), f'As of {XB["asof"]:%d %b %Y}', d, c, "exchange"))
+        tiles2.append(('BSE OPTIONS', f'₹{r5:,.0f} cr', '5-session average a day, against five sessions ago', _spark(s_["roll5"].tail(80)), f'As of {XB["asof"]:%d %b %Y}', d, c, "exchange"))
     XM = M.get("mcx_tracker") or {}
     if XM.get("available"):
         s_ = XM["series"]; r5 = s_["roll5"].iloc[-1]; r5b = s_["roll5"].iloc[-6] if len(s_) > 6 else None; d, c = _pace(r5, r5b)
-        tiles2.append(('MCX OPTIONS', f'₹{r5:,.0f} cr', f'5-session average per day <b class="{c}">{d}</b> against five sessions ago. {esc(XM["commentary"][1]) if len(XM.get("commentary", [])) > 1 else ""}', _spark(s_["roll5"].tail(80), "var(--blue)"), f'Latest verified {XM["asof"]:%d %b %Y}', d, c, "exchange"))
+        tiles2.append(('MCX OPTIONS', f'₹{r5:,.0f} cr', '5-session average a day, against five sessions ago', _spark(s_["roll5"].tail(80), "var(--blue)"), f'Latest verified {XM["asof"]:%d %b %Y}', d, c, "exchange"))
     PW = M.get("power") or {}; ser = (PW.get("series") or {}).get("ALL")
     if ser:
         ys = sorted(ser["years"]); cur, prev = ser["years"][ys[-1]], ser["years"][ys[-2]] if len(ys) > 1 else None
@@ -517,14 +524,9 @@ def tab_today(M):
         if win and prev:
             pw = [x for x in prev[max(0, k - 14):k] if x is not None]; d, c = _pace(sum(win) / len(win), sum(pw) / len(pw) if pw else None)
             iex = (PW.get("iex") or {}).get("latest") or {}
-            tiles2.append(('POWER GENERATION', f'{sum(win) / len(win):,.0f} MU/day', f'Last 14 days <b class="{c}">{d}</b> against the same days last year. Data through {esc(PW["asof"])}.', _spark(cur[max(0, k - 80):k], "var(--g)"), "All conventional + hydro generation", d, c, "alt"))
-    cons = ""
-    if len(tiles2) >= 2:
-        hot = [(n, d) for n, _, _, _, _, d, c, _ in tiles2 if c == "pup"]; cool = [(n, d) for n, _, _, _, _, d, c, _ in tiles2 if c == "pdn"]
-        cons = ("<p class=\"tdcons\">" + (f'Running hotter: <b>{", ".join(_nice(n) for n, _ in hot)}</b>. ' if hot else "") + (f'Running cooler: <b>{", ".join(_nice(n) for n, _ in cool)}</b>. ' if cool else "")
-                + "Each is the recent average against five sessions ago (power: against the same days last year), so it reads direction, not level.</p>")
-    t2 = "".join(f'<a class="tdact" data-go="{go}"><span class="tdlab">{n}</span><b class="tdbig">{big}</b><span class="tdmeta {c}">{d}</span>{sp}<p>{txt}</p><small class="mut">{foot}</small></a>' for n, big, txt, sp, foot, d, c, go in tiles2)
-    act_html = f'<section class="tdsec" id="td-activity"><div class="tdsech"><h2>Exchange and power activity</h2><span class="mut">Options premium turnover and power generation</span></div><div class="tdactgrid n{len(tiles2)}">{t2}</div>{cons}</section>' if tiles2 else ""
+            tiles2.append(('POWER GENERATION', f'{sum(win) / len(win):,.0f} MU/day', 'Last 14 days, against the same days last year', _spark(cur[max(0, k - 80):k], "var(--g)"), f'Through {esc(PW["asof"])}', d, c, "alt"))
+    t2 = "".join(f'<a class="tdact" data-go="{go}"><span class="tdlab">{n}</span><span class="tdnum"><b class="tdbig">{big}</b><span class="tdmeta {c}">{d}</span></span>{sp}<small class="mut">{basis} · {foot}</small></a>' for n, big, basis, sp, foot, d, c, go in tiles2)
+    act_html = f'<section class="tdsec" id="td-activity"><div class="tdsech"><h2>Exchange and power activity</h2><span class="mut">Options premium turnover and power generation</span></div><div class="tdactgrid n{len(tiles2)}">{t2}</div></section>' if tiles2 else ""
 
     # short ideas
     chips = ""
@@ -552,17 +554,6 @@ def tab_today(M):
                f'<div class="fobar"><span class="mut">SHOW</span><div class="urgrp"><button type="button" class="fochip rdfo on" data-fo="all">ALL · {len(ups) + len(downs)}</button><button type="button" class="fochip rdfo" data-fo="1">F&amp;O ONLY · {nfo_all}</button></div></div>'
                f'<div class="tdrdgrid"><div class="tdrd">{rdhead("ABOVE +2", ups)}{rdlist(ups, 1)}</div><div class="tdrd">{rdhead("BELOW −2", downs)}{rdlist(downs, -1)}</div></div></section>')
 
-    # one call
-    call_html = ""
-    avail = sorted(((s_, c) for s_, c in M.get("calls", {}).items() if c.get("analysis")), key=lambda x: x[1].get("filed_at", ""), reverse=True)
-    if avail:
-        s_, c = avail[0]; a = c["analysis"]; lab = outlook.classify(a, ()).get("label", "")
-        pts = a.get("next_quarter_outlook") or []; pt = pts[0] if pts else None; foc = (a.get("analyst_focus") or [None])[0]; risk = (a.get("key_risks") or [None])[0]
-        call_html = ('<section class="tdsec"><div class="tdsech"><h2>From a call</h2>' + ('' if "calls" in ARCHIVED_TABS else '<a class="tdlink" data-go="calls">OPEN THE CALL LIBRARY →</a>') + '</div>'
-                     f'<div class="tdcall"><div class="tdcallh"><h3>{stk(s_, M)} <span class="mut">{esc(c.get("company_name", ""))}</span></h3><span class="tdlab">{esc(a.get("call_period", ""))} · {esc(lab.upper())}</span></div>'
-                     + (f'<blockquote><b>{esc(pt["topic"])}</b><br>{esc(pt.get("summary", ""))}<cite>{esc(pt.get("speaker", ""))}, {esc(pt.get("role", ""))}</cite></blockquote>' if pt else "")
-                     + '<div class="tdcallf">' + (f'<div><span class="tdlab">ANALYSTS PRESSED ON</span>{esc(foc["topic"])}</div>' if foc else "") + (f'<div><span class="tdlab">KEY RISK</span>{esc(risk)}</div>' if risk else "") + '</div></div></section>')
-
     # the rest
     def pills(items): return " ".join(f'<span class="tdpill">{x}</span>' for x in items)
     cashp = [f'{stk(r.sym, M)} <span class="mut">{int(r.days)}D · {r.ratio:.1f}×</span>' for r in newcash.itertuples()] if newcash is not None and len(newcash) else []
@@ -574,10 +565,10 @@ def tab_today(M):
             + "".join(f'<div><span class="tdlab">{lab} · <a class="tdlink" data-go="{go}">SEE ALL →</a></span><p>{pills(items)}</p></div>' for lab, items, go in blocks if items)
             + '<div><span class="tdlab">YOUR WATCHLIST</span><div id="today-wl" class="ptwl"></div></div></div>'
             + (f'<p class="mut tdnone">Nothing {"else " if len(none) < 3 else ""}new in {" or ".join([", ".join(none[:-1]), none[-1]] if len(none) > 1 else none)}.</p>' if none else "") + '</section>')
-    parts = [("td-intel", "Intelligence", intel_html(M)), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
+    parts = [("td-sectors", "Sector map", sector_map_html(M)), ("td-intel", "Intelligence", intel_html(M)), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
              ("td-new", "Also new", rest), ("td-activity", "Exchange and power", act_html)]
     jump = '<nav class="tdjump" aria-label="On this page">' + "".join(f'<a data-jump="{k}" href="#" role="button">{lab}</a>' for k, lab, h in parts if h) + '</nav>'
-    return f'<div class="today">{hero}{jump}{"".join(h for _, _, h in parts)}{call_html}</div>'
+    return f'<div class="today">{hero}{jump}{"".join(h for _, _, h in parts)}</div>'
 
 
 def intel_html(M):
@@ -1249,8 +1240,9 @@ def stocks_json(M):
     r1 = lambda v: nz(v, lambda x: round(float(x), 2))
     fu = [[r.sym, int(r.t), code[r.stage], sum(1 << i for i, f in enumerate(order) if getattr(r, f)), r1(r.r5), r1(r.r10), r1(r.r20), r1(r.x5), r1(r.x10), r1(r.x20),
            r1(r.mdd20), None if r.fail20 is None or pd.isna(r.fail20) else int(bool(r.fail20)), r1(r.to_date), int(r.age)] for r in sig.itertuples()]
-    default = M["screen"]["sym"].iloc[0] if len(M["screen"]) else M["syms"][0]
-    return dict(dates=dates, mas=metrics.MA_SET, nifty=[nz(x, lambda v: round(float(v), 2)) for x in M["nifty"]], hz=[[n, h] for n, h in metrics.HORIZONS], default=default, universes=M["memberships"], stocks=out, fu=fu, heat=M.get("heat"), power=M.get("power"))
+    ranked = list(M["screen"]["sym"]) if len(M["screen"]) else list(M["syms"]); start = set(M["memberships"].get("fo") or [])
+    default = next((s for s in ranked if s in start), next((s for s in M["syms"] if s in start), ranked[0]))          # the first stock shown is one of the list the page starts on
+    return dict(dates=dates, mas=metrics.MA_SET, nifty=[nz(x, lambda v: round(float(v), 2)) for x in M["nifty"]], hz=[[n, h] for n, h in metrics.HORIZONS], default=default, universes=M["memberships"], stocks=out, fu=fu, heat=M.get("heat"), power=M.get("power"), sectors=M.get("_sector_moves") or sector_moves(M))
 
 
 
@@ -1270,10 +1262,18 @@ def tab_watchlist(M):
             '<div id="wl-body"></div>')
 
 
+def universe_choices(M):
+    """The stock lists offered beside the search on Stocks, F&O first because it is the one the page starts on. Lists the build could not load are left out."""
+    choices = [("fo", "F&amp;O stocks"), ("top1000", "Top 1000"), ("nifty100", "Nifty 100"), ("nifty250", "Nifty 100 + Midcap 150"), ("nifty500", "Nifty 500"), ("smallcap250", "Nifty Smallcap 250")]
+    return [(k, label) for k, label in choices if (M.get("memberships") or {}).get(k)]
+
+
 def _stocks_chart(M):
+    opts = "".join(f'<option value="{k}">{label} · {len(M["memberships"][k])}</option>' for k, label in universe_choices(M))
     return ('<div class="sx"><aside class="sl"><input id="q" placeholder="Search a stock (press /)" aria-label="Search a stock" autocomplete="off" autocapitalize="characters" spellcheck="false">'
             '<button type="button" class="seg" id="wlonly" aria-pressed="false" title="Show only my watchlist" aria-label="Show only my watchlist">★</button>'
-            '<select id="sort"><option value="az">Sort: A to Z</option><option value="ratio">Sort: delivery ÷ 20d avg</option><option value="px">Sort: price move today</option><option value="rs">Sort: 20-day relative strength</option></select>'
+            f'<select id="universe" aria-label="Which stocks to list" title="Which stocks the list shows. Search always looks through all of them">{opts}</select>'
+            '<select id="sort" aria-label="Sort the list"><option value="az">Sort: A to Z</option><option value="ratio">Sort: delivery ÷ 20d avg</option><option value="px">Sort: price move today</option><option value="rs">Sort: 20-day relative strength</option></select>'
             '<div id="list"></div></aside><div class="sr"><div id="sh"></div>'
             '<div class="rb"><span class="mut">RANGE</span><button class="seg" data-r="504">2Y</button><button class="seg on" data-r="252">1Y</button><button class="seg" data-r="126">6M</button><button class="seg" data-r="63">3M</button>'
             '<span class="mut malabel">MOVING AVG</span><button class="seg mab" data-ma="32">32</button><button class="seg mab on" data-ma="50">50</button><button class="seg mab" data-ma="100">100</button><button class="seg mab on" data-ma="200">200</button><button class="seg mab" data-ma="233">233</button><button class="seg mab" data-ma="377">377</button><button class="seg mab" data-ma="610">610</button>'
@@ -1392,7 +1392,7 @@ def backtest_panels(bt):
 
 
 SHORT_COLORS = {"cash_selling": "var(--org)", "laggards": "var(--vio)", "breakdown": "var(--r)", "rejection": "var(--ac)", "buildup": "var(--blue)", "near_lows": "var(--teal)", "retest": "var(--pink)"}
-SHORT_CHART_CAP = 30
+SHORT_CHART_CAP = 1000              # every stock in a short-idea table has its chart
 
 
 def earlier_touches(ch, pat, start):
@@ -1554,7 +1554,7 @@ def tab_shorts(M):
         crow.append(f'<tr><td class="l">{stk(r.sym, M)}</td><td><b>{int(r["count"])}</b></td><td class="l">{" · ".join(esc(titles[k].title()) for k in r.screens)}</td></tr>')
     overview = ('<p class="desc">Stocks flagged by more than one screen today. Agreement between screens that look at different things (selling, relative weakness, a broken level, open interest) is the closest this page gets to conviction.</p>'
                 + (table([("STOCK", "l"), ("SCREENS", ""), ("WHICH", "l")], crow) if crow else '<div class="card rempty">No F&amp;O stock is flagged by two or more screens today.</div>')
-                + (short_cards(list(conf[conf["count"] >= 2]["sym"]), M, X, lambda sym: list(conf.loc[conf.sym == sym, "screens"].iloc[0]), cap=12) if len(conf[conf["count"] >= 2]) else "")
+                + (short_cards(list(conf[conf["count"] >= 2]["sym"]), M, X, lambda sym: list(conf.loc[conf.sym == sym, "screens"].iloc[0])) if len(conf[conf["count"] >= 2]) else "")
                 + '<h3 class="fuh">HOW MANY EACH SCREEN FLAGS TODAY</h3>'
                 + table([("SCREEN", "l"), ("TODAY", ""), ("REPLAY: MOVE VS NIFTY, NEXT 10 SESSIONS", ""), ("REPLAY: UNDERPERFORMED", ""), ("PAST FLAGS", "")],
                         [srow(v) for v in X["screens"].values()]))
@@ -1569,7 +1569,7 @@ def tab_shorts(M):
             rows.append(f'<tr class="{"cashnew" if r.new else ""}" data-fo="{int(bool(r.fo))}"><td class="l">{stk(r.sym, M)}{fo} {tag}</td><td>{int(r.days)}</td><td>{r.brk_date:%d %b}</td><td{heat(r.brk_ratio - 1, 3)}>{r.brk_ratio:.1f}×</td>'
                         f'<td{heat(r.depth, 15)}>{pc(r.depth)}</td><td{heat(r.dist, 4)}>{pc(r.dist)}</td><td>{r.close:,.2f}</td><td{heat(r.px1d, 5)}>{pc(r.px1d)}</td><td>{"–" if pd.isna(r.ratio) else f"{r.ratio:.2f}×"}</td></tr>')
         tbl = table([("STOCK", "l"), ("SESSIONS SINCE BREAK", ""), ("BROKE ON", ""), ("DELIVERY ON BREAK", ""), ("LOWEST SINCE VS 200DMA", ""), ("NOW VS 200DMA", ""), ("CLOSE", ""), ("PX 1D", ""), ("DELIVERY ÷ 20D", "")], rows, "cashwatch retesttable") if rows else '<div class="card rempty">No stock is retesting a lost 200-day average today.</div>'
-        cards = short_cards(list(df["sym"]), M, X, lambda sym: ["retest"], cap=30) if len(df) else ""
+        cards = short_cards(list(df["sym"]), M, X, lambda sym: ["retest"]) if len(df) else ""
         cards = re.sub(r'<div class="shlegend">.*?</div>', '<div class="shlegend"><i class="shln" style="border-color:var(--vio)"></i>200-day average <i class="shln a"></i>50-day <i class="shln b"></i>100-day</div>', cards, count=1, flags=re.S)
         fo_of = dict(zip(df["sym"], df["fo"]))
         cards = re.sub(r'<div class="card shcard">(<div class="shhead"><b><a class="stk" data-s="([^"]+)")', lambda m: f'<div class="card shcard" data-fo="{int(bool(fo_of.get(m.group(2))))}">{m.group(1)}', cards)
@@ -1729,7 +1729,7 @@ def tab_ranges(M):
             rows.append(f'<tr data-fo="{int(r["fo"])}" data-status="{r["status"]}"><td class="l">{stk(r["sym"], M)}{fo}</td><td class="l"><span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}</td><td>{prior}</td>'
                         f'<td>{r["bottom"]:,.0f} – {r["top"]:,.0f} <span class="mut">({r["height_pct"]:.0f}%)</span></td><td>{r["nt"]} / {r["nb"]}</td><td>{r["days"]}</td><td>{r["close"]:,.2f}</td><td>{ext}</td>'
                         f'<td>{r["level"]:,.0f}</td><td>{r["mid"]:,.0f}</td><td>{r["target"]:,.0f} <span class="mut">({(r["target"] / r["level"] - 1) * 100:+.0f}%)</span></td>{redge(r)}</tr>')
-            if len(cards) < 12 and r["status"] in ("BREAKOUT", "BREAKDOWN", "AT TOP", "AT BOTTOM"):
+            if True:
                 cards.append(f'<div class="card shcard" data-fo="{int(r["fo"])}" data-status="{r["status"]}"><div class="shhead"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span>'
                              f'<span class="ptst {cls_[r["status"]]}">{r["status"]}</span>{cont}<span class="mut shdays">PRIOR {prior}</span></div>'
                              f'<div class="shzones">{r["nt"]} touches on top · {r["nb"]} at the bottom · {r["days"]} {unit} · {r["height_pct"]:.0f}% tall · {r["switches"]} side changes · {r["crossings"]} crossings of the middle · '
@@ -1845,7 +1845,9 @@ def tab_patterns(M):
         return (f'<span class="ptst up" title="Delivery on the break session against its own recent average">HIGH DELIVERY {x:.1f}×</span>' if r.get("confirmed")
                 else f'<span class="ptst mut" title="Delivery on the break session against its own recent average">DELIVERY {x:.1f}×</span>')
 
-    def start_on_confirmed(rows): return any(r.get("confirmed") for r in rows)
+    def group(r): return "BROKE" if r["status"] in ("BREAKOUT", "BREAKDOWN") else "FORMING" if r["status"] in ("FORMING", "IN RANGE") else "NEAR"
+
+    def row_attrs(r): return f'data-status="{group(r)}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"'
 
     def edge_td(r):
         e = r.get("edge")
@@ -1894,7 +1896,6 @@ def tab_patterns(M):
                 f'{r["height_pct"]:.0f}% tall · target {r["target"]:,.0f} ({(r["target"] / r["close"] - 1) * 100:+.0f}%)')
 
     def table_for(kind, rows, unit="sessions"):
-        only = start_on_confirmed(rows)
         if not rows: return '<div class="card rempty">No stock matches these rules today.</div>'
         body = []
         for r in rows:
@@ -1903,40 +1904,40 @@ def tab_patterns(M):
                 dist = min(((r["close"] / r["top"] - 1) * 100, (r["close"] / r["bottom"] - 1) * 100), key=abs)
             else:
                 dist = (r["close"] / r["level"] - 1) * 100
-            body.append(f'<tr data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><td class="l">{stk(r["sym"], M)}{" <span class=\"mut\">F&amp;O</span>" if r["fo"] else ""}</td>'
+            body.append(f'<tr {row_attrs(r)}><td class="l">{stk(r["sym"], M)}{" <span class=\"mut\">F&amp;O</span>" if r["fo"] else ""}</td>'
                         f'<td class="l"><span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span> {ev_badge(r)}</td><td>{lvl}</td><td{heat(dist, 8)}>{pc(dist)}</td><td>{r["target"]:,.0f} <span class="mut">({pc((r["target"] / r["close"] - 1) * 100, 0)})</span></td>'
                         f'<td{heat(r["rs3m"], 30)}>{pc(r["rs3m"])}</td><td>{"–" if r["status"] not in ("BREAKOUT", "BREAKDOWN") or pd.isna(r.get("brk_ratio", np.nan)) else f"{r["brk_ratio"]:.2f}×"}</td>{edge_td(r)}</tr>')
         headr = [("STOCK", "l"), ("STATUS", "l"), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY ON THE BREAK", ""), ("REPLAY EDGE · BREAKS", "")]
         return table(headr, body, "cashwatch ptable")
 
-    def cards_for(kind, rows, XX, cap=12):
-        only = start_on_confirmed(rows)
-        out = []; total = len(rows); rows = [r for r in rows if r["status"] not in ("FORMING", "IN RANGE")]            # charts for the actionable ones; the rest stay in the table
-        for r in rows[:cap]:
-            ch = XX["charts"].get(r["sym"])
-            if not ch or kind not in ch["patterns"]: continue
-            pat = ch["patterns"][kind]; start = max(0, min(a[0] for ln in pat["lines"] for a in (ln["a"], ln["b"])) - 12)
-            px1 = r["px1d"]
-            out.append(f'<div class="card shcard" data-status="{esc(r["status"])}" data-fo="{1 if r["fo"] else 0}" data-ev="{1 if r.get("event") else 0}" data-conf="{1 if r.get("confirmed") else 0}"{" hidden" if only and not r.get("confirmed") else ""}><div class="shhead"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span><span class="{"pup" if px1 >= 0 else "pdn"}">{pc(px1)}</span>'
-                       f'{ev_badge(r)}{dv_badge(r)}<span class="ptst {cls.get(r["status"], "mut")} shdays">{esc(r["status"])}</span></div><div class="shzones">{info(r, XX["cfg"].unit)}</div>{short_chart(r["sym"], ch, [], start=start, pattern=dict(pat, earlier=earlier_touches(ch, pat, start)[0]))}{earlier_touches(ch, pat, start)[1]}</div>')
-        more = (f'<p class="desc">Charts for the {len(out)} stocks that have broken out or are at or near their trigger level; the {total - len(rows)} still forming or sitting mid-range are in the table only.'
-                + (f' Showing the first {cap} of {len(rows)}.' if len(rows) > cap else "") + '</p>')
+    def cards_for(kind, tf, rows):
+        """One card per row of the table. The chart itself is drawn in the browser when the card scrolls into view, from the candles the page already holds."""
+        out = []
+        for r in rows:
+            level = f'{r["bottom"]:,.0f} – {r["top"]:,.0f}' if kind == "rectangle" else f'{r["level"]:,.0f}'
+            word = "Range" if kind == "rectangle" else "Resistance" if kind == "ascending" else "Support"
+            n = r["touches_flat"] + (r["touches_line"] if kind == "rectangle" else 0)
+            out.append(f'<div class="card ptc" data-s="{esc(r["sym"])}" data-k="{kind}" data-tf="{tf[0]}" {row_attrs(r)}><div class="ptch"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span><span class="{"pup" if r["px1d"] >= 0 else "pdn"}">{pc(r["px1d"])}</span>'
+                       f'<span class="ptcs">{ev_badge(r)}<span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span></span></div><div class="ptcc"></div>'
+                       f'<div class="ptci" title="{esc(info(r, P[tf]["cfg"].unit))}">{word} <b>{level}</b> · {n} touches · target <b>{r["target"]:,.0f}</b> ({(r["target"] / r["close"] - 1) * 100:+.0f}%)'.replace("(-", f"({MINUS}")
+                       + (f' · <b class="pup">{r["brk_ratio"]:.1f}× delivery</b>' if r.get("confirmed") else "") + '</div></div>')
         legend = ('<div class="shlegend"><i class="shln" style="border-color:var(--r)"></i>Resistance <i class="shln" style="border-color:var(--g)"></i>Support <i class="shln" style="border-color:var(--ac);border-top-style:dashed"></i>Target '
-                  f'<i class="shln a"></i>{XX["cfg"].name == "daily" and "50-day" or "10-week"} <i class="shln b"></i>{XX["cfg"].name == "daily" and "100-day" or "30-week"} <span class="mut">· circles are the swing points the lines are drawn through</span></div>')
-        return legend + f'<div class="shgrid">{"".join(out)}</div>{more}' if out else ""
+                  f'<i class="shln a"></i>{"50-day" if tf == "daily" else "10-week"} average <span class="mut">· circles are the swing points; the bars below are delivered shares</span></div>')
+        return f'<div class="ptcgrid">{"".join(out)}</div>{legend}'
 
     TF = [("daily", "DAILY"), ("weekly", "WEEKLY")]
 
     def pane(kind, tf, XX):
         rows = XX["found"][kind]; unit = XX["cfg"].unit
-        n_conf = sum(1 for r in rows if r.get("confirmed")); on_conf = n_conf > 0
-        chips = ('<div class="ptchips">'
-                 + (f'<button type="button" class="ptchip{" on" if on_conf else ""}" data-st="CONF">HIGH-DELIVERY BREAKS {n_conf}</button>' if rows else "")
-                 + f'<button type="button" class="ptchip{"" if on_conf else " on"}" data-st="ALL">ALL {len(rows)}</button>'
-                 + ('<button type="button" class="ptchip" data-ev="1">NEW / JUST BROKE</button>' if any(r.get("event") for r in rows) else "")
-                 + '<button type="button" class="ptchip" data-fo="1">F&amp;O ONLY</button></div>') if rows else ""
+        n = {g: sum(1 for r in rows if group(r) == g) for g in ("BROKE", "NEAR", "FORMING")}; n_conf = sum(1 for r in rows if r.get("confirmed"))
+        st = [("ALL", "ALL", len(rows)), ("BROKE", "BROKE OUT" if kind == "ascending" else "BROKE DOWN" if kind == "descending" else "BROKE", n["BROKE"]), ("CONF", "ON HIGH DELIVERY", n_conf), ("NEAR", "AT THE TRIGGER", n["NEAR"]), ("FORMING", "SETTING UP", n["FORMING"])]
+        n_ev = sum(1 for r in rows if r.get("event"))
+        chips = ('<div class="ptchips">' + "".join(f'<button type="button" class="ptchip{" on" if k == "ALL" else ""}" data-st="{k}">{lab} {c}</button>' for k, lab, c in st if c)
+                 + (f'<button type="button" class="ptchip" data-ev="1">NEW TODAY {n_ev}</button>' if n_ev else "")
+                 + '<button type="button" class="ptchip" data-fo="1">F&amp;O ONLY</button>'
+                 '<span class="ptmode"><button type="button" class="ptchip on" data-mode="charts">CHARTS</button><button type="button" class="ptchip" data-mode="table">TABLE</button></span></div>') if rows else ""
         order = '<p>Breaks come first, then setups at the trigger, then the rest. Within each, by the replay edge: how far past breaks of the same kind moved their way against Nifty in about a month, less the average stock (at least 30 replayed; the small number is how many).</p>'
-        return (f'{chips}{table_for(kind, rows, unit)}' + (f'<h3 class="fuh">CHARTS</h3>{cards_for(kind, rows, XX)}' if rows else "")
+        return (f'{chips}' + (f'<div data-view="charts">{cards_for(kind, tf, rows)}</div><div data-view="table" hidden>{table_for(kind, rows, unit)}</div><p class="ptnone mut" hidden>No stock matches these filters today.</p>' if rows else table_for(kind, rows, unit))
                 + _fold(f"HOW PAST {tf.upper()} BREAKS DID, AND THE ORDER", order + replay_html(kind, tf)))
 
     subs, views = [], ""
@@ -1970,11 +1971,9 @@ def render(M, asof_text):
     M["hist_label"] = f"{max(1, round(M['N'] / 252))}Y"
     sj = stocks_json(M); sj["today"] = today_data(M)
     data = json.dumps(sj, separators=(",", ":"))
-    choices = [("top1000", "TOP 1000"), ("nifty500", "NIFTY 500"), ("smallcap250", "NIFTY SMALLCAP 250"),
-               ("nifty250", "NIFTY 100 + MIDCAP 150"), ("nifty100", "NIFTY 100"), ("fo", "F&O")]
-    choices = [(k, label) for k, label in choices if M["memberships"].get(k)]
+    choices = universe_choices(M)
     def views(fn):
-        return "".join(f'<div class="uview" data-u="{k}"{("" if k == "top1000" else " hidden")}>{fn(M, allowed=M["memberships"][k])}</div>' for k, _ in choices)
+        return "".join(f'<div class="uview" data-u="{k}"{("" if i == 0 else " hidden")}>{fn(M, allowed=M["memberships"][k])}</div>' for i, (k, _) in enumerate(choices))
     archived = ARCHIVED_TABS                                   # tabs kept in the code but not shown or built; see README to bring one back
     candidates = [("today", "TODAY", lambda: tab_today(M)), ("stocks", "STOCKS", lambda: tab_stocks(M)), ("high52", "52W HIGHS", lambda: tab_52w_highs(M)),
                   ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICALS", lambda: tab_patterns(M)),
@@ -1987,8 +1986,7 @@ def render(M, asof_text):
     LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
-    opts = "".join(f'<option value="{k}">{label}</option>' for k, label in choices)
-    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><select id="universe" aria-label="Stock universe">{opts}</select>{theme.BUTTON}<div class="meta">{asof_text}</div></div></header>')
+    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><div class="meta">{asof_text}</div>{theme.BUTTON}</div></header>')
     names = {k: lbl for k, lbl, _ in candidates}
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
@@ -2063,10 +2061,7 @@ table.ca td.note{white-space:normal;min-width:340px;max-width:560px;color:var(--
 #insights{background:var(--panel);border-top:3px solid var(--ink);padding:12px;align-self:start}.ititle{font:800 12px var(--sans);letter-spacing:.1em;margin-bottom:9px}.resultbox{background:color-mix(in srgb,var(--am) 15%,transparent);border-left:3px solid var(--am);padding:10px;margin-bottom:12px}.resultbox b{display:block;color:var(--ac)}.ievent{padding:9px 6px;border-top:1px solid var(--line);font:11px var(--mono);white-space:nowrap}.ievent.cashbuy{background:color-mix(in srgb,var(--g) 13%,transparent);box-shadow:inset 3px 0 var(--g);color:var(--ink)}.ievent.cashsell{background:color-mix(in srgb,var(--r) 13%,transparent);box-shadow:inset 3px 0 var(--r);color:var(--ink)}.ievent .idate{display:inline-block;color:var(--mut);margin-right:7px;white-space:nowrap}.itag{display:inline-block;font:800 9px var(--sans);letter-spacing:.06em;padding:3px 5px;margin-right:6px;background:var(--raise)}.itag.del{color:var(--ink)}.itag.oi{color:var(--blue)}.itag.cash{background:var(--g);color:var(--on)}.itag.cashsell{background:var(--r);color:var(--on)}.inone{color:var(--mut);font-size:12px;line-height:1.5}
 .mahere{margin-top:15px;padding-top:13px;border-top:2px solid var(--line2)}.mahit{margin-top:7px;padding:9px 10px;background:var(--raise);border-left:3px solid var(--am);font:11px var(--mono);line-height:1.5}.mahit b{font:800 12px var(--sans);color:var(--ac)}.mahit .cross{display:inline-block;margin-left:6px;padding:2px 5px;background:var(--g);color:var(--on);font:800 8px var(--sans);letter-spacing:.05em}.mahit .fresh{color:var(--g)}
 .fochip{border:0;background:var(--inset);color:var(--mut);padding:8px 12px;font:800 10px var(--sans);letter-spacing:.06em;cursor:pointer}.fochip.on{background:var(--ink);color:var(--on)}.regime{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 18px;padding:10px 14px;border-left:3px solid var(--g);background:color-mix(in srgb,var(--g) 8%,transparent);font-size:12.5px}.regime b{font:800 10px var(--sans);letter-spacing:.1em}.regime.caution{border-color:var(--am);background:color-mix(in srgb,var(--am) 12%,transparent)}.regime.weak{border-color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.regime small{flex-basis:100%;font:10px var(--mono)}.ptfull{font:800 9px var(--sans);letter-spacing:.08em;margin:8px 0 2px}.tlhero h1{font-size:clamp(32px,5.5vw,54px)}.tlactivity{display:block;width:100%;height:auto;background:var(--panel);padding:8px}.tlgone{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px;font-size:13px}@media (max-width:700px){.tlgone{grid-template-columns:1fr}}.tlgone li{padding:6px 0;border-bottom:1px solid var(--line)}.tlgone a{color:var(--r);cursor:pointer}.tlfilters{display:flex;flex-wrap:wrap;border:1px solid var(--line2)}.tlfilter{border:0;background:var(--inset);color:var(--mut);padding:8px 13px;font:800 10px var(--sans);letter-spacing:.07em;cursor:pointer}.tlfilter.on{background:var(--ink);color:var(--on)}.tlphase{margin:0 0 44px}.tlphase>header{display:grid;grid-template-columns:auto 1fr auto;gap:2px 18px;align-items:baseline;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid var(--line)}.tlphase h3{margin:0;font:800 20px var(--sans)}.tlphase header p{grid-column:2/4;margin:0;color:var(--ink2);font-size:13px;line-height:1.55;max-width:720px}.tlspan{font:800 10px var(--sans);letter-spacing:.14em;color:var(--ac)}.tlcount{font:800 9px var(--sans);letter-spacing:.1em}.tl{list-style:none;margin:0;padding:0;position:relative}.tl{display:grid;grid-template-columns:1fr 1fr}.tl::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--raise)}.tlnode{position:relative;grid-column:1;grid-row:span 2;padding:0 34px 26px 0;box-sizing:border-box}.tlnode:nth-child(even){grid-column:2;padding:0 0 26px 34px}.tllegend{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:11px}.tllegend b{color:var(--ac)}.tldot{position:absolute;top:18px;right:-7px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--mut)}.tlnode:nth-child(even) .tldot{right:auto;left:-7px}.tlcard{background:var(--panel);padding:14px 16px;border-top:2px solid var(--line2)}.tlmeta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;margin-bottom:6px}.tlmeta time{font:700 11px var(--mono);color:var(--mut)}.tlkind{font:800 9px var(--sans);letter-spacing:.1em;padding:2px 7px;border:1px solid currentColor}.tltab{font:700 10px var(--mono);color:var(--mut)}.tlcard h4{margin:0 0 6px;font:800 16px/1.3 var(--sans)}.tlwhat{margin:0 0 10px;font-size:13px;line-height:1.55;color:var(--ink2)}.tlwhy{border-left:2px solid var(--am);padding:2px 0 2px 11px;font-size:12.5px;line-height:1.55;color:var(--ink)}.tlwhy span{display:block;font:800 9px var(--sans);letter-spacing:.12em;color:var(--ac);margin-bottom:3px}.tlprs{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px}.tlpr{font:700 10px var(--mono);color:var(--mut);text-decoration:none}a.tlpr:hover{color:var(--ac)}.k-added .tlkind,.k-added .tldot{color:var(--g);border-color:var(--g)}.k-added .tlcard{border-top-color:var(--g)}.k-improved .tlkind,.k-improved .tldot{color:var(--ac);border-color:var(--am)}.k-improved .tlcard{border-top-color:var(--am)}.k-fixed .tlkind,.k-fixed .tldot{color:var(--blue);border-color:var(--blue)}.k-fixed .tlcard{border-top-color:var(--blue)}.k-removed .tlkind,.k-removed .tldot{color:var(--r);border-color:var(--r)}.k-removed .tlcard{border-top-color:var(--r);background:color-mix(in srgb,var(--r) 6%,transparent)}.k-infra .tlkind,.k-infra .tldot{color:var(--vio);border-color:var(--vio)}.k-infra .tlcard{border-top-color:var(--vio)}.tlnode.auto .tlcard{border-style:dashed;background:transparent}.tlnode.flash .tlcard{outline:2px solid var(--ac)}.tlnode[hidden]{display:none}@media (max-width:800px){.tl{display:block}.tl::before{left:7px}.tlnode,.tlnode:nth-child(even){padding:0 0 22px 30px}.tldot,.tlnode:nth-child(even) .tldot{left:0;right:auto}.tlphase>header{grid-template-columns:1fr}.tlphase header p{grid-column:1}}.tdclusters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media (max-width:900px){.tdclusters{grid-template-columns:1fr}}.tdclus{background:var(--panel);border-left:4px solid var(--am);padding:16px 18px}.tdclus.abovenormal{border-color:var(--g);background:linear-gradient(90deg,color-mix(in srgb,var(--g) 8%,transparent),var(--panel) 40%)}.tdclus.light{border-color:var(--mut)}.tdclh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;margin-bottom:10px}.tdclh h3{margin:0;flex:1 1 auto;font:800 20px var(--sans)}.tdclcount{font:800 10px var(--sans);letter-spacing:.1em;color:var(--ac)}.tdmems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media (max-width:520px){.tdmems{grid-template-columns:repeat(2,minmax(0,1fr))}}.tdmem{display:flex;flex-direction:column;gap:4px;padding:8px;background:var(--raise);font-size:12px;min-width:0}.tdmem.up{background:color-mix(in srgb,var(--g) 8%,transparent)}.tdmore{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:11.5px;background:transparent;padding:4px 2px}.tdmore .tdlab{margin:0}.tdnm small{font:700 9px var(--mono);color:var(--mut)}.tdnm small.up{color:var(--g)}.tdnm small.hotd{color:var(--g)}.tdmh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 6px}.tdmh .ptst{font-size:8px;padding:1px 5px}.minichart{display:block;width:100%;height:auto;background:var(--inset)}.tdmd{text-align:right;font:700 11px var(--mono)}.tdmd small{font:600 9px var(--sans);color:var(--mut);letter-spacing:.05em}.tdmd.hotd{color:var(--g)}.tdcltone{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink2)}.tdclusters.compact{margin:0 0 14px}.copyblock{margin:0 0 22px}.copyblock .rpexit{display:flex;gap:40px;font:800 9px var(--sans);letter-spacing:.08em;margin:6px 0 2px}.ptrt tr.grp td{background:var(--raise);padding:6px 8px;font-size:10px;letter-spacing:.06em}.fobar{margin:0 0 6px}.copyblock .fuh{margin:0}.cogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.cogrid>.excard{margin-bottom:12px;min-width:0}@media (max-width:900px){.cogrid{grid-template-columns:1fr}}.cogrid .excard .ch{flex-wrap:wrap;overflow:visible}.cogrid .excard .ch>*{white-space:normal}.colegend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:6px 14px 10px;font:800 9px var(--sans);letter-spacing:.08em;color:var(--mut)}.cokey{display:inline-flex;align-items:center;white-space:nowrap;margin-right:18px}.cokey i{display:inline-block;width:10px;height:10px;margin-right:6px;font-style:normal}.nsegroup>.subtabs{margin:0 0 12px}.copytable{border-collapse:collapse;font:12px var(--mono);margin:8px 0 12px}.copytable th,.copytable td{padding:6px 14px;border:1px solid var(--line);text-align:right;white-space:nowrap;user-select:text}.copytable th{background:var(--raise);color:var(--mut);font:800 10px var(--sans);letter-spacing:.06em}.copytable td.l,.copytable th:first-child{text-align:left}.copytable tr[hidden]{display:none}.copymsg{font-size:11px}.fobar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px;font:800 10px var(--sans);letter-spacing:.08em}.fotag{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid var(--line2);font:800 8px var(--sans);letter-spacing:.08em;color:var(--mut)}.today{max-width:1180px;margin:0 auto}.tdhero{padding:44px 6px 34px;margin:0 0 8px;border-bottom:1px solid var(--line);background:radial-gradient(900px 260px at 0 0,color-mix(in srgb,var(--am) 14%,transparent),transparent 70%)}.tdkick{font:800 11px var(--sans);letter-spacing:.2em;color:var(--ac);margin-bottom:14px}.tdhero h1{margin:0 0 16px;font:800 clamp(34px,6vw,60px)/1.04 var(--sans);letter-spacing:-.02em}.tdlead{max-width:760px;margin:0 0 26px;font-size:clamp(15px,2vw,19px);line-height:1.55;color:var(--ink2)}.tdlead b{color:var(--ink)}.tdtiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}.tdtile{background:var(--bg);padding:16px 14px}.tdtile b{display:block;font:800 28px var(--mono);margin-bottom:4px}.tdtile span{font:800 9px var(--sans);letter-spacing:.1em;color:var(--mut)}@media (max-width:900px){.tdtiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:520px){.tdtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}.tdsec{padding:34px 6px 8px}.tdsech{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin-bottom:16px}.tdsech h2{margin:0;font:800 24px var(--sans);letter-spacing:-.01em}.tdlink{font:800 10px var(--sans);letter-spacing:.08em;color:var(--ac);cursor:pointer;text-decoration:none}.tdlink:hover{text-decoration:underline}.tdfocusgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:1000px){.tdfocusgrid{grid-template-columns:1fr}}.tdfocus{background:var(--panel);border-top:3px solid var(--line2);padding:14px 14px 12px;min-width:0}.tdfocus.up{border-color:var(--g)}.tdfocus.down,.tdfocus.short{border-color:var(--r)}.tdfocus p{margin:10px 0 0;font-size:12.5px;line-height:1.55;color:var(--ink2)}.tdfh{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.tdfh h3{margin:0;font:800 20px var(--sans)}.tdtag{font:800 9px var(--sans);letter-spacing:.12em;color:var(--mut)}.tdfocus.up .tdtag{color:var(--g)}.tdfocus.down .tdtag,.tdfocus.short .tdtag{color:var(--r)}.tdchart svg{width:100%;height:auto;display:block}.tdfocus .shcard{background:none;padding:0;border:0}.tdfocus .shgrid{display:block;margin:0}.tdfocus .shsvg{width:100%}.tdactgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media (max-width:900px){.tdactgrid{grid-template-columns:1fr}}.tdact{display:block;background:var(--panel);padding:16px;text-decoration:none;color:var(--ink);cursor:pointer;border-left:3px solid var(--line2)}.tdact:hover{border-color:var(--am)}.tdlab{display:block;font:800 9px var(--sans);letter-spacing:.12em;color:var(--mut);margin-bottom:6px}.tdbig{display:block;font:800 26px var(--mono)}.tdmeta{font:800 12px var(--mono)}.tdspark{display:block;width:100%;height:46px;margin:10px 0 6px}.tdact p{margin:6px 0;font-size:12px;line-height:1.5;color:var(--ink2)}.tdcons{margin:14px 0 0;font-size:13px;line-height:1.6;color:var(--ink2);max-width:820px}.tdchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media (max-width:900px){.tdchips{grid-template-columns:repeat(2,minmax(0,1fr))}}.tdchip{background:var(--panel);padding:12px;display:flex;flex-direction:column;gap:4px;font-size:11px;border-top:2px solid var(--r)}.tdchip b{font-size:14px}.tdsmall{margin:14px 0 0;font-size:12px;line-height:2}.tdpill{display:inline-block;border:1px solid var(--line2);padding:2px 9px;margin:0 2px;font-size:11px}
-.tdvisit:empty{display:none}.tdvisit{margin-top:22px;padding:14px 16px;border:1px solid var(--line2);background:color-mix(in srgb,var(--am) 6%,transparent)}.tdvisit .tdvh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px}
-.tdvisit .tdvh b{font:800 15px var(--sans)}.tdvisit .tdvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin-top:10px}.tdvisit .tdvgrid div{min-width:0;font-size:12px;line-height:1.7}
-.tdvisit .tdvgrid .mut{font-size:11px}.tdvisit button{background:none;border:0;color:var(--ac);font:700 11px var(--sans);letter-spacing:.06em;cursor:pointer;padding:0}
-.today a.stk.isnew::after{content:"NEW";margin-left:5px;padding:0 4px;font:800 8px var(--sans);letter-spacing:.08em;color:var(--on);background:var(--ac);vertical-align:2px}.tdcall{background:var(--panel);border-left:3px solid var(--am);padding:18px 20px}.tdcallh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;align-items:baseline}.tdcallh h3{margin:0;font:800 18px var(--sans)}.tdcall blockquote{margin:14px 0;padding:0 0 0 14px;border-left:2px solid var(--line2);font-size:14px;line-height:1.6;color:var(--ink);max-width:860px}.tdcall cite{display:block;margin-top:6px;font:11px var(--mono);color:var(--mut);font-style:normal}.tdcallf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;font-size:12.5px;line-height:1.5;color:var(--ink2)}@media (max-width:700px){.tdcallf{grid-template-columns:1fr}}.tdrest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}@media (max-width:800px){.tdrest{grid-template-columns:1fr}}.tdrest p{margin:4px 0 6px;line-height:2}.guidancerow{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;border-left:3px solid var(--g);background:color-mix(in srgb,var(--g) 16%,transparent);padding:8px 10px;margin-bottom:8px;font-size:12px;white-space:nowrap;overflow-x:auto}.guidancerow>*{flex:0 0 auto}.guidancerow.reduction,.guidancerow.downgrade{border-color:var(--r);background:color-mix(in srgb,var(--r) 16%,transparent)}.guidancerow button{margin-left:auto;cursor:pointer;white-space:nowrap}.guidancerow small{color:var(--mut)}#guidance-row[hidden]{display:none}.guidancechange{border-left:3px solid var(--g);padding:10px;margin:8px 0;background:var(--panel);overflow-wrap:anywhere}.guidancechange.reduction,.guidancechange.downgrade{border-color:var(--r)}.guidancechange summary{cursor:pointer}.guidancechange blockquote{margin:8px 0;white-space:pre-wrap}.guidancechange:focus,.guidancerow button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.outlookrow{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;border-left:3px solid var(--mut);background:var(--panel);padding:8px 10px;margin-bottom:8px;font-size:12px;white-space:nowrap;overflow-x:auto}.outlookrow>*{flex:0 0 auto}.outlookrow small{color:var(--mut)}.outlookrow button{margin-left:auto;cursor:pointer}#outlook-row[hidden]{display:none}.outlookrow.bullish{border-color:var(--g);background:color-mix(in srgb,var(--g) 24%,transparent)}.outlookrow.optimistic{border-color:var(--g);background:color-mix(in srgb,var(--g) 16%,transparent)}.outlookrow.positive{border-color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent)}.outlookrow.muted{border-color:var(--mut);background:color-mix(in srgb,var(--mut) 12%,transparent)}.outlookrow.cautious{border-color:var(--am);background:color-mix(in srgb,var(--am) 15%,transparent)}.outlookrow.bearish{border-color:var(--r);background:color-mix(in srgb,var(--r) 20%,transparent)}.olab{font:800 10px var(--sans);letter-spacing:.06em}.olab.bullish{color:var(--g)}.olab.optimistic{color:var(--g)}.olab.positive{color:var(--g)}.olab.muted{color:var(--mut)}.olab.cautious{color:var(--am)}.olab.bearish{color:var(--r)}#callintel{margin-top:10px}.tab.xred{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent);box-shadow:inset 0 -2px color-mix(in srgb,var(--r) 65%,transparent)}.tab.xred.on{background:var(--r);color:var(--on);box-shadow:none}.expbadge.red{border-color:color-mix(in srgb,var(--r) 75%,transparent);background:color-mix(in srgb,var(--r) 16%,transparent);color:var(--r)}.expnote.red{border-left-color:var(--r);background:color-mix(in srgb,var(--r) 8%,transparent)}.btsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.vd{display:inline-block;padding:3px 8px;font:800 10px var(--sans);letter-spacing:.05em;border:1px solid currentColor;white-space:nowrap}.vd-works{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}.vd-some{color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,transparent)}.vd-could{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}.vd-doesnt{color:var(--mut)}.vd-inverse{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.vd-nodata{color:var(--mut);border-style:dashed}.shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}@media (max-width:1000px){.shgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.shgrid{grid-template-columns:1fr}}.shcard{padding:8px 10px;margin:0;min-width:0}.shhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px}.shhead .shdays{margin-left:auto;font-size:10px}.shmarks{font-size:10px;color:var(--mut);margin:2px 0 4px}.shkey{display:inline-block;width:9px;height:9px;margin:0 4px 0 8px;vertical-align:-1px}.shkey:first-child{margin-left:0}.shzones{font-size:10px;margin:0 0 4px}.shsvg{display:block;width:100%;height:auto}.shlegend{font-size:11px;margin:6px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.shln{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}.shln.w{border-color:var(--ink)}.shln.a{border-color:var(--am);border-top-style:dashed}.shln.b{border-color:var(--blue);border-top-style:dashed}.creditframe{display:block;width:100%;height:760px;border:0;background:var(--bg)}.exwdwrap{width:50%;margin-top:26px}@media (max-width:900px){.exwdwrap{width:100%}}.exwd{margin:0}.exwd .ch{flex-wrap:wrap;overflow:visible}.exwdctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:11px;color:var(--mut)}.exsel{background:var(--inset);color:var(--ink);border:1px solid var(--line2);padding:6px 8px;font:600 12px var(--mono)}.exwd .msum{padding:4px 12px}.exwd svg{margin:0 6px}.exlayout+.excomment{margin-top:22px}.ptst{display:inline-block;padding:2px 8px;font:800 10px var(--sans);letter-spacing:.05em;border:1px solid currentColor;white-space:nowrap}.ptst.up{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}.ptst.down{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.ptst.near{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.ptst.mut{color:var(--mut)}.ptfbar{display:flex;width:max-content;border:1px solid var(--line2);margin:10px 0 4px}.ptfbtn{border:0;background:var(--inset);color:var(--mut);padding:8px 20px;font:800 10px var(--sans);letter-spacing:.08em;cursor:pointer}.ptfbtn.on{background:var(--am);color:var(--on)}.ptchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.ptchip{border:1px solid var(--line2);background:var(--inset);color:var(--mut);padding:6px 11px;font:800 10px var(--sans);letter-spacing:.06em;cursor:pointer}.ptchip.on{background:var(--ink);color:var(--on)}.ptrules{margin:4px 0 6px;font-size:12px;color:var(--mut)}.ptrules summary{cursor:pointer;font:800 10px var(--sans);letter-spacing:.08em}.ptrules ul{margin:6px 0 0;padding-left:18px;line-height:1.5}.ptable tr[hidden],.shcard[hidden]{display:none}.ptpanels{margin-bottom:14px}.ptpanel{background:var(--raise);border-left:3px solid var(--am);padding:8px 9px 7px;margin:0 0 10px}.pthd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:11px;letter-spacing:.04em}.patsvg{display:block;width:100%;height:auto}.ptdv{margin:0 0 4px}.ptdet{font:10px var(--mono);color:var(--mut);line-height:1.5;margin-top:4px}.ptdigest{margin:0 0 12px;font-size:12px;line-height:1.7}.ptdchips{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}.ptdchip{border:1px solid var(--line2);padding:2px 8px;font-size:11px}.ptwl{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.ptreplay{padding:6px 0;line-height:1.6}.ptrt{margin:0 0 10px}.ptrt table{font-size:11px}.ptrt th,.ptrt td{padding:5px 7px}.screensrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 10px;padding:8px 10px;background:var(--panel);border-left:3px solid var(--am)}
+.tdrest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}@media (max-width:800px){.tdrest{grid-template-columns:1fr}}.tdrest p{margin:4px 0 6px;line-height:2}.guidancerow{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;border-left:3px solid var(--g);background:color-mix(in srgb,var(--g) 16%,transparent);padding:8px 10px;margin-bottom:8px;font-size:12px;white-space:nowrap;overflow-x:auto}.guidancerow>*{flex:0 0 auto}.guidancerow.reduction,.guidancerow.downgrade{border-color:var(--r);background:color-mix(in srgb,var(--r) 16%,transparent)}.guidancerow button{margin-left:auto;cursor:pointer;white-space:nowrap}.guidancerow small{color:var(--mut)}#guidance-row[hidden]{display:none}.guidancechange{border-left:3px solid var(--g);padding:10px;margin:8px 0;background:var(--panel);overflow-wrap:anywhere}.guidancechange.reduction,.guidancechange.downgrade{border-color:var(--r)}.guidancechange summary{cursor:pointer}.guidancechange blockquote{margin:8px 0;white-space:pre-wrap}.guidancechange:focus,.guidancerow button:focus-visible{outline:2px solid var(--ac);outline-offset:3px}.outlookrow{display:flex;flex-wrap:nowrap;gap:6px 12px;align-items:center;border-left:3px solid var(--mut);background:var(--panel);padding:8px 10px;margin-bottom:8px;font-size:12px;white-space:nowrap;overflow-x:auto}.outlookrow>*{flex:0 0 auto}.outlookrow small{color:var(--mut)}.outlookrow button{margin-left:auto;cursor:pointer}#outlook-row[hidden]{display:none}.outlookrow.bullish{border-color:var(--g);background:color-mix(in srgb,var(--g) 24%,transparent)}.outlookrow.optimistic{border-color:var(--g);background:color-mix(in srgb,var(--g) 16%,transparent)}.outlookrow.positive{border-color:var(--g);background:color-mix(in srgb,var(--g) 10%,transparent)}.outlookrow.muted{border-color:var(--mut);background:color-mix(in srgb,var(--mut) 12%,transparent)}.outlookrow.cautious{border-color:var(--am);background:color-mix(in srgb,var(--am) 15%,transparent)}.outlookrow.bearish{border-color:var(--r);background:color-mix(in srgb,var(--r) 20%,transparent)}.olab{font:800 10px var(--sans);letter-spacing:.06em}.olab.bullish{color:var(--g)}.olab.optimistic{color:var(--g)}.olab.positive{color:var(--g)}.olab.muted{color:var(--mut)}.olab.cautious{color:var(--am)}.olab.bearish{color:var(--r)}#callintel{margin-top:10px}.tab.xred{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent);box-shadow:inset 0 -2px color-mix(in srgb,var(--r) 65%,transparent)}.tab.xred.on{background:var(--r);color:var(--on);box-shadow:none}.expbadge.red{border-color:color-mix(in srgb,var(--r) 75%,transparent);background:color-mix(in srgb,var(--r) 16%,transparent);color:var(--r)}.expnote.red{border-left-color:var(--r);background:color-mix(in srgb,var(--r) 8%,transparent)}.btsum{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 8px}.vd{display:inline-block;padding:3px 8px;font:800 10px var(--sans);letter-spacing:.05em;border:1px solid currentColor;white-space:nowrap}.vd-works{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}.vd-some{color:var(--lime);background:color-mix(in srgb,var(--lime) 10%,transparent)}.vd-could{color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}.vd-doesnt{color:var(--mut)}.vd-inverse{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.vd-nodata{color:var(--mut);border-style:dashed}.shgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:8px}@media (max-width:1000px){.shgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:640px){.shgrid{grid-template-columns:1fr}}.shcard{padding:8px 10px;margin:0;min-width:0}.shhead{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px}.shhead .shdays{margin-left:auto;font-size:10px}.shmarks{font-size:10px;color:var(--mut);margin:2px 0 4px}.shkey{display:inline-block;width:9px;height:9px;margin:0 4px 0 8px;vertical-align:-1px}.shkey:first-child{margin-left:0}.shzones{font-size:10px;margin:0 0 4px}.shsvg{display:block;width:100%;height:auto}.shlegend{font-size:11px;margin:6px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.shln{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:5px;vertical-align:middle}.shln.w{border-color:var(--ink)}.shln.a{border-color:var(--am);border-top-style:dashed}.shln.b{border-color:var(--blue);border-top-style:dashed}.creditframe{display:block;width:100%;height:760px;border:0;background:var(--bg)}.exwdwrap{width:50%;margin-top:26px}@media (max-width:900px){.exwdwrap{width:100%}}.exwd{margin:0}.exwd .ch{flex-wrap:wrap;overflow:visible}.exwdctl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:11px;color:var(--mut)}.exsel{background:var(--inset);color:var(--ink);border:1px solid var(--line2);padding:6px 8px;font:600 12px var(--mono)}.exwd .msum{padding:4px 12px}.exwd svg{margin:0 6px}.exlayout+.excomment{margin-top:22px}.ptst{display:inline-block;padding:2px 8px;font:800 10px var(--sans);letter-spacing:.05em;border:1px solid currentColor;white-space:nowrap}.ptst.up{color:var(--g);background:color-mix(in srgb,var(--g) 14%,transparent)}.ptst.down{color:var(--r);background:color-mix(in srgb,var(--r) 12%,transparent)}.ptst.near{color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}.ptst.mut{color:var(--mut)}.ptfbar{display:flex;width:max-content;border:1px solid var(--line2);margin:10px 0 4px}.ptfbtn{border:0;background:var(--inset);color:var(--mut);padding:8px 20px;font:800 10px var(--sans);letter-spacing:.08em;cursor:pointer}.ptfbtn.on{background:var(--am);color:var(--on)}.ptchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}.ptchip{border:1px solid var(--line2);background:var(--inset);color:var(--mut);padding:6px 11px;font:800 10px var(--sans);letter-spacing:.06em;cursor:pointer}.ptchip.on{background:var(--ink);color:var(--on)}.ptrules{margin:4px 0 6px;font-size:12px;color:var(--mut)}.ptrules summary{cursor:pointer;font:800 10px var(--sans);letter-spacing:.08em}.ptrules ul{margin:6px 0 0;padding-left:18px;line-height:1.5}.ptable tr[hidden],.shcard[hidden]{display:none}.ptpanels{margin-bottom:14px}.ptpanel{background:var(--raise);border-left:3px solid var(--am);padding:8px 9px 7px;margin:0 0 10px}.pthd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;font-size:11px;letter-spacing:.04em}.patsvg{display:block;width:100%;height:auto}.ptdv{margin:0 0 4px}.ptdet{font:10px var(--mono);color:var(--mut);line-height:1.5;margin-top:4px}.ptdigest{margin:0 0 12px;font-size:12px;line-height:1.7}.ptdchips{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}.ptdchip{border:1px solid var(--line2);padding:2px 8px;font-size:11px}.ptwl{margin-top:8px;padding-top:6px;border-top:1px solid var(--line)}.ptreplay{padding:6px 0;line-height:1.6}.ptrt{margin:0 0 10px}.ptrt table{font-size:11px}.ptrt th,.ptrt td{padding:5px 7px}.screensrow{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 10px;padding:8px 10px;background:var(--panel);border-left:3px solid var(--am)}
 .rdbox{flex:1 1 100%;min-width:0;margin:0 0 4px;padding:2px 0 8px;border-bottom:1px solid var(--line)}.rdh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.rdlab{font:800 9px var(--sans);letter-spacing:.12em;color:var(--mut)}
 .rdscore{font:800 22px var(--mono)}.rdlean{font:800 11px var(--sans);letter-spacing:.08em}.rdbox.up .rdscore,.rdbox.up .rdlean,.rdbox li b.up,.tdrd b.up{color:var(--g)}.rdbox.dn .rdscore,.rdbox.dn .rdlean,.rdbox li b.dn,.tdrd b.dn{color:var(--r)}.rdbox.mix .rdscore,.rdbox.mix .rdlean{color:var(--am)}
 .rdsplit{font:11px var(--mono)}.rdbox ul{list-style:none;margin:6px 0 4px;padding:0}.rdbox li{display:flex;gap:8px;align-items:baseline;font-size:12px;line-height:1.55;min-width:0;overflow-wrap:anywhere}.rdbox li b{flex:0 0 22px;font:700 11px var(--mono);text-align:right}
@@ -2094,12 +2089,25 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 .tdnone{margin:12px 0 0;font-size:12.5px}.offtabs,footer{max-width:1168px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0}footer{font-size:12px;padding-top:8px}
 @media(min-width:901px){.tdfocusgrid.n1,.tdfocusgrid.n2,.tdactgrid.n1,.tdactgrid.n2{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #thbtn{font:700 12px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--line2);border-radius:3px;padding:8px 12px;cursor:pointer}#thbtn:hover{background:var(--raise)}#thbtn:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-@media(max-width:640px){header{flex-direction:row;flex-wrap:wrap;align-items:center}.headright{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;width:100%}.headright .meta{flex:1;min-width:0;text-align:right}}
+#thbtn{display:grid;place-items:center;width:34px;height:34px;padding:0}#thbtn svg{width:17px;height:17px}:root[data-mode=light] .thsun,:root:not([data-mode=light]) .thmoon{display:none}@media(max-width:640px){header{flex-direction:row;flex-wrap:nowrap;align-items:center}.headright{flex-direction:row;align-items:center;width:auto;gap:10px}.brand{font-size:14px}}
 .tab.on{background:var(--ac);color:var(--on)}#universe{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:3px;padding:8px 9px}.offtabs,footer{max-width:none;padding-left:6px;padding-right:6px}main:has(#p-today:not([hidden]))>.offtabs,main:has(#p-today:not([hidden]))>footer{max-width:1180px}
 .clrow{border-top:1px solid var(--line)}.clrow summary{display:grid;grid-template-columns:250px 150px 230px minmax(0,1fr) 16px;gap:4px 18px;align-items:baseline;padding:11px 0;font-size:13px;cursor:pointer;list-style:none}.clrow summary::-webkit-details-marker{display:none}.clrow summary::after{content:"+";color:var(--mut);font:600 15px var(--sans);text-align:right}.clrow[open] summary::after{content:"\2212"}.clrow summary:hover .clname{color:var(--ac)}.clname{font-weight:700}.cltone.abovenormal{color:var(--g)}.clnames{font-size:12px}.clrow .tdclh{display:none}.clrow .tdclus{border-left:0;padding:0 0 16px;background:none}
 .fotag{font:700 9.5px var(--sans);color:var(--mut);border:1px solid var(--line2);border-radius:2px;padding:0 4px;margin-right:3px}
 .sx{padding-top:52px}.sl{left:0;right:auto;width:560px;max-width:100%}#q{font:500 14px var(--sans);padding:10px 12px}#q:focus{outline-color:var(--ac)}#q::placeholder{color:var(--mut)}.rb .mab.on[data-ma="32"]{background:var(--blue);border-color:var(--blue);color:var(--on)}.rb .mab.on[data-ma="50"]{background:var(--am);border-color:var(--am);color:var(--on)}.rb .mab.on[data-ma="100"]{background:var(--vio);border-color:var(--vio);color:var(--on)}.rb .mab.on[data-ma="200"]{background:var(--yel);border-color:var(--yel);color:var(--on)}.rb .mab.on[data-ma="233"]{background:var(--teal);border-color:var(--teal);color:var(--on)}.rb .mab.on[data-ma="377"]{background:var(--pink);border-color:var(--pink);color:var(--on)}.rb .mab.on[data-ma="610"]{background:var(--mut);border-color:var(--mut);color:var(--on)}#list{left:0;right:auto;top:44px;width:100%}.chips2{gap:8px 26px;font:600 13px var(--sans);font-variant-numeric:tabular-nums;margin-top:10px}.chips2 div span{font-size:10px;letter-spacing:.04em;margin-bottom:2px}.rsrow{gap:6px 24px;font:12.5px var(--sans);font-variant-numeric:tabular-nums;margin-top:10px;padding-top:9px}.hd1 b{font-size:26px}
 @media(max-width:900px){.sx{padding-top:92px}.sl{width:100%}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/-1;grid-row:2}.clnames{grid-column:1/-1;grid-row:3}.clrow summary::after{grid-column:3;grid-row:1}}
+.tabs{height:42px;box-sizing:border-box;align-items:center}.tdjump{top:calc(42px + env(safe-area-inset-top,0px));z-index:4;margin:0}.tdsec{scroll-margin-top:92px;padding-top:26px}
+.sl{width:760px;align-items:center}#q,#universe,#sort,#wlonly{height:40px;box-sizing:border-box}#universe,#sort{font:600 12px var(--sans);letter-spacing:0;background:var(--inset);padding:0 9px;width:170px;max-width:none}#wlonly{width:40px;padding:0;margin:0}
+.today,main:has(#p-today:not([hidden]))>.offtabs,main:has(#p-today:not([hidden]))>footer{max-width:1360px!important}.tdlead{max-width:1100px}.tdhero{padding:20px 6px 14px}.tdhero h1{font-size:28px}.tdlead{margin-bottom:12px}
+.smseg{margin-left:auto}.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:3px}.smt{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid transparent;border-radius:2px;padding:8px 9px;color:var(--ink);font:600 11.5px var(--sans);cursor:pointer;text-align:left;min-width:0}.smt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smt b{font:700 11.5px var(--mono);white-space:nowrap}.smt:hover,.smt.on{border-color:var(--ink)}.smt:focus-visible{outline:2px solid var(--ac)}
+.smgrid .small{grid-column:1/-1;background:none;border:0;color:var(--ac);font:800 10px var(--sans);letter-spacing:.08em;padding:9px 0;text-align:left;cursor:pointer}.smopen{padding:10px 12px;margin-top:6px;background:var(--panel);font-size:12.5px;line-height:2}.smst{display:inline-block;margin-left:14px;white-space:nowrap}
+.clrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}.clrow[open]{grid-column:1/-1}.clrow summary{grid-template-columns:minmax(0,1fr) auto 210px 16px;gap:2px 16px;padding:9px 0}.clnames{grid-column:1/4;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clrow summary::after{grid-column:4;grid-row:1}
+.ptch .resultmark{height:15px;font-size:8.5px!important}
+@media(min-width:1100px){.instory{columns:2;column-gap:40px;max-width:none!important}.instory p{break-inside:avoid;max-width:none}}
+.tdnum{display:flex;align-items:baseline;gap:10px}.tdact .tdbig{font-size:22px;margin:4px 0}.tdact{padding:12px 14px}.tdrd li{padding:5px 0}
+.ptfbar{float:left;margin:0 14px 10px 0}.ptchips{margin:0 0 12px;align-items:center}.ptmode{margin-left:auto;display:flex;gap:6px}.ptcgrid{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ptview{clear:none}.ptview>[data-view]{clear:both}
+.ptc{padding:10px 12px;margin:0;min-width:0}.ptch{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:8px;font-size:12px;white-space:nowrap}.ptch>b{font-size:13.5px}.ptcs{margin-left:auto;display:flex;gap:5px;align-items:center}.ptcc{aspect-ratio:380/210;margin:6px 0 4px}.ptcc svg{display:block;width:100%;height:auto}.ptci{font-size:11.5px;color:var(--mut);line-height:1.45}.ptci b{color:var(--ink);font-weight:600}.ptci b.pup{color:var(--g)}
+@media(max-width:900px){.clrows{grid-template-columns:minmax(0,1fr)}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/3;grid-row:2}.clnames{grid-column:1/3;grid-row:3}.clrow summary::after{grid-column:3}.sl{width:100%}.sl #q{flex:1 1 calc(100% - 52px)}.sl #universe,.sl #sort{flex:1 1 0;width:auto;min-width:0}.smgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.smseg{margin-left:0;flex-basis:100%}.tdsech{flex-wrap:wrap}.ptmode{margin-left:0}.sx{padding-top:96px}#list{top:92px}}
+@media(max-width:700px){.ptfbar{float:none;width:max-content}.ptchips{flex-wrap:nowrap;overflow-x:auto}.ptchips>*{flex:0 0 auto}.ptmode{order:-1}}
 """
 
 JS = r"""
@@ -2117,7 +2125,7 @@ function ensureStock(k){const S=D.stocks[k];if(!S||!S.a)return S;Object.assign(S
  S.rat=rat;S.d=d;if(S.o)for(const f of ['o','h','l'])S[f]=S[f].map((d,i)=>d==null||S.c[i]==null?null:Math.round(S.c[i]*100+d)/100);return S}
 const COL={32:'var(--blue)',50:'var(--am)',100:'var(--vio)',200:'var(--yel)',233:'var(--teal)',377:'var(--pink)',610:'var(--mut)'};
 const G='var(--g)',R='var(--r)',GL='color-mix(in srgb,var(--g) 64%,transparent)',RL='color-mix(in srgb,var(--r) 64%,transparent)',GR='var(--gry)',GRL='color-mix(in srgb,var(--gry) 46%,transparent)';
-let cur=null,rng=252,thr=1.25,universe='top1000',SY=D.universes[universe]||ALL,selectedMas=new Set([50,200]);
+let cur=null,rng=252,thr=1.25,universe=document.getElementById('universe').value,SY=D.universes[universe]||ALL,selectedMas=new Set([50,200]);
 try{const saved=JSON.parse(localStorage.getItem('desk-mas'));if(Array.isArray(saved))selectedMas=new Set(saved.map(Number))}catch(e){}
 function tab(t){const b=document.querySelector('.tab[data-t="'+t+'"]');if(b)b.click()}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ensurePanel(b.dataset.t);document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+b.dataset.t);if(b.dataset.t==='stocks'){draw()}if(b.dataset.t==='alt'){drawAlt()}if(b.dataset.t==='credit'){loadCredit()}});
@@ -2133,24 +2141,29 @@ function weeklyBars(S){if(S._w)return S._w;const m=weekMap(),n=m.first.length,o=
  for(let w=0;w<n;w++){let hi=null,lo=null;for(let i=m.first[w];i<=m.last[w];i++){if(S.h[i]!=null)hi=hi==null?S.h[i]:Math.max(hi,S.h[i]);if(S.l[i]!=null)lo=lo==null?S.l[i]:Math.min(lo,S.l[i])}
   o.push(S.o[m.first[w]]);c.push(S.c[m.last[w]]);h.push(hi);l.push(lo)}return S._w={o,h,l,c}}
 /* One pattern drawn on its own small chart: the candles of the timeframe it was found on (weekly patterns get weekly candles), the two lines with the shape filled in, the touch points, where the break happened, and the target. */
-function patChart(S,p){const wkly=p.tf==='w',B=wkly?weeklyBars(S):{o:S.o,h:S.h,l:S.l,c:S.c},m=wkly?weekMap():null,idx=i=>wkly?m.wk[i]:i,n=B.c.length;
+const PTC=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;PTC.unobserve(e.target);const d=e.target.dataset,S=ensureStock(d.s),p=S&&(S.pt||[]).find(x=>x.k===d.k&&x.tf===d.tf);if(p)e.target.querySelector('.ptcc').innerHTML=patChart(S,p,true)}),{rootMargin:'400px'});
+/* `small` is the version for grids: no words over the candles, a 50-day (10-week) average, and delivered shares underneath instead of the whole-history strip. */
+function patChart(S,p,small){const wkly=p.tf==='w',B=wkly?weeklyBars(S):{o:S.o,h:S.h,l:S.l,c:S.c},m=wkly?weekMap():null,idx=i=>wkly?m.wk[i]:i,n=B.c.length;
  const lines=p.lines.map(l=>({a:[idx(l.a[0]),l.a[1]],b:[idx(l.b[0]),l.b[1]],role:l.role})),i0=Math.min(lines[0].a[0],lines[1].a[0]),span=n-1-i0,from=Math.max(0,i0-Math.max(5,Math.round(span*.22)));
  let lo=1e18,hi=-1e18;for(let i=from;i<n;i++){if(B.h[i]!=null)hi=Math.max(hi,B.h[i]);if(B.l[i]!=null)lo=Math.min(lo,B.l[i])}lines.forEach(l=>[l.a[1],l.b[1]].forEach(v=>{hi=Math.max(hi,v);lo=Math.min(lo,v)}));
  const ext=hi-lo;if(p.tg!=null&&p.tg>lo-ext*.4&&p.tg<hi+ext*.4){hi=Math.max(hi,p.tg);lo=Math.min(lo,p.tg)}const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
- const W=380,H=190,L=4,Rr=46,T=8,Bt=18,x=i=>L+(i-from+.5)*(W-L-Rr)/(n-from),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bt),bw=Math.max(1.6,(W-L-Rr)/(n-from)*.62);
+ const DV=small?34:0,W=380,H=190+(small?20:0),L=4,Rr=46,T=8,Bt=18+DV,x=i=>L+(i-from+.5)*(W-L-Rr)/(n-from),y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-Bt),bw=Math.max(1.6,(W-L-Rr)/(n-from)*.62);
  let g='';for(let k=0;k<=2;k++){const v=lo+(hi-lo)*k/2;g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W-Rr+4}" y="${y(v)+3}" fill="var(--mut)" font-size="9" font-family="monospace">${v>=1000?v.toFixed(0):v.toFixed(1)}</text>`}
  const [u,d]=lines;g+=`<polygon points="${x(u.a[0])},${y(u.a[1])} ${x(u.b[0])},${y(u.b[1])} ${x(d.b[0])},${y(d.b[1])} ${x(d.a[0])},${y(d.a[1])}" fill="color-mix(in srgb,var(--ink) 7%,transparent)"/>`;
- if(p.br!=null){const bi=idx(p.br);g+=`<line x1="${x(bi)}" x2="${x(bi)}" y1="${T}" y2="${H-Bt}" stroke="${p.st==='BREAKDOWN'?R:G}" stroke-dasharray="3 3" opacity=".8"/><text x="${Math.min(x(bi)+4,W-Rr-70)}" y="${T+10}" fill="${p.st==='BREAKDOWN'?R:G}" font-size="9" font-family="monospace">${p.st} ${(D.dates[p.br]||'').slice(5)}</text>`}
+ if(p.br!=null){const bi=idx(p.br);g+=`<line x1="${x(bi)}" x2="${x(bi)}" y1="${T}" y2="${H-Bt}" stroke="${p.st==='BREAKDOWN'?R:G}" stroke-dasharray="3 3" opacity=".8"/><text x="${Math.min(x(bi)+4,W-Rr-70)}" y="${T+10}" fill="${p.st==='BREAKDOWN'?R:G}" font-size="9" font-family="monospace">${small?'':p.st+' '+(D.dates[p.br]||'').slice(5)}</text>`}
  for(let i=from;i<n;i++){const o=B.o[i],h=B.h[i],l=B.l[i],c=B.c[i];if(o==null||h==null||l==null||c==null)continue;const col=c>=o?G:R;g+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(h)}" y2="${y(l)}" stroke="${col}"/><rect x="${x(i)-bw/2}" y="${y(Math.max(o,c))}" width="${bw}" height="${Math.max(1,Math.abs(y(o)-y(c)))}" fill="${col}"/>`}
+ if(small){const len=wkly?10:50,q=wkly?m.first.map((f,k)=>{let t=0;for(let i=f;i<=m.last[k];i++)t+=S.dq[i]||0;return t}):S.dq;let a='',mx=1;for(let i=from;i<n;i++){let t=0,k=0;for(let j=i-len+1;j<=i;j++)if(j>=0&&B.c[j]!=null){t+=B.c[j];k++}const v=t/k;if(k===len&&v>lo&&v<hi)a+=(a?' ':'')+x(i).toFixed(1)+','+y(v).toFixed(1);mx=Math.max(mx,q[i]||0)}
+  if(a)g+=`<polyline points="${a}" fill="none" stroke="var(--am)" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+  for(let i=from;i<n;i++){const v=q[i];if(v){const h=v/mx*(DV-6);g+=`<rect x="${(x(i)-bw/2).toFixed(1)}" y="${(H-16-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${B.c[i]>=B.o[i]?G:R}" opacity=".55"/>`}}}
  lines.forEach(l=>{g+=`<line x1="${x(l.a[0])}" y1="${y(l.a[1])}" x2="${x(l.b[0])}" y2="${y(l.b[1])}" stroke="${l.role==='resistance'?R:G}" stroke-width="2"/>`});
  p.th.forEach(([di,pr])=>{const i=idx(di);if(i>=from)g+=`<circle cx="${x(i)}" cy="${y(pr)}" r="3" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`});
- if(p.tg!=null&&p.tg>lo&&p.tg<hi)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(p.tg)}" y2="${y(p.tg)}" stroke="var(--ac)" stroke-dasharray="5 3"/><text x="${W-Rr-3}" y="${y(p.tg)-4}" text-anchor="end" fill="var(--ac)" font-size="9" font-family="monospace">TARGET ${p.tg.toFixed(0)}</text>`;
+ if(p.tg!=null&&p.tg>lo&&p.tg<hi)g+=`<line x1="${L}" x2="${W-Rr}" y1="${y(p.tg)}" y2="${y(p.tg)}" stroke="var(--ac)" stroke-dasharray="5 3"/><text x="${small?L+2:W-Rr-3}" y="${y(p.tg)-4}" text-anchor="${small?'start':'end'}" fill="var(--ac)" font-size="9" font-family="monospace">TARGET ${p.tg.toFixed(0)}</text>`;
  const ds=wkly?D.dates[m.last[from]]:D.dates[from],de=D.dates[D.dates.length-1];
  g+=`<text x="${L+2}" y="${H-4}" fill="var(--mut)" font-size="9" font-family="monospace">${ds}</text><text x="${W-Rr}" y="${H-4}" text-anchor="end" fill="var(--mut)" font-size="9" font-family="monospace">${de}</text>`;
  const flats=lines.filter(l=>Math.abs(l.a[1]-l.b[1])<1e-6*Math.abs(l.a[1])),offs=p.th.map(([di,pr])=>[idx(di),pr]).filter(([i])=>i<from);
- if(offs.length&&flats.length){flats.forEach(l=>{const yy=y(l.a[1]);if(yy>T&&yy<H-Bt){g+=`<line x1="${L}" x2="${x(l.a[0])}" y1="${yy}" y2="${yy}" stroke="${l.role==='resistance'?R:G}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8"/><text x="${L+2}" y="${yy-4}" fill="var(--ink)" font-size="9" font-family="monospace">◄ ${offs.length} EARLIER TOUCH${offs.length>1?'ES':''} · OFF THE LEFT OF THIS CHART</text>`}})}
+ if(!small&&offs.length&&flats.length){flats.forEach(l=>{const yy=y(l.a[1]);if(yy>T&&yy<H-Bt){g+=`<line x1="${L}" x2="${x(l.a[0])}" y1="${yy}" y2="${yy}" stroke="${l.role==='resistance'?R:G}" stroke-width="1.4" stroke-dasharray="4 3" opacity=".8"/><text x="${L+2}" y="${yy-4}" fill="var(--ink)" font-size="9" font-family="monospace">◄ ${offs.length} EARLIER TOUCH${offs.length>1?'ES':''} · OFF THE LEFT OF THIS CHART</text>`}})}
  const main=`<svg viewBox="0 0 ${W} ${H}" class="patsvg" role="img" aria-label="${PT_NAMES[p.k]} ${wkly?'weekly':'daily'}">${g}</svg>`;
- if(!offs.length)return main;
+ if(small||!offs.length)return main;
  /* the touches that fall before the chart: the same pattern against the whole history, so a level tested years ago is visible */
  const Hm=78,Tm=6,Bm=14,N=B.c.length;let l2=1e18,h2=-1e18;for(let i=0;i<N;i++){const v=B.c[i];if(v!=null){l2=Math.min(l2,v);h2=Math.max(h2,v)}}p.th.forEach(([di,pr])=>{l2=Math.min(l2,pr);h2=Math.max(h2,pr)});
  const x2=i=>L+(i+.5)*(W-L-Rr)/N,y2=v=>Tm+(1-(v-l2)/((h2-l2)||1))*(Hm-Tm-Bm);let q=`<rect x="${x2(from)}" y="${Tm}" width="${W-Rr-x2(from)}" height="${Hm-Tm-Bm}" fill="color-mix(in srgb,var(--am) 12%,transparent)"/>`;
@@ -2395,9 +2408,11 @@ function callPanel(S){const el=document.getElementById('callintel'),c=S.call;if(
 const callPanelBase=callPanel;
 callPanel=function(S){const plus=S.call?.analysis?.analysis_profile==='forward_plus_actuals_v1';if(!plus)return callPanelBase(S);const a=S.call.analysis,copy={...S,call:{...S.call,analysis:{...a,analysis_profile:'forward_only_v1'}}};callPanelBase(copy);const panel=document.querySelector('#callintel .actualspanel'),grid=panel?.querySelector('.metricgrid');if(panel&&grid){panel.querySelector('h4').textContent='QUICK ACTUALS & FORWARD WATCHPOINTS';grid.insertAdjacentHTML('afterbegin',(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join(''))}}
 /* ---------- ticker list ---------- */
+/* rank of the open stock among the chosen list (all stocks when it is not on that list) */
+function rankIn(k,r){if(r[0]==null)return '#–';const U=SY.includes(cur)?SY:ALL;let n=0,b=1;for(const s of U){const v=D.stocks[s]?.sm.rel[k][0];if(v!=null){n++;if(v>r[0])b++}}return `#${b}/${n}`}
 function list(){const q=document.getElementById('q').value.trim().toUpperCase(),so=document.getElementById('sort').value;
  const key={az:s=>s,ratio:s=>-(D.stocks[s].sm.ratio??-1e9),px:s=>-(D.stocks[s].sm.px??-1e9),rs:s=>-(D.stocks[s].sm.rel[1][0]??-1e9)}[so];
- const a=SY.filter(s=>(!q||s.includes(q))&&(!wlOnly||inWL(s))).sort((x,y)=>{const a=key(x),b=key(y);return a<b?-1:a>b?1:0});
+ const a=(q||wlOnly?ALL:SY).filter(s=>(!q||s.includes(q))&&(!wlOnly||inWL(s))).sort((x,y)=>{const a=key(x),b=key(y);return a<b?-1:a>b?1:0});
  document.getElementById('list').innerHTML=a.map(s=>{const m=D.stocks[s].sm,r=D.stocks[s].result?`<span class="resultmark" title="Upcoming result">${resultLabel(D.stocks[s].result)}</span>`:'';return `<div class="li${s===cur?' on':''}" data-s="${s}" tabindex="-1"><b>${inWL(s)?'<i class="wlmark">★</i> ':''}${s} ${r}</b><span class="${cls(m.px)}">${pc(m.px)}</span><span class="mut">${m.ratio==null?'–':m.ratio.toFixed(1)+'×'}</span></div>`}).join('')||`<div class="li mut">${wlOnly&&!WL.length?'Watchlist is empty':'No match'}</div>`}
 document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName||'')))return;e.preventDefault();tab('stocks');document.querySelector('#p-stocks .subtab[data-sub="chart"]').click();const q=document.getElementById('q');q.focus();q.select()});
 if(window.matchMedia&&matchMedia('(pointer: coarse)').matches)document.getElementById('q').placeholder='Search a stock';
@@ -2449,7 +2464,7 @@ function drawLegacy(){
  /* header */
  const m=S.sm,last=S.c[n-1],lastOI=S.oi[n-1],dOI=dl[n-1],up=S.c[n-1]>=S.c[n-2];
  const bu=dOI==null?'–':dOI>=0?(up?'Long Buildup':'Cash Selling'):(up?'Cash Buying':'Long Unwind'),buc=dOI==null?'':(up?'g':'r');
- const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">#${r[1]??'–'}/${SY.length}</i></div>`}).join('');
+ const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">${rankIn(k,r)}</i></div>`}).join('');
  document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div>
  <div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div>
  <div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOI)}">${fL(dOI)}</b></div><div><span>OI BUILD-UP</span><b class="${buc}">${bu}</b></div></div>
@@ -2478,7 +2493,7 @@ function draw(){
  const RH=sm?74:92,rsf=S.c.map((v,i)=>v!=null&&D.nifty[i]!=null?v/D.nifty[i]:null),rsm=sma(rsf,50);let base=null;for(let i=v0;i<n;i++)if(rsf[i]!=null){base=rsf[i];break}let rg='';if(base){const rb=v=>v/base*100;let rlo=1e18,rhi=-1e18;for(let i=v0;i<n;i++)for(const v of [rsf[i],rsm[i]])if(v!=null){rlo=Math.min(rlo,rb(v));rhi=Math.max(rhi,rb(v))}const rp=(rhi-rlo)*.08||1;rlo-=rp;rhi+=rp;let yr;[yr,rg]=frame(rlo,rhi,RH,'RELATIVE STRENGTH VS NIFTY · ORANGE = 50D AVG',v=>v.toFixed(0));rg+=line(rsm,yr,'var(--am)',1.3,null,rb)+line(rsf,yr,'var(--ink)',1.7,null,rb)}setsvg('rsch',RH,rg);
  const OH=sm?78:98,dl=new Array(n).fill(null);let omax=0;for(let i=1;i<n;i++){if(S.oi[i]!=null&&S.oi[i-1]!=null)dl[i]=S.oi[i]-S.oi[i-1];if(i>=v0)omax=Math.max(omax,S.oi[i]||0)}let [yo,og]=frame(0,omax*1.05||1,OH,'TOTAL SSF OPEN INTEREST · COLOUR = PRICE/OI BEHAVIOUR',fmt);if(omax){for(let i=v0;i<n;i++){const oi=S.oi[i];if(oi==null)continue;const up=i>0&&S.c[i]!=null&&S.c[i-1]!=null&&S.c[i]>=S.c[i-1],od=dl[i],col=od==null?'var(--line2)':od>=0?(up?G:R):(up?'var(--blue)':'var(--am)'),h=OH-18-yo(oi);og+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${yo(oi).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.5,h).toFixed(1)}" fill="${col}"/>`}}else og+=`<text x="${L+4}" y="${OH/2}" fill="var(--mut)" font-size="${fs}" font-family="monospace">not in F&amp;O for this period</text>`;setsvg('oich',OH,og);
  const m=S.sm,last=S.c[n-1],lastOI=S.oi[n-1],dOI=dl[n-1],dOIPct=dOI!=null&&S.oi[n-2]?dOI/S.oi[n-2]*100:null,up=S.c[n-1]>=S.c[n-2],bu=dOI==null?'–':dOI>=0?(up?'Long Buildup':'Cash Selling'):(up?'Cash Buying':'Long Unwind'),buc=dOI==null?'':bu==='Long Buildup'?'g':bu==='Cash Selling'?'r':'';
- const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">#${r[1]??'–'}/${SY.length}</i></div>`}).join(''),rbadge=S.result?`<span class="resultmark" title="Upcoming result">${resultLabel(S.result)}</span>`:'';
+ const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">${rankIn(k,r)}</i></div>`}).join(''),rbadge=S.result?`<span class="resultmark" title="Upcoming result">${resultLabel(S.result)}</span>`:'';
  screensRow(S);resultRow(S);outlookRow(S);document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><button type="button" class="star${inWL(cur)?' on':''}" data-s="${cur}" aria-pressed="${inWL(cur)}" title="${inWL(cur)?'Remove from watchlist':'Add to watchlist'}">${inWL(cur)?'★':'☆'}</button>${rbadge}<span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div><div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div><div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOIPct)}">${pc(dOIPct)}</b></div><div><span>OI SIGNAL</span><b class="${buc}">${bu}</b></div></div><div class="rsrow">${rs}</div>`;
  const events=[];for(let i=Math.max(1,n-5);i<n;i++){const move=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null,aboveAvg=(S.rat[i]??0)>1,cashbuy=aboveAvg&&move>0&&op<0,cashsell=aboveAvg&&move<0&&op>0;if(cashbuy){events.push({i,kind:'cash',tone:'cashbuy',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if(cashsell){events.push({i,kind:'cashsell',tone:'cashsell',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(op)} OI`});continue}if((S.rat[i]??0)>=1.5)events.push({i,kind:'del',txt:`${S.rat[i].toFixed(2)}× delivery · ${pc(move)}`});if(op!=null&&Math.abs(op)>=3){const pu=move>=0,label=dl[i]>=0?(pu?'Long Buildup':'Cash Selling'):(pu?'Cash Buying':'Long Unwind');events.push({i,kind:'oi',txt:`${label} · ${pc(op)} OI`})}}events.sort((a,b)=>b.i-a.i);let ih='<div class="ititle">RECENT ACTIVITY · 5 SESSIONS</div>';if(S.result)ih+=`<div class="resultbox"><b>UPCOMING RESULT</b>${S.result.date} · ${S.result.status}</div>`;ih+=events.length?events.map(e=>`<div class="ievent${e.tone?' '+e.tone:''}"><span class="idate">${D.dates[e.i].slice(5)}</span><span class="itag ${e.kind}">${e.kind==='del'?'DELIVERY':e.kind==='cash'?'CASH BUYING':e.kind==='cashsell'?'CASH SELLING':'OI'}</span>${e.txt}</div>`).join(''):'<div class="inone">No above-average delivery cash-buying/cash-selling signal, delivery ≥1.5× average, or daily OI move ≥3% in the last 5 sessions.</div>';ih+='<div class="mahere"><div class="ititle">AT A MOVING AVERAGE</div>'+(S.at&&S.at.length?S.at.map(a=>`<div class="mahit"><b>${a.ma}-DAY MA</b>${a.crossed?'<span class="cross">CROSSED TODAY</span>':''}<br><span class="${a.new?'fresh':''}">${a.above?'above':'below'} by ${Math.abs(a.dist).toFixed(2)}% · ${Math.abs(a.dist/a.sigma).toFixed(2)}σ${a.new?' · new today':''}</span></div>`).join(''):'<div class="inone">Not currently within 0.5σ of an active moving average.</div>')+'</div>';document.getElementById('insights').innerHTML=patternPanels(S)+ih;
  callPanel(S);fundPanel(S);
@@ -2505,37 +2520,38 @@ R.querySelectorAll('.basetab').forEach(b=>{const old=b.onclick;b.onclick=()=>{ol
 R.querySelectorAll('.exswitchbtn').forEach(b=>b.onclick=()=>{const p=b.closest('.panel');p.querySelectorAll('.exswitchbtn').forEach(x=>x.classList.toggle('on',x===b));p.querySelectorAll('.exchangegroup').forEach(x=>x.hidden=x.dataset.exchangeGroup!==b.dataset.exchange)});
 R.querySelectorAll('.seg[data-h]').forEach(b=>b.onclick=()=>{const v=b.closest('.uview')||document;v.querySelectorAll('.seg[data-h]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.hz').forEach(h=>h.hidden=h.dataset.h!==b.dataset.h)});
 R.querySelectorAll('.ptchip').forEach(b=>b.onclick=()=>{const v=b.closest('.ptview');
- if(b.dataset.fo||b.dataset.ev){b.classList.toggle('on')}else{v.querySelectorAll('.ptchip[data-st]').forEach(x=>x.classList.toggle('on',x===b))}
- const st=v.querySelector('.ptchip[data-st].on').dataset.st,fo=!!v.querySelector('.ptchip[data-fo].on'),ev=!!v.querySelector('.ptchip[data-ev].on');
- v.querySelectorAll('tr[data-status],.shcard[data-status]').forEach(e=>{e.hidden=!((st==='ALL'||(st==='CONF'?e.dataset.conf==='1':e.dataset.status===st))&&(!fo||e.dataset.fo==='1')&&(!ev||e.dataset.ev==='1'))})});
+ if(b.dataset.mode){v.querySelectorAll('.ptchip[data-mode]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('[data-view]').forEach(x=>x.hidden=x.dataset.view!==b.dataset.mode);return}
+ if(b.dataset.fo||b.dataset.ev)b.classList.toggle('on');else v.querySelectorAll('.ptchip[data-st]').forEach(x=>x.classList.toggle('on',x===b));
+ const st=v.querySelector('.ptchip[data-st].on').dataset.st,fo=!!v.querySelector('.ptchip[data-fo].on'),ev=!!v.querySelector('.ptchip[data-ev].on');let n=0;
+ v.querySelectorAll('[data-status]').forEach(e=>{e.hidden=!((st==='ALL'||(st==='CONF'?e.dataset.conf==='1':e.dataset.status===st))&&(!fo||e.dataset.fo==='1')&&(!ev||e.dataset.ev==='1'));if(!e.hidden)n++});
+ v.querySelector('.ptnone').hidden=n>0});
+R.querySelectorAll('.ptc').forEach(c=>PTC.observe(c));
 R.querySelectorAll('.ptfbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.subview');v.querySelectorAll('.ptfbtn').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.ptview').forEach(x=>x.hidden=x.dataset.tf!==b.dataset.tf)});
 R.querySelectorAll('.exwd').forEach(c=>{const f=()=>{const d=c.querySelector('.wdsel').value,p=c.querySelector('.wdper').value;c.querySelectorAll('.wdview').forEach(v=>v.hidden=!(v.dataset.wd===d&&v.dataset.wp===p))};c.querySelector('.wdsel').onchange=f;c.querySelector('.wdper').onchange=f});
 R.querySelectorAll('.exrbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.exlayout');v.querySelectorAll('.exrbtn').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('.exrange').forEach(x=>x.hidden=x.dataset.xr!==b.dataset.xr)});
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(a){e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){e.preventDefault();tab(a.dataset.go);window.scrollTo(0,0)}});
-function renderVisit(){const el=document.getElementById('td-visit');const T=D.today||{};if(!el||!T.items)return;let st={};try{st=JSON.parse(localStorage.getItem('desk-visit'))||{}}catch(e){}
- const items=T.items,keys=items.map(x=>x[0]);if(!st.cur||st.cur.asof!==T.asof)st={prev:st.cur||null,cur:{asof:T.asof}};st.cur.keys=keys;try{localStorage.setItem('desk-visit',JSON.stringify(st))}catch(e){}
- const fmt=d=>{const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'})};
- if(!st.prev||!Array.isArray(st.prev.keys)){el.classList.add('first');el.innerHTML='<span class="mut">First visit on this device. From the next session, what is new since you last looked shows here.</span>';return}
- const old=new Set(st.prev.keys),now=new Set(keys),fresh=items.filter(x=>!old.has(x[0])),gone=st.prev.keys.filter(k=>!now.has(k));
- const G=[['brk','High-delivery breaks'],['short','Short ideas (F&O)'],['cash','Cash accumulation'],['base','Fresh breakout bases'],['cluster','Sector clusters'],['readout','Readouts beyond \u00b12']];
- const who=x=>(x[2]?`<a class="stk" data-s="${escH(x[2])}">${escH(x[2])}</a>`:`<b>${escH(x[0].slice(2))}</b>`)+` <span class="mut">${escH(x[3])}</span>`;
- const cols=G.map(([g,lab])=>{const f=fresh.filter(x=>x[1]===g);if(!f.length)return'';return`<div><span class="tdlab">${lab} · ${f.length} NEW</span>${f.slice(0,10).map(who).join('<br>')}${f.length>10?`<br><span class="mut">and ${f.length-10} more</span>`:''}</div>`}).join('');
- const goneNames=[...new Set(gone.map(k=>k.split('|')[1]))];
- el.innerHTML=`<div class="tdvh"><b>Since your last visit · ${fmt(st.prev.asof)}</b><span class="mut">${fresh.length} new on this page${gone.length?` · ${goneNames.length} dropped off`:''}</span></div>`+(cols?`<div class="tdvgrid">${cols}</div>`:'<p class="mut" style="margin:8px 0 0">Nothing new on this page since then.</p>')+(goneNames.length?`<p class="mut" style="margin:10px 0 0;font-size:11px">No longer listed: ${escH(goneNames.slice(0,16).join(', '))}${goneNames.length>16?` and ${goneNames.length-16} more`:''}</p>`:'');
- const ns=new Set(fresh.map(x=>x[2]).filter(Boolean));document.querySelectorAll('#p-today .today a.stk').forEach(a=>{if(ns.has(a.dataset.s)&&!a.closest('.tdvisit,.tdintel'))a.classList.add('isnew')})}
+/* Sector map: one tile per group, coloured by its average move against the largest move on show; a click lists the group's stocks. */
+let smP=0,smOpen=null,smAll=false;
+function renderSectors(){const box=document.getElementById('td-sectors');if(!box||!D.sectors)return;const rows=D.sectors.filter(r=>r[1][smP]!=null).sort((a,b)=>b[1][smP]-a[1][smP]),mx=Math.max(...rows.map(r=>Math.abs(r[1][smP])),.5);
+ const tint=v=>`color-mix(in srgb,var(${v>=0?'--hg':'--hr'}) ${Math.round(8+62*Math.min(1,Math.abs(v)/mx))}%,var(--panel))`;
+ box.querySelectorAll('.smp').forEach(b=>b.classList.toggle('on',+b.dataset.p===smP));
+ const few=innerWidth<700&&!smAll&&rows.length>14,show=few?[...rows.slice(0,6),...rows.slice(-6)]:rows;
+ box.querySelector('.smgrid').innerHTML=show.map(r=>`<button type="button" class="smt${smOpen===r[0]?' on':''}" data-g="${escH(r[0])}" aria-expanded="${smOpen===r[0]}" title="${escH(r[0])} · ${r[2].length} stocks" style="background:${tint(r[1][smP])}"><span>${escH(r[0])}</span><b>${pc(r[1][smP],1)}</b></button>`).join('')+(few?`<button type="button" class="small">SHOW ALL ${rows.length} GROUPS</button>`:'');
+ const o=box.querySelector('.smopen'),g=rows.find(r=>r[0]===smOpen);o.hidden=!g;if(g)o.innerHTML=`<b>${escH(g[0])}</b> `+g[2].filter(x=>x[smP+1]!=null).sort((a,b)=>b[smP+1]-a[smP+1]).map(x=>`<span class="smst"><a class="stk" data-s="${escH(x[0])}">${escH(x[0])}</a> <span class="${cls(x[smP+1])}">${pc(x[smP+1],1)}</span></span>`).join('')}
+document.addEventListener('click',e=>{const p=e.target.closest('.smp'),t=e.target.closest('.smt');if(e.target.closest('.smgrid .small')){smAll=true;renderSectors()}else if(p){smP=+p.dataset.p;renderSectors()}else if(t){smOpen=smOpen===t.dataset.g?null:t.dataset.g;renderSectors()}});
 function rdApply(sec,expand){if(!sec)return;let fo=false;try{fo=localStorage.getItem('desk-rd-fo')==='1'}catch(e){}
  sec.querySelectorAll('.rdfo').forEach(b=>b.classList.toggle('on',(b.dataset.fo==='1')===fo));
  sec.querySelectorAll('.tdrd').forEach(box=>{const lis=[...box.querySelectorAll('li')],keep=lis.filter(li=>!fo||li.dataset.fo==='1'),open=expand&&expand===box?!box.dataset.open:!!box.dataset.open;
   if(expand===box){if(open)box.dataset.open='1';else delete box.dataset.open}
-  lis.forEach(li=>li.hidden=true);keep.forEach((li,i)=>li.hidden=!open&&i>=12);
+  lis.forEach(li=>li.hidden=true);keep.forEach((li,i)=>li.hidden=!open&&i>=8);
   const c=box.querySelector('.rdcount');if(c){const n=+(fo?c.dataset.fo:c.dataset.all);c.textContent=n;box.querySelector('.rdword').textContent=n===1?'STOCK':'STOCKS'}
   const none=box.querySelector('.rdnone');if(none)none.hidden=!(lis.length&&!keep.length);
-  const m=box.querySelector('button.tdrdmore');if(m){m.hidden=keep.length<=12;m.textContent=open?'SHOW FEWER':'SHOW ALL '+keep.length}})}
+  const m=box.querySelector('button.tdrdmore');if(m){m.hidden=keep.length<=8;m.textContent=open?'SHOW FEWER':'SHOW ALL '+keep.length}})}
 document.addEventListener('click',e=>{const b=e.target.closest('.tdreadouts .rdfo');if(b){try{localStorage.setItem('desk-rd-fo',b.dataset.fo==='1'?'1':'0')}catch(x){}rdApply(b.closest('.tdreadouts'));return}
  const m=e.target.closest('.tdreadouts button.tdrdmore');if(m)rdApply(m.closest('.tdreadouts'),m.closest('.tdrd'))});
-function renderToday(){rdApply(document.querySelector('.tdreadouts'));document.querySelectorAll('.tdfocus[data-s]').forEach(el=>{const S=ensureStock(el.dataset.s),p=(D.stocks[el.dataset.s].pt||[]).find(x=>x.k===el.dataset.k&&x.tf===el.dataset.tf&&x.st===el.dataset.st);if(S&&p)el.querySelector('.tdchart').innerHTML=patChart(S,p)})}
+function renderToday(){renderSectors();rdApply(document.querySelector('.tdreadouts'));document.querySelectorAll('.tdfocus[data-s]').forEach(el=>{const S=ensureStock(el.dataset.s),p=(D.stocks[el.dataset.s].pt||[]).find(x=>x.k===el.dataset.k&&x.tf===el.dataset.tf&&x.st===el.dataset.st);if(S&&p)el.querySelector('.tdchart').innerHTML=patChart(S,p,true)})}
 const SL_CAP=8;
 function slChart(S,lv){const n=S.c.length,from=Math.max(0,n-90),W=250,H=92,L=2,Rr=2,T=4,Bt=4;let lo=1e18,hi=-1e18;const ma=[];
  for(let i=from;i<n;i++){if(S.h[i]!=null)hi=Math.max(hi,S.h[i]);if(S.l[i]!=null)lo=Math.min(lo,S.l[i]);let s=0,m=0;for(let j=Math.max(0,i-49);j<=i;j++)if(S.c[j]!=null){s+=S.c[j];m++}ma.push(m>=50?s/m:null)}
@@ -2554,11 +2570,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('.slfo');if(b){tr
 const LAZY_INIT={calls:()=>renderUpcoming(),patterns:()=>{slApply();applyBaseFilters()}};
 function ensurePanel(k){const p=document.getElementById('p-'+k);if(!p||!p.dataset.lazy)return;const t=document.getElementById('lazy-'+k);
  p.innerHTML=t.textContent.replace(/<\\\/script/g,'</script').replace(/<\\!--/g,'<!--');delete p.dataset.lazy;bindPanel(p);if(LAZY_INIT[k])LAZY_INIT[k]()}
-bindPanel(document);renderWatch();renderHeat();renderPower();list();draw();renderToday();renderVisit();
+bindPanel(document);renderWatch();renderHeat();renderPower();list();draw();renderToday();
 /* Dark or light: the choice lives in this browser; <head> applies it before the first paint, this runs the switch and keeps the embedded pages in step. */
 const TH=document.documentElement;
 function thFrame(f){try{const d=f.contentDocument.documentElement,c=getComputedStyle(TH);[['bg','bg'],['fg','ink'],['mut','mut'],['line','line'],['card','panel']].forEach(([a,b])=>d.style.setProperty('--'+a,c.getPropertyValue('--'+b)));d.style.colorScheme=TH.dataset.mode}catch(e){}}
-function thApply(){const b=document.getElementById('thbtn'),to=TH.dataset.mode==='light'?'Dark':'Light';if(b){b.textContent=to;b.setAttribute('aria-label','Switch to '+to.toLowerCase()+' mode')}
+function thApply(){const b=document.getElementById('thbtn'),to=TH.dataset.mode==='light'?'Dark':'Light';if(b){b.setAttribute('aria-label','Switch to '+to.toLowerCase()+' mode');b.title=b.getAttribute('aria-label')}
  const t=document.querySelector('meta[name=theme-color]');if(t)t.content=getComputedStyle(TH).getPropertyValue('--bg').trim();document.querySelectorAll('iframe').forEach(thFrame)}
 document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')thFrame(e.target)},true);
 document.addEventListener('click',e=>{if(!e.target.closest('#thbtn'))return;TH.dataset.mode=TH.dataset.mode==='light'?'dark':'light';try{localStorage.setItem('desk-mode',TH.dataset.mode)}catch(x){}thApply()});thApply();
