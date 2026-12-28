@@ -3,7 +3,7 @@
 Points, each group counted once (the strongest reading in it), so one kind of evidence cannot outvote the rest:
   pattern        a breakout +2 on high delivery (+1 without), a breakdown -2 / -1; a setup at the trigger +1 or -1 by the way it points
   base           a fresh or near Breakout Base +1
-  delivery       confirmed cash accumulation +1 (tracking is listed, not scored)
+  delivery       cash accumulation, confirmed or tracking, is listed but not scored: past listings trailed the average F&O stock over the next week, month and three months
   open interest  F&O only, over five sessions: open interest up 5% or more with price up 2% or more (long build-up) +1, with price down 2% or more (short build-up) -1;
                  falling open interest is listed (short covering, long unwinding) but not scored, since it is positions closing rather than being opened
   short screens  -1 for each short-idea screen that flags the stock, at most -2
@@ -59,7 +59,7 @@ def build(M):
     if bases is not None and len(bases):
         for r in bases.itertuples():
             if str(r.stage) in ("fresh", "near"): add(r.sym, "base", 1, f"breakout base, {r.stage}")
-    for df, pts, lab in ((M.get("cash_accumulation"), 1, "confirmed"), (M.get("cash_tracking"), 0, "tracking")):
+    for df, pts, lab in ((M.get("cash_accumulation"), 0, "confirmed"), (M.get("cash_tracking"), 0, "tracking")):
         if df is not None and len(df):
             for r in df.itertuples(): add(r.sym, "delivery", pts, f"cash accumulation {lab}: {int(r.days)} setup days, delivery {r.ratio:.1f}× its 20-day average")
     sh = M.get("shorts") or {}
