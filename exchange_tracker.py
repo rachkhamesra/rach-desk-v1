@@ -164,7 +164,7 @@ def build(history, prices):
         "series": h[["date", "premium_turnover_cr", "roll5", "price"]],
         "same_weekday": same[["date", "premium_turnover_cr"]],
         "comparison": same[["date", "premium_turnover_cr"]],
-        "comparison_title": f"{weekday.upper()}S · YTD",
+        "comparison_title": f"{weekday}s this year",
         "comparison_count_label": "SESSIONS",
         "comparison_annotation": "VS YTD AVG",
         "comparison_month_axis": True,

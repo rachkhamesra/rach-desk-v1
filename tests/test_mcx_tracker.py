@@ -14,8 +14,7 @@ def test_mcx_build_adds_upcoming_expiries_and_charts():
                              "symbol": ["GOLDM", "CRUDEOIL"], "name": ["Gold Mini", "Crude Oil"]})
     out = mcx_tracker.build(history, prices, expiries, ref, "verified")
     assert out["available"]
-    assert any("Gold Mini options expiry today" in x for x in out["commentary"])
-    assert any("Crude Oil options expiry in 15D" in x for x in out["commentary"])
+    assert out["expiries"] == [(ref, ["Gold Mini"]), (ref + pd.Timedelta(days=15), ["Crude Oil"])]
     bucket = mcx_tracker.month_week(ref.day)
     assert out["comparison_title"].startswith(f"Week {bucket}")
     assert out["comparison_count_label"] == "MONTHS"
@@ -25,6 +24,12 @@ def test_mcx_build_adds_upcoming_expiries_and_charts():
     assert "MCX Exchange Tracker" in html
     assert "MCX options premium turnover" in html
     assert "verified" in html
+    assert "Option expiries" in html and html.count("xcd now has") == 1 and '<b class="bullion">Gold Mini</b>' in html and '<b class="energy">Crude Oil</b>' in html
+    assert "Option expiries" not in webpage.tab_mcx({"mcx_tracker": out | {"expiries": []}})
+
+
+def test_expiry_names_fold_their_smaller_contracts():
+    assert webpage._short_names(["Gold Mini", "Gold", "Natural Gas", "Natural Gas Mini", "Zinc"]) == ["Gold + Mini", "Natural Gas + Mini", "Zinc"]
 
 
 def test_mcx_month_week_boundaries():
