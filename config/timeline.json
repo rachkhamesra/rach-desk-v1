@@ -1,5 +1,5 @@
 {
- "covered_pr": 126,
+ "covered_pr": 127,
  "phases": [
   {
    "key": "foundation",
@@ -1017,6 +1017,42 @@
    "title": "Renamed The Daily Tape",
    "what": "Rachit's Market Lens is now The Daily Tape, on the page, the browser tab and the password screen.",
    "insight": "Chosen by the owner: tape is trader talk for price action, and Today now carries a written daily story as well."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "added",
+   "tab": "All tabs",
+   "prs": [
+    127
+   ],
+   "title": "Light mode and five colour schemes",
+   "what": "A Colours button offers Tape, Harbour, Salmon, Moss and Plum, each in light and dark, plus Auto to follow the device. Charts and the pharma page change with it, and the pick is remembered in the browser.",
+   "insight": "About 500 fixed colours became a small set of named roles. Text meets a 4.5 to 1 contrast on every page and card background in all ten combinations, and up and down are easier to tell apart for colour-blind readers (separation 9.3, was 6.4, in dark)."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Today",
+   "prs": [
+    127
+   ],
+   "title": "Sector clusters as rows",
+   "what": "Each sector cluster on Today is now one line: the group, how many stocks are near a breakout, delivery and the names. Opening it shows the charts.",
+   "insight": "Clusters were the longest section on a phone, at about 2,600 pixels with five shown."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Stocks",
+   "prs": [
+    127
+   ],
+   "title": "Search first on Stocks",
+   "what": "The search box moved to the top left and grew, and pressing / opens it from any tab. The stock's figures are larger and evenly spaced, and each moving-average button takes the colour of its line.",
+   "insight": "The search box sat small on the far right, and the returns line ran its labels and numbers together."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
