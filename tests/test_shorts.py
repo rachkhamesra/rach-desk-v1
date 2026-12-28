@@ -56,7 +56,7 @@ def test_every_flagged_stock_gets_a_chart_with_its_screens_marked():
     assert fl and fl[-1] == n - 1 and min(fl) >= n - shorts.RECENT_DAYS                       # only the latest sessions are marked, never older ones      # flagged today = last session
     html = webpage.tab_shorts(M)
     assert html.count('class="shsvg"') >= 3 and 'class="shgrid"' in html and "shaded bars and dots mark only the last 10" in html
-    assert 'fill="#b58cff" opacity=".24"' in html                      # laggard bars are drawn
+    assert 'fill="var(--vio)" opacity=".24"' in html                      # laggard bars are drawn
     assert "DELIVERED SHARES" in html and html.count("<polyline") >= 3
 
 

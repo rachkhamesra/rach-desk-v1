@@ -44,3 +44,11 @@ def test_a_mini_chart_is_drawn_from_the_panels_and_left_out_when_there_is_too_li
     svg = webpage.mini_chart(M, "AAA")
     assert svg.startswith("<svg") and svg.count("<polyline") == 3 and 'class="basevol hot"' in svg and svg.count("<rect") > 70
     assert webpage.mini_chart(M, "ZZZ") == ""
+
+
+def test_today_shows_each_cluster_as_one_row_that_opens_to_its_charts(monkeypatch):
+    import webpage
+    monkeypatch.setattr(webpage, "mini_chart", lambda M, s, **k: "<svg></svg>"); monkeypatch.setattr(webpage, "stk", lambda s, M: s)
+    mem = [dict(sym=f"S{i}", state="NEAR", today=1.0, five=0.8) for i in range(8)]
+    h = webpage.cluster_html({"sector_clusters": [dict(group="Banks", members=mem, n_near=8, n_broke=0, avg5=0.8, hot=0, tone="LIGHT")]}, charts=3, rows=True)
+    assert h.count("<details") == 1 and "8 near" in h and "and 2 more" in h and h.count("<svg>") == 3 and h.index("</summary>") < h.index("<svg>")
