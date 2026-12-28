@@ -166,7 +166,7 @@ def build(history, prices):
         "comparison": same[["date", "premium_turnover_cr"]],
         "comparison_title": f"{weekday}s this year",
         "comparison_count_label": "SESSIONS",
-        "comparison_annotation": "VS YTD AVG",
+        "comparison_annotation": "against the average so far this year",
         "comparison_month_axis": True,
         "monthly": monthly.tail(24),
         "commentary": c,

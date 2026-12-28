@@ -57,7 +57,7 @@ def test_every_flagged_stock_gets_a_chart_with_its_screens_marked():
     html = webpage.tab_shorts(M)
     assert html.count('class="shsvg"') >= 3 and 'class="shgrid"' in html and "shaded bars and dots mark only the last 10" in html
     assert 'fill="var(--vio)" opacity=".24"' in html                      # laggard bars are drawn
-    assert "DELIVERED SHARES" in html and html.count("<polyline") >= 3
+    assert "Delivered shares" in html and html.count("<polyline") >= 3
 
 
 def test_congestion_zones_find_where_price_spent_its_time():

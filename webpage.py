@@ -880,28 +880,28 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
     def hero(start, key):
         # Match the bar-chart aspect ratio so all three panels remain balanced.
         # The SVG viewBox is redrawn at this size, so no chart is stretched.
-        s = series[series.date >= start].reset_index(drop=True); W, H = 900, 402
-        tp, tlo, thi = _line_points(s["roll5"], W, H, bottom=40)
-        pp, plo, phi = _line_points(s["price"], W, H, bottom=40)
-        x0, xb, base = 44, W - 18, H - 40
+        s = series[series.date >= start].reset_index(drop=True); W, H = 480, 236
+        tp, tlo, thi = _line_points(s["roll5"], W, H, left=50, right=50, bottom=30)
+        pp, plo, phi = _line_points(s["price"], W, H, left=50, right=50, bottom=30)
+        x0, xb, base = 50, W - 50, H - 30
         area = f'{x0},{base} {tp} {xb},{base}'
-        ticks = "".join(f'<text x="{44 + (W - 62) * i / 4:.0f}" y="{H-12}" text-anchor="middle">{s.date.iloc[round((len(s)-1)*i/4)]:%b %y}</text>' for i in range(5))
+        ticks = "".join(f'<text x="{x0 + (xb - x0) * i / 3:.0f}" y="{H-10}" text-anchor="middle">{s.date.iloc[round((len(s)-1)*i/3)]:%b %y}</text>' for i in range(4))
         grid = []
         for i in range(5):
             y = 18 + (base - 18) * i / 4
             turnover = thi - (thi - tlo) * i / 4
             price = np.nan if pd.isna(phi) else phi - (phi - plo) * i / 4
             grid.append(f'<line class="exgridline" x1="{x0}" x2="{xb}" y1="{y:.1f}" y2="{y:.1f}"/>'
-                        f'<text class="exaxis" x="{x0-6}" y="{y+3:.1f}" text-anchor="end">₹{turnover:,.0f}cr</text>'
-                        + ("" if pd.isna(price) else f'<text class="exaxis price" x="{W-8}" y="{y+3:.1f}" text-anchor="end">₹{price:,.0f}</text>'))
-        note = "" if s.price.notna().all() else f'<text x="50" y="44">{esc(price_label)} begins with available desk history</text>'
-        return (f'<div class="exrange" data-xr="{key}"{("" if key == "ytd" else " hidden")}><svg class="exsvg hero" viewBox="0 0 {W} {H}" role="img" aria-label="Premium turnover and {esc(price_label)}">'
+                        f'<text class="exaxis" x="{x0-6}" y="{y+3:.1f}" text-anchor="end">{turnover:,.0f}</text>'
+                        + ("" if pd.isna(price) else f'<text class="exaxis price" x="{xb+6}" y="{y+3:.1f}">{price:,.0f}</text>'))
+        note = "" if s.price.notna().all() else f' It starts later than the turnover'
+        return (f'<div class="exrange" data-xr="{key}"{("" if key == "ytd" else " hidden")}><div class="exnote">₹ crore on the left, {esc(price_label)} on the right.{note}</div><svg class="exsvg hero" viewBox="0 0 {W} {H}" role="img" aria-label="Premium turnover and {esc(price_label)}">'
                 '<defs><linearGradient id="turnoverFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--blue)" stop-opacity=".34"/><stop offset="1" stop-color="var(--blue)" stop-opacity=".025"/></linearGradient></defs>'
                 f'{"".join(grid)}<polygon points="{area}" class="exarea"/><polyline points="{tp}" class="exto"/><polyline points="{pp}" class="expx"/>'
-                f'{note}{ticks}</svg></div>')
+                f'{ticks}</svg></div>')
 
-    def bars(df, label, value, colour, current=False, month_axis=False, comparison=None, avg=None, w=560, h=250, note=None):
-        l, top, bot = 40, 18, 52
+    def bars(df, label, value, colour, current=False, month_axis=False, comparison=None, avg=None, w=480, h=236, note=None):
+        l, top, bot = 50, 18, 30; every = max(1, -(-len(df) // 6))
         vals = pd.to_numeric(df[value], errors="coerce"); mx = max(float(vals.max()), 1)
         bw = (w - l - 12) / max(len(df), 1); out = []
         for j in range(5):
@@ -919,18 +919,18 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
             out.append(f'<g class="exbaritem"><rect class="{cls}" x="{bx:.1f}" y="{y:.1f}" width="{barw:.1f}" height="{bh:.1f}" tabindex="0" aria-label="{esc(tip)}"><title>{esc(tip)}</title></rect>'
                        + (f'<text class="exbarhover" x="{bx + barw / 2:.1f}" y="{hover_y:.1f}" text-anchor="middle">₹{r[value]:,.0f}cr</text>' if month_axis else '')
                        + '</g>')
-            if not month_axis: out.append(f'<text x="{x+bw/2:.1f}" y="{h-24}" text-anchor="end" transform="rotate(-45 {x+bw/2:.1f} {h-24})">{r[label]}</text>')
+            if not month_axis and (len(df) - 1 - i) % every == 0: out.append(f'<text x="{min(x + bw / 2, w - 24):.1f}" y="{h-10}" text-anchor="middle">{r[label]}</text>')
         if month_axis:
             months = pd.to_datetime(df["date"]).dt.to_period("M")
             for month in months.drop_duplicates():
                 idx = np.flatnonzero((months == month).to_numpy()); mid = l + (idx[0] + idx[-1] + 1) * bw / 2
-                out.append(f'<text class="monthtag" x="{mid:.1f}" y="{h-23}" text-anchor="middle">{month.strftime("%b")}</text>')
+                out.append(f'<text class="monthtag" x="{mid:.1f}" y="{h-10}" text-anchor="middle">{month.strftime("%b")}</text>')
         if avg is not None and pd.notna(avg):
             ya = h - bot - float(avg) / mx * (h - top - bot)
-            out.append(f'<line x1="{l}" x2="{w-8}" y1="{ya:.1f}" y2="{ya:.1f}" stroke="var(--ac)" stroke-dasharray="4 3" stroke-width="1.2"/><text x="{w-12}" y="{ya-4:.1f}" text-anchor="end" fill="var(--ac)" font-size="9">AVERAGE ₹{avg:,.0f}cr</text>')
-        annotation_text = note or X.get("comparison_annotation", "VS YTD AVG")
-        annotation = "" if comparison is None or pd.isna(comparison) else f'<text class="excompare {"up" if comparison >= 0 else "down"}" x="{w-12}" y="{top+10}" text-anchor="end">LATEST {comparison:+.0f}% {esc(annotation_text)}</text>'
-        return f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img"><line x1="{l}" y1="{h-bot}" x2="{w-8}" y2="{h-bot}"/>' + "".join(out) + annotation + '</svg>'
+            out.append(f'<line x1="{l}" x2="{w-8}" y1="{ya:.1f}" y2="{ya:.1f}" style="stroke:var(--ac)" stroke-dasharray="4 3" stroke-width="1.2"/>')
+        said = [] if comparison is None or pd.isna(comparison) else [f'Latest <b class="{"pup" if comparison >= 0 else "pdn"}">{pc(comparison, 0)}</b> {esc(note or X.get("comparison_annotation", "against the average so far this year"))}']
+        if avg is not None and pd.notna(avg): said.append(f'dashed line: average ₹{avg:,.0f} cr')
+        return f'<div class="exnote">{" · ".join(said) or "₹ crore a session"}</div><svg class="exsvg" viewBox="0 0 {w} {h}" role="img"><line x1="{l}" y1="{h-bot}" x2="{w-8}" y2="{h-bot}"/>' + "".join(out) + '</svg>'
 
     def duo(a, b): return f'<div class="exduo">{a}{b}</div>' if b else a
 
@@ -953,7 +953,7 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
                     prior = df.premium_turnover_cr.iloc[:-1].mean(); chg = (last_v / prior - 1) * 100 if prior else np.nan
                     hi, lo = df.loc[df.premium_turnover_cr.idxmax()], df.loc[df.premium_turnover_cr.idxmin()]
                     strip = " · ".join((f"<b>{x[:3]} ₹{avgs[x]:,.0f}</b>" if x == d else f"{x[:3]} ₹{avgs[x]:,.0f}") for x in days if x in avgs.index)
-                    body = (bars(df, "label", "premium_turnover_cr", "exbar", True, True, chg, avg=av, w=1000, h=260, note=f"VS EARLIER {d.upper()[:3]} AVG")
+                    body = (bars(df, "label", "premium_turnover_cr", "exbar", True, True, chg, avg=av, w=640, h=236, note=f"against earlier {d}s")
                             + f'<div class="msum">{len(df)} {d}s · average <b>₹{av:,.0f} cr</b> · median ₹{df.premium_turnover_cr.median():,.0f} cr · highest ₹{hi.premium_turnover_cr:,.0f} cr ({hi.date:%d %b %y}) · lowest ₹{lo.premium_turnover_cr:,.0f} cr ({lo.date:%d %b %y}) · '
                               f'last {df.date.iloc[-1]:%d %b %y} ₹{last_v:,.0f} cr ({chg:+.0f}% vs the earlier {d} average)</div>'
                             + f'<div class="msum">Average by weekday in this window: {strip}</div>')
@@ -978,7 +978,7 @@ def tab_turnover_tracker(X, title, subtitle, heading=True):
     return (f'{heading_html}<div class="subl">{esc(subtitle)}</div>'
             f'<div class="exheadline"><div><span>LATEST</span><b>₹{X["latest"]:,.0f} cr</b></div><div><span>AS OF</span><b>{X["asof"]:%d %b %Y}</b></div><div><span>DAY</span><b>{esc(X["weekday"])}</b></div></div>'
             f'{status_html}'
-            f'<div class="exlayout"><div class="card excard exmain"><div class="ch"><span class="ct">Premium turnover, 5-day average</span><span><i class="exkey to"></i>5D premium <i class="exkey px"></i>{esc(price_label)}</span></div>{hero_ranges}</div>'
+            f'<div class="exlayout"><div class="card excard exmain"><div class="ch"><span class="ct">Premium turnover, 5-day average</span><span><i class="exkey to"></i>Premium <i class="exkey px"></i>Price</span></div>{hero_ranges}</div>'
             f'<div class="card excard"><div class="ch"><span class="ct">{esc(X.get("comparison_title", X["weekday"] + "s this year"))}</span><span class="mut">{len(comparison)} {esc(X.get("comparison_count_label", "SESSIONS"))}</span></div>{bars(comparison,"label","premium_turnover_cr","exbar",True,X.get("comparison_month_axis", True),comparison_change)}</div>'
             f'<div class="card excard"><div class="ch"><span class="ct">Daily average by month</span><span class="mut">current month so far</span></div>{bars(monthly,"label","mean","exbar month",True)}</div>'
             f'<div class="exranges exrangesbelow">{range_buttons}</div></div>'
@@ -1012,7 +1012,7 @@ def _nse_commodity(C, combined=None):
     head = (f'<div class="exheadline"><div><span>LATEST SESSION</span><b>₹{last["premium_cr"]:,.1f} cr</b></div><div><span>CONTRACTS</span><b>{last["contracts"]:,.0f}</b></div>'
             f'<div><span>AS OF</span><b>{C["asof"]:%d %b %Y}</b></div><div><span>ON EXPIRY + DAY BEFORE · LAST 3 FULL MONTHS</span><b>{"–" if pd.isna(share) else f"{share:.0f}%"}</b></div></div>')
     # daily bars, last 100 sessions
-    d = daily.tail(100).reset_index(drop=True); w, h, l, top, bot = 1000, 250, 46, 14, 34; mx = max(float(d["premium_cr"].max()), 1); bw = (w - l - 10) / len(d)
+    d = daily.tail(100).reset_index(drop=True); w, h, l, top, bot = 1360, 300, 46, 14, 34; mx = max(float(d["premium_cr"].max()), 1); bw = (w - l - 10) / len(d)
     g = "".join(f'<line class="exbargrid" x1="{l}" x2="{w - 8}" y1="{h - bot - (h - top - bot) * j / 4:.1f}" y2="{h - bot - (h - top - bot) * j / 4:.1f}"/><text x="{l - 5}" y="{h - bot - (h - top - bot) * j / 4 + 3:.1f}" text-anchor="end">{mx * j / 4:,.0f}</text>' for j in range(5))
     for i, r in d.iterrows():
         bh = r["premium_cr"] / mx * (h - top - bot); tip = f'{r["date"]:%a %d %b} · ₹{r["premium_cr"]:,.1f} cr · {r["contracts"]:,.0f} contracts' + (" · expiry day" if r["kind"] == "E" else " · session before expiry" if r["kind"] == "E-1" else "")
@@ -1045,7 +1045,7 @@ def _nse_commodity(C, combined=None):
         pts = " ".join(f"{xs(i):.1f},{ys(x):.1f}" for i, x in enumerate(v))
         g3 += f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="{2.6 if cur else 1.3}" opacity="{1 if cur else .75}"><title>{k}</title></polyline>'
         g3 += f'<text x="{xs(len(v) - 1) + 4:.1f}" y="{ys(v[-1]) + 3:.1f}" fill="{col}" font-size="9">{pd.Timestamp(k + "-01"):%b}</text>'
-    g3 += "".join(f'<text x="{xs(i):.1f}" y="{h - 14}" text-anchor="middle">{i + 1}</text>' for i in range(0, mxs, max(1, mxs // 8))) + f'<text x="{w - 12}" y="{h - 2}" text-anchor="end">SESSION OF THE MONTH</text>'
+    g3 += "".join(f'<text x="{xs(i):.1f}" y="{h - 14}" text-anchor="middle">{i + 1}</text>' for i in range(0, mxs, max(1, mxs // 8))) + f'<text x="{w - 12}" y="{h - 2}" text-anchor="end">Session of the month</text>'
     cum_card = (f'<div class="card excard"><div class="ch"><span class="ct">Cumulative premium turnover within the month</span><span class="mut">₹ CRORE · THE CURRENT MONTH IS THE THICK AMBER LINE</span></div>'
                 f'<svg class="exsvg" viewBox="0 0 {w} {h}" role="img" aria-label="Cumulative commodity option premium turnover by session of the month, for recent months">{g3}</svg></div>')
     rows = "".join(f'<tr><td class="l">{r.expiry:%d %b %Y}</td><td class="l">{esc(r.underlying)}</td><td>{r.con_p:,.0f}</td><td>{r.prem_p:,.1f}</td><td>{r.con_e:,.0f}</td><td>{r.prem_e:,.1f}</td></tr>' for r in events.tail(16).iloc[::-1].itertuples())
@@ -1255,6 +1255,25 @@ def fl_detail(r, kind, unit):
     lvl = f'{r["bottom"]:,.0f} to {r["top"]:,.0f}' if kind == "rectangle" else f'{r["level"]:,.0f}'
     return (f'{r["status"]} · {"range" if kind == "rectangle" else "resistance" if kind == "ascending" else "support"} {lvl} · {r["touches_flat"]} touches on the flat side, {r["touches_line"]} on the other · '
             f'{r["height_pct"]:.0f}% tall · {r["days"]} {unit} · target {r["target"]:,.0f} ({(r["target"] / r["close"] - 1) * 100:+.0f}%)')
+
+
+TAB_ICONS = dict(today="M4 11 12 4l8 7v9h-5v-6H9v6H4z", stocks="M4 20V10M10 20V4M16 20v-8M21 20H3", high52="M4 17l6-6 4 4 7-8M15 7h6v6", patterns="M3 18 9 8l5 6 7-10M3 21h18", cash="M12 4v10M8 10l4 4 4-4M4 20h16", exchange="M4 8h14l-3-3M20 16H6l3 3",
+                 alt="M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", catalysts="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4", more="M5 12h.01M12 12h.01M19 12h.01")
+
+
+def tab_icon(k):
+    """The icon over a tab's name in the bottom bar on phones; hidden on wider screens."""
+    return f'<svg class="tico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{3 if k == "more" else 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{TAB_ICONS.get(k, TAB_ICONS["patterns"])}"/></svg>'
+
+
+def tuck(html):
+    """Fold each long explanation behind a small i beside its heading. Short lines, and anything that is not an explanation, stay as they are."""
+    long = lambda t: len(re.sub(r"<[^>]+>", "", t)) >= 110
+    fold = lambda head, text, cls="": f'<details class="why{cls}"><summary>{head}<i aria-hidden="true">i</i></summary><p class="desc">{text}</p></details>'
+    P = r'<p class="desc">((?:(?!</p>).)*)</p>'
+    html = re.sub(r'(<div class="subl">(?:(?!</div>).)*</div>|<h3 class="cashsub[^"]*">(?:(?!</h3>).)*</h3>)\s*' + P, lambda m: fold(m[1].replace("<div", "<span").replace("</div>", "</span>"), m[2]) if long(m[2]) else m[0], html, flags=re.S)
+    html = re.sub(r'(<details class="why">(?:(?!</details>).)*</details>)|' + P, lambda m: m[1] or (fold("<span>About this</span>", m[2]) if long(m[2]) else m[0]), html, flags=re.S)
+    return re.sub(r'<div class="expnote"><b>Read with care\.</b>((?:(?!</div>).)*)</div>', lambda m: fold("<span>Read with care</span>", m[1].strip(), " care"), html, flags=re.S)
 
 
 def lazy_panel(k, html):
@@ -1558,8 +1577,7 @@ def short_chart(sym, ch, keys, w=420, ph=170, dh=52, start=0, pattern=None):
             if z["lo"] > hi or z["hi"] < lo or zb <= zt: continue
             zt, zb = max(zt, t), min(zb, plot_b)
             g += (f'<rect x="{l}" y="{zt:.1f}" width="{w - l - r}" height="{max(1.5, zb - zt):.1f}" fill="{col}" opacity=".13"><title>{kind} zone {z["lo"]:,.2f} to {z["hi"]:,.2f}</title></rect>'
-                  f'<line x1="{l}" x2="{w - r}" y1="{zt:.1f}" y2="{zt:.1f}" stroke="{col}" stroke-opacity=".55" stroke-dasharray="2 3"/><line x1="{l}" x2="{w - r}" y1="{zb:.1f}" y2="{zb:.1f}" stroke="{col}" stroke-opacity=".55" stroke-dasharray="2 3"/>'
-                  f'<text x="{l + 3}" y="{zt + 8:.1f}" fill="{col}" font-size="8" font-family="monospace">{"SUPPORT" if kind == "support" else "RESISTANCE"}</text>')
+                  f'<line x1="{l}" x2="{w - r}" y1="{zt:.1f}" y2="{zt:.1f}" stroke="{col}" stroke-opacity=".55" stroke-dasharray="2 3"/><line x1="{l}" x2="{w - r}" y1="{zb:.1f}" y2="{zb:.1f}" stroke="{col}" stroke-opacity=".55" stroke-dasharray="2 3"/>')
     for k in keys:
         col = SHORT_COLORS.get(k, "var(--ink)")
         for i in ch["flags"].get(k, []):
@@ -1589,7 +1607,7 @@ def short_chart(sym, ch, keys, w=420, ph=170, dh=52, start=0, pattern=None):
                   f'<text x="{w - r - 3}" y="{Y(tg) - 3:.1f}" text-anchor="end" fill="var(--ac)" font-size="9" font-family="monospace">TARGET {tg:,.0f}</text>')
     # delivered shares: colour by the day's move, brighter when delivery is at least 1.25x its 20-session average
     dmax = max([v for v in dq + avg if v] or [1]) * 1.05
-    g += f'<text x="{l + 3}" y="{plot_b + gap + 9}" fill="var(--mut)" font-size="8" font-family="monospace">DELIVERED SHARES · DASHED = 20D AVG</text>'
+    g += f'<text x="{l + 3}" y="{plot_b + gap + 9}" fill="var(--mut)" font-size="8" font-family="monospace">Delivered shares, 20-day average dashed</text>'
     for i in range(n):
         if dq[i] is None: continue
         hot = (rat_src[i] or 0) >= 1.25; d = ch["dc"][i]
@@ -2101,10 +2119,10 @@ def render(M, asof_text):
                   ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
-    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}>{lbl}</button>' for i, (k, lbl, _) in enumerate(panels))
+    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}>{tab_icon(k)}<span>{lbl}</span></button>' for i, (k, lbl, _) in enumerate(panels)) + f'<button type="button" id="moretabs" aria-expanded="false">{tab_icon("more")}<span>MORE</span></button>'
     LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
-    body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, h) if k in LAZY_PANELS and i else h}</section>' for i, (k, _, h) in enumerate(panels))
+    body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, tuck(h)) if k in LAZY_PANELS and i else tuck(h)}</section>' for i, (k, _, h) in enumerate(panels))
     head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><div class="meta">{asof_text}</div>{theme.BUTTON}</div></header>')
     names = {k: lbl for k, lbl, _ in candidates}
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
@@ -2253,6 +2271,19 @@ table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;borde
 /* MCX expiry calendar, beside the weekday chart. */
 .exduo{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;margin-top:26px}.exduo .exwdwrap{width:100%;margin:0}.exduo>*{min-width:0;margin:0}.xcg{display:grid;gap:4px;padding:10px 12px 12px}.xcg i{font:400 11px var(--sans);color:var(--mut);padding:0 6px}.xcd{background:var(--inset);min-height:46px;padding:5px 6px;min-width:0;font-size:11px}.xcd span{color:var(--mut)}.xcd.past{opacity:.45}.xcd.has{background:var(--raise)}.xcd.has span{color:var(--ink)}.xcd.now{box-shadow:inset 0 0 0 1.5px var(--ac)}.xcd b,.xkey b{display:block;font-weight:600;font-size:11px;line-height:1.3;margin-top:3px;padding-left:7px;border-left:3px solid var(--am);overflow-wrap:break-word}.xcal b.energy{border-color:var(--blue)}.xcal b.metal{border-color:var(--vio)}.xkey{display:flex;gap:12px}.xkey b{margin:0;font-weight:400;color:var(--mut)}
 @media(max-width:900px){.exduo{grid-template-columns:1fr}}@media(max-width:700px){.arow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}.aname{grid-column:1/-1}.ahead>div:first-child{display:none}.acell b{font-size:16px}.xcg{padding:8px;gap:3px}.xcd{padding:4px}.xcd b{font-size:10px;padding-left:5px}.xcal .ch{flex-wrap:wrap}}
+/* Hover card. */
+#hcard{position:fixed;z-index:60;width:274px;padding:11px 12px;background:var(--raise);border:1px solid var(--line2);box-shadow:0 10px 28px var(--shadow);pointer-events:none;font-size:12px}#hcard svg{display:block;margin:7px 0}.hct{display:flex;gap:9px;align-items:baseline}.hct>b{font-size:14.5px}.hct span:last-child{margin-left:auto;font-weight:600}.hcr{display:flex;flex-wrap:wrap;gap:3px 12px;color:var(--mut)}.hcr b:not(.g):not(.r){color:var(--ink)}.hcs{margin-top:6px;padding-top:6px;border-top:1px solid var(--line2)}
+/* Chart words: large enough to read, and with an edge in the card's colour so a line behind them never strikes them out. */
+.exsvg text{font:12px var(--sans)}.exsvg text,.shsvg text,.patsvg text{paint-order:stroke;stroke:var(--panel);stroke-width:3px;stroke-linejoin:round}.exsvg text{stroke:var(--inset)}.exnote{padding:9px 12px 0;font-size:12px;color:var(--mut);background:var(--inset)}.exnote b{font-weight:700}.exwd svg{margin:0}.exwdwrap+.why,.exduo+.why{margin-top:12px}
+/* An explanation behind a small i. */
+.why{margin:0 0 10px}.why>summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--mut);font-size:12.5px}.why>summary::-webkit-details-marker{display:none}.why>summary>.subl,.why>summary>h3{margin-bottom:0!important}.why>summary>i{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;border:1px solid var(--line2);border-radius:50%;font:700 10px/1 var(--sans);color:var(--mut)}.why>summary:hover>i,.why[open]>summary>i{border-color:var(--ac);color:var(--ac)}.why>summary:has(h3)>i{margin-top:26px}.why>.desc{margin:7px 0 4px;padding-left:12px;border-left:2px solid var(--line2)}.why.care>summary{color:var(--am)}.why.care>summary>i{border-color:var(--am);color:var(--am)}.why+.why{margin-top:-2px}
+.tico,#moretabs{display:none}
+@media(max-width:700px){
+body{padding-bottom:62px}nav.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;height:auto;display:grid;grid-template-columns:repeat(20,1fr);gap:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);border-bottom:0;background:var(--panel);overflow:visible}
+nav.tabs .tab,#moretabs{grid-column:span 4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;min-width:0;font:600 9.5px var(--sans);letter-spacing:.02em;color:var(--mut);background:none;border:0;cursor:pointer;border-radius:4px}.tico{display:block;width:21px;height:21px}nav.tabs .tab.on{background:none;color:var(--ac)}
+nav.tabs .tab:nth-of-type(n+5){display:none}nav.tabs.open .tab:nth-of-type(n+5){display:flex;white-space:normal;line-height:1.15;text-align:center;grid-column:span 5;order:-1;padding:11px 0;margin-bottom:4px;background:var(--raise);border-radius:0}nav.tabs:has(.tab.on:nth-of-type(n+5)) #moretabs,nav.tabs.open #moretabs{color:var(--ac)}
+.today .tdjump{display:none}.today.folds .tdsec{padding:0;border-top:1px solid var(--line);scroll-margin-top:8px}.today.folds .tdsec:last-of-type{border-bottom:1px solid var(--line)}.today.folds .tdsech{margin:0;gap:0 12px}.today.folds .tdsech h2{flex:1 0 100%}.tdfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0;background:none;border:0;color:var(--ink);font:700 16.5px var(--sans);text-align:left;cursor:pointer}.tdfold:after{content:"";width:8px;height:8px;margin-right:5px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.tdsec.open .tdfold:after{transform:rotate(-135deg) translate(-2px,-2px)}.today.folds .tdsec:not(.open)>*:not(.tdsech),.today.folds .tdsec:not(.open) .tdsech>*:not(h2){display:none!important}.today.folds .tdsec.open{padding-bottom:20px}.today.folds .tdsec.open .tdsech{margin-bottom:12px}
+}
 """
 
 JS = r"""
@@ -2322,7 +2353,7 @@ function patternPanels(S){const a=S.pt||[];if(!a.length)return '';const tone={BR
 const RDG={pattern:'PATTERN',base:'BASE',delivery:'DELIVERY',oi:'OPEN INTEREST',short:'SHORT SCREENS',sector:'SECTOR'};
 function rdBox(r){if(!r)return'';const sg=v=>v>0?'+'+v:v<0?'\u2212'+(-v):'0',cls=r.lean==='CONFLICTING'?'mix':r.score>0?'up':r.score<0?'dn':'';
  return`<div class="rdbox ${cls}"><div class="rdh"><span class="rdlab">STOCK READOUT</span><b class="rdscore">${sg(r.score)}</b><span class="rdlean">${escH(r.lean)}</span><span class="mut rdsplit">up ${sg(r.bull)} · down ${sg(r.bear)}</span></div>`+
- `<ul>${r.why.map(w=>`<li${w[3]?'':' class="rdoff"'}><b class="${w[3]?(w[0]>0?'up':w[0]<0?'dn':''):''}">${w[0]&&w[3]?sg(w[0]):'·'}</b><span class="rdg">${RDG[w[1]]||''}</span>${escH(w[2])}</li>`).join('')}</ul><small class="mut">A tally of what the page's screens say about this stock today. Each kind of evidence counts once (short screens up to two); greyed lines are listed but not added. Not a forecast.</small></div>`}
+ `<ul>${r.why.map(w=>`<li${w[3]?'':' class="rdoff"'}><b class="${w[3]?(w[0]>0?'up':w[0]<0?'dn':''):''}">${w[0]&&w[3]?sg(w[0]):'·'}</b><span class="rdg">${RDG[w[1]]||''}</span>${escH(w[2])}</li>`).join('')}</ul><details class="why"><summary><span>How it is added up</span><i aria-hidden="true">i</i></summary><p class="desc">A tally of what the page's screens say about this stock today. Each kind of evidence counts once (short screens up to two); greyed lines are listed but not added. Not a forecast.</p></details></div>`}
 function screensRow(S){const row=document.getElementById('screens-row');row.hidden=true;row.innerHTML='';const f=S.fl||[];if(!f.length&&!S.rd)return;row.hidden=false;row.className='screensrow';
  row.innerHTML=rdBox(S.rd)+(f.length?'<span class="mut scrlab">FLAGGED IN</span>':'')+f.map(x=>`<button type="button" class="scrchip ${x.t}" data-goto-tab="${x.tab}" data-goto-sub="${x.sub||''}" data-goto-sub2="${x.sub2||''}" data-goto-tf="${x.tf||''}" title="${escH(x.d||'')} · open this screen"><b>${escH(x.l)}</b>${x.st?` <i>${escH(x.st)}</i>`:''}${x.d&&!x.st?` <small>${escH(x.d)}</small>`:''}</button>`).join('')}
 function gotoScreen(tab,sub,tf,sub2){const tb=document.querySelector('.tab[data-t="'+tab+'"]');if(!tb)return;tb.click();const p=document.getElementById('p-'+tab);let host=p;if(sub){const sb=p.querySelector('.subtab[data-sub="'+sub+'"]');if(sb){const up=sb.closest('.subview'),ub=up&&p.querySelector(':scope > .subtabs .subtab[data-sub="'+up.dataset.sub+'"]');if(ub)ub.click();sb.click();host=sb.closest('.subtabs').parentElement}}
@@ -2554,6 +2585,22 @@ const callPanelBase=callPanel;
 callPanel=function(S){const plus=S.call?.analysis?.analysis_profile==='forward_plus_actuals_v1';if(!plus)return callPanelBase(S);const a=S.call.analysis,copy={...S,call:{...S.call,analysis:{...a,analysis_profile:'forward_only_v1'}}};callPanelBase(copy);const panel=document.querySelector('#callintel .actualspanel'),grid=panel?.querySelector('.metricgrid');if(panel&&grid){panel.querySelector('h4').textContent='QUICK ACTUALS & FORWARD WATCHPOINTS';grid.insertAdjacentHTML('afterbegin',(a.key_actuals||[]).map(x=>`<div class="metric"><b>${escH(x.metric)}</b>${escH(x.value)}</div>`).join(''))}}
 /* ---------- ticker list ---------- */
 /* rank of the open stock among the chosen list (all stocks when it is not on that list) */
+/* Phones: the tabs are a bar at the bottom with the rest behind MORE, and Today is a list of sections that open on a tap. */
+{const nav=document.querySelector('nav.tabs'),mb=document.getElementById('moretabs'),set=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',String(o))};mb.onclick=()=>set(!nav.classList.contains('open'));document.addEventListener('click',e=>{if(!e.target.closest('#moretabs'))set(false)});
+ nav.addEventListener('click',e=>{if(e.target.closest('.tab')&&PHONE.matches)scrollTo(0,0)})}
+const PHONE=matchMedia('(max-width:700px)');
+function foldToday(){const t=document.querySelector('.today');if(!t)return;t.classList.toggle('folds',PHONE.matches);t.querySelectorAll('.tdsec').forEach(s=>{const h=s.querySelector('.tdsech h2');if(!h)return;let b=h.querySelector('.tdfold');if(PHONE.matches&&!b){b=document.createElement('button');b.type='button';b.className='tdfold';b.setAttribute('aria-expanded',String(s.classList.contains('open')));b.append(...h.childNodes);h.append(b);b.onclick=()=>openSec(s,!s.classList.contains('open'))}else if(!PHONE.matches&&b)b.replaceWith(...b.childNodes)})}
+function openSec(s,o){s.classList.toggle('open',o);const b=s.querySelector('.tdfold');if(b)b.setAttribute('aria-expanded',String(o))}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]'),s=a&&document.getElementById(a.dataset.jump);if(s&&s.classList.contains('tdsec'))openSec(s,true)},true);
+PHONE.addEventListener('change',foldToday);foldToday();
+/* Point at (or tab to) a stock name anywhere: six months of price with the 50-day average, the latest move and the readout. Only where there is a real pointer. */
+const HC=document.createElement('div');HC.id='hcard';HC.hidden=true;HC.setAttribute('role','tooltip');document.body.appendChild(HC);let hcT=null,hcA=null;
+function hcHide(){clearTimeout(hcT);hcA=null;HC.hidden=true}
+function hcShow(a){const s=a.dataset.s,S=ensureStock(s);if(!S||!a.isConnected)return;const n=S.c.length,v0=Math.max(0,n-126),c=S.c,ma=sma(c,50),W=248,H=76,last=S.sm.last;let lo=1e18,hi=-1e18;for(let i=v0;i<n;i++)if(c[i]!=null){lo=Math.min(lo,c[i]);hi=Math.max(hi,c[i])}if(hi<0)return;
+ const x=i=>2+(i-v0)*(W-8)/Math.max(1,n-1-v0),y=v=>4+(hi-v)/((hi-lo)||1)*(H-8),path=a=>{let d='',pen=false;for(let i=v0;i<n;i++){if(a[i]==null||a[i]<lo||a[i]>hi){pen=false;continue}d+=(pen?'L':'M')+x(i).toFixed(1)+','+y(a[i]).toFixed(1);pen=true}return d},ago=k=>{const p=c[n-1-k];return p==null||last==null?null:(last/p-1)*100},r=S.rd,bit=(l,v)=>v==null?'':`<span>${l} <b class="${cls(v)}">${pc(v,1)}</b></span>`;
+ HC.innerHTML=`<div class="hct"><b>${escH(s)}</b><span>${last==null?'\u2013':last.toFixed(2)}</span><span class="${cls(S.sm.px)}">${pc(S.sm.px,2)}</span></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${path(ma)}" fill="none" stroke="var(--am)" stroke-width="1.2" stroke-dasharray="4 3"/><path d="${path(c)}" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="hcr">${bit('1 month',ago(20))}${bit('3 months',ago(63))}${S.sm.ratio==null?'':`<span>Delivery <b>${S.sm.ratio.toFixed(1)}\u00d7</b></span>`}</div><div class="hcs">${r?`Readout <b class="${r.score>0?'g':r.score<0?'r':''}">${r.score>0?'+':r.score<0?'\u2212':''}${Math.abs(r.score)}</b> ${escH(r.lean.toLowerCase())}`:'<span class="mut">No screen flags it today</span>'}</div>`;
+ HC.hidden=false;const b=a.getBoundingClientRect(),h=HC.offsetHeight,wd=HC.offsetWidth;HC.style.left=Math.max(8,Math.min(innerWidth-wd-8,b.left))+'px';HC.style.top=(b.bottom+8+h>innerHeight&&b.top-h-8>0?b.top-h-8:b.bottom+8)+'px'}
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){const on=e=>{const a=e.target.closest&&e.target.closest('a.stk[data-s]');if(a===hcA)return;hcHide();if(a){hcA=a;hcT=setTimeout(()=>hcShow(a),220)}};document.addEventListener('mouseover',on);document.addEventListener('focusin',on);document.addEventListener('click',hcHide,true);addEventListener('scroll',hcHide,{passive:true,capture:true});document.addEventListener('keydown',e=>{if(e.key==='Escape')hcHide()})}
 /* Recent activity goes under whichever column is shorter, so neither leaves a hole. Runs once the rest of the stock is on the page. */
 function placeActivity(){const a=document.getElementById('insights'),side=document.querySelector('.sidecol'),main=document.querySelector('.charts');if(!a||!side||!main)return;const end=c=>Math.max(0,...[...c.children].filter(x=>x!==a&&x.offsetHeight).map(x=>x.getBoundingClientRect().bottom));const to=innerWidth<=900||end(side)<end(main)?side:main;if(a.parentElement!==to)to.appendChild(a)}
 /* The open stock against its business group: every stock is a dot on one line per period, so its place in the group is seen at a glance. */
@@ -2561,7 +2608,7 @@ function peerStrip(S){const el=document.getElementById('peers'),g=(D.sectors||[]
  const W=Math.max(300,el.clientWidth-28),sm=W<520,L=sm?104:130,Rr=sm?52:64,H=30,names=['Today','5 days','1 month','3 months'];
  el.innerHTML=`<div class="peerhd"><b>Against its sector</b><span class="mut">${escH(g[0])} · ${g[2].length} stocks. Each dot is a stock, the tall line is the group average. Click a dot to open it</span></div>`+names.map((nm,p)=>{
   const v=g[2].filter(x=>x[p+1]!=null).sort((a,b)=>b[p+1]-a[p+1]),me=v.find(x=>x[0]===cur);if(!me||v.length<2)return'';const hi=Math.max(0,v[0][p+1]),lo=Math.min(0,v[v.length-1][p+1]),X=z=>L+8+(z-lo)/((hi-lo)||1)*(W-L-Rr-16),y=H/2;
-  const dot=x=>{const on=x[0]===cur,cx=X(x[p+1]).toFixed(1);return `<a class="stk peerdot" data-s="${escH(x[0])}"><title>${escH(x[0])} ${pc(x[p+1],1)}</title><circle cx="${cx}" cy="${y}" r="9" fill="transparent"/><circle cx="${cx}" cy="${y}" r="${on?6:3.8}" fill="${on?'var(--ac)':'var(--slate2)'}" fill-opacity="${on?1:.6}" stroke="var(--panel)" stroke-width="${on?2:1}"/></a>`};
+  const dot=x=>{const on=x[0]===cur,cx=X(x[p+1]).toFixed(1);return `<a class="stk peerdot" data-s="${escH(x[0])}" aria-label="${escH(x[0])} ${pc(x[p+1],1)}"><circle cx="${cx}" cy="${y}" r="9" fill="transparent"/><circle cx="${cx}" cy="${y}" r="${on?6:3.8}" fill="${on?'var(--ac)':'var(--slate2)'}" fill-opacity="${on?1:.6}" stroke="var(--panel)" stroke-width="${on?2:1}"/></a>`};
   return `<svg class="peerrow" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${nm}: ${cur} ${pc(me[p+1],1)}, number ${v.indexOf(me)+1} of ${v.length}"><text x="0" y="${y+4}" font-size="12" fill="var(--mut)">${nm}</text><text x="${L-8}" y="${y+4}" text-anchor="end" font-size="12" font-weight="700" fill="${me[p+1]>=0?G:R}">${pc(me[p+1],1)}</text><line x1="${L}" x2="${W-Rr}" y1="${y}" y2="${y}" stroke="var(--line2)"/><line x1="${X(g[1][p]).toFixed(1)}" x2="${X(g[1][p]).toFixed(1)}" y1="4" y2="${H-4}" stroke="var(--mut)" stroke-width="1.5"/>${v.filter(x=>x!==me).map(dot).join('')}${dot(me)}<text x="${W}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--ink)">${v.indexOf(me)+1} of ${v.length}</text></svg>`}).join('')}
 /* Accumulation: six months of candles, the 50-day average, and delivered shares, with the signal days picked out in both. */
 const ACC=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ACC.unobserve(e.target);const S=ensureStock(e.target.dataset.s);if(S)e.target.querySelector('.ptcc').innerHTML=accChart(S,new Set(e.target.dataset.hits.split(',').map(Number)))}),{rootMargin:'400px'});
@@ -2588,7 +2635,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.stk');if(a){e.
 /* ---------- chart ---------- */
 function drawLegacy(){
  if(!cur||document.getElementById('p-stocks').hidden)return;
- const S=ensureStock(cur),n=S.c.length,v0=Math.max(0,n-rng),box=document.getElementById('chartbox'),W=Math.max(320,Math.min(1460,box.clientWidth-8)),sm=W<560,fs=sm?9:10,L=sm?42:54,Rr=8;
+ const S=ensureStock(cur),n=S.c.length,v0=Math.max(0,n-rng),box=document.getElementById('chartbox'),W=Math.max(320,Math.min(1460,box.clientWidth-8)),sm=W<560,fs=sm?10:11,L=sm?46:58,Rr=8;
  const H=sm?[150,62,58,46,46]:[205,76,70,54,54],gap=sm?18:21,tops=[6];for(let k=1;k<5;k++)tops.push(tops[k-1]+H[k-1]+gap);const TH=tops[4]+H[4]+18;
  const xs=i=>L+(i-v0)*(W-L-Rr)/Math.max(1,n-1-v0),bw=Math.max(1.4,(W-L-Rr)/(n-v0)*.82);
  const y=(v,lo,hi,k)=>tops[k]+(1-(v-lo)/(hi-lo||1))*H[k];
@@ -2598,7 +2645,7 @@ function drawLegacy(){
  /* 1 price + averages */
  const mas=D.mas.filter(m=>n>=m+1&&selectedMas.has(m)).map(m=>[m,sma(S.c,m)]);let lo=1e18,hi=-1e18;for(let i=v0;i<n;i++){const v=S.c[i];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}
  const lo0=lo,hi0=hi;mas.forEach(([m,a])=>{for(let i=v0;i<n;i++){const v=a[i];if(v!=null&&v>lo0*.8&&v<hi0*1.25){lo=Math.min(lo,v);hi=Math.max(hi,v)}}});const pd=(hi-lo)*.05;lo-=pd;hi+=pd;
- g+=lab(sm?'PRICE · AVERAGES':'PRICE (ADJUSTED) · MOVING AVERAGES',0)+grid(lo,hi,0,v=>v.toFixed(v>=1000?0:1));
+ g+=lab('Price and moving averages',0)+grid(lo,hi,0,v=>v.toFixed(v>=1000?0:1));
  mas.forEach(([m,a])=>g+=path(a,0,lo,hi,COL[m],m===200?1.9:1.3));g+=path(S.c,0,lo,hi,'var(--ink)',1.8);
  /* 2 delivery bars */
  const avg=new Array(n).fill(null);for(let i=20;i<n;i++){let s=0,c=0;for(let j=i-20;j<i;j++)if(S.dq[j]!=null){s+=S.dq[j];c++}if(c>=15)avg[i]=s/c}
@@ -2642,20 +2689,20 @@ function drawLegacy(){
 }
 function draw(){
  if(!cur||document.getElementById('p-stocks').hidden||document.getElementById('sv-chart').hidden)return;
- const S=ensureStock(cur),n=S.c.length,v0=Math.max(0,n-rng),box=document.getElementById('chartbox'),W=Math.max(320,box.clientWidth-8),sm=W<560,fs=sm?9:10,L=sm?42:54,Rr=8;
+ const S=ensureStock(cur),n=S.c.length,v0=Math.max(0,n-rng),box=document.getElementById('chartbox'),W=Math.max(320,box.clientWidth-8),sm=W<560,fs=sm?10:11,L=sm?46:58,Rr=8;
  const xs=i=>L+(i-v0)*(W-L-Rr)/Math.max(1,n-1-v0),bw=Math.max(1.4,(W-L-Rr)/(n-v0)*.82);
  const line=(a,y,col,sw=1.5,dash=null,map=v=>v)=>{let d='',pen=false;for(let i=v0;i<n;i++){const v=a[i];if(v==null){pen=false;continue}d+=(pen?'L':'M')+xs(i).toFixed(1)+','+y(map(v)).toFixed(1);pen=true}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}"${dash?' stroke-dasharray="'+dash+'"':''} stroke-linejoin="round"/>`};
  const candles=(S,y)=>{let o='';for(let i=v0;i<n;i++){const O=S.o[i],Hh=S.h[i],Ll=S.l[i],C=S.c[i];if(O==null||Hh==null||Ll==null||C==null)continue;const col=C>=O?G:R,x=xs(i).toFixed(1),top=y(Math.max(O,C)),bot=y(Math.min(O,C));o+=`<line x1="${x}" x2="${x}" y1="${y(Hh).toFixed(1)}" y2="${y(Ll).toFixed(1)}" stroke="${col}"/><rect x="${(xs(i)-bw/2).toFixed(1)}" y="${top.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1,bot-top).toFixed(1)}" fill="${col}"/>`}return o};
-  const frame=(lo,hi,H,title,format=v=>v.toFixed(0))=>{const y=v=>8+(1-(v-lo)/(hi-lo||1))*(H-18);let g=`<text x="${L+4}" y="18" fill="var(--mut)" font-size="${fs}" font-family="monospace" letter-spacing="1">${title}</text>`;for(let j=0;j<=2;j++){const v=lo+(hi-lo)*j/2,yy=y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-5}" y="${yy+3}" fill="var(--mut)" font-size="${fs}" text-anchor="end" font-family="monospace">${format(v)}</text>`}return [y,g]};
+  const frame=(lo,hi,H,title,format=v=>v.toFixed(0))=>{const y=v=>26+(1-(v-lo)/(hi-lo||1))*(H-36);let g=`<text x="${L}" y="14" fill="var(--mut)" font-size="${fs+1}">${title}</text>`;for(let j=0;j<=2;j++){const v=lo+(hi-lo)*j/2,yy=y(v);g+=`<line x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${L-5}" y="${yy+3}" fill="var(--mut)" font-size="${fs}" text-anchor="end" font-family="monospace">${format(v)}</text>`}return [y,g]};
  const setsvg=(id,H,g)=>{const s=document.getElementById(id);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W);s.setAttribute('height',H);s.innerHTML=g;return s};
- const mas=D.mas.filter(m=>n>=m+1&&selectedMas.has(m)).map(m=>[m,sma(S.c,m)]),PH=sm?150:190,DH=sm?76:90,gap=18,dateH=20,plotBottom=PH+gap+DH,MH=plotBottom+dateH;
+ const mas=D.mas.filter(m=>n>=m+1&&selectedMas.has(m)).map(m=>[m,sma(S.c,m)]),PH=sm?166:206,DH=sm?80:94,gap=22,dateH=20,plotBottom=PH+gap+DH,MH=plotBottom+dateH;
  let lo=1e18,hi=-1e18;for(let i=v0;i<n;i++){for(const v of [S.c[i],S.h&&S.h[i],S.l&&S.l[i]])if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}const lo0=lo,hi0=hi;mas.forEach(([,a])=>{for(let i=v0;i<n;i++){const v=a[i];if(v!=null&&v>lo0*.8&&v<hi0*1.25){lo=Math.min(lo,v);hi=Math.max(hi,v)}}});let pad=(hi-lo)*.05||1;lo-=pad;hi+=pad;
- let [yp,g]=frame(lo,hi,PH,sm?'PRICE · AVERAGES':'PRICE (ADJUSTED) · MOVING AVERAGES',v=>v.toFixed(v>=1000?0:1));mas.forEach(([m,a])=>g+=line(a,yp,COL[m],m===200?1.9:1.3));g+=S.o?candles(S,yp):line(S.c,yp,'var(--ink)',1.8);
+ let [yp,g]=frame(lo,hi,PH,'Price and moving averages',v=>v.toFixed(v>=1000?0:1));mas.forEach(([m,a])=>g+=line(a,yp,COL[m],m===200?1.9:1.3));g+=S.o?candles(S,yp):line(S.c,yp,'var(--ink)',1.8);
  const avg=new Array(n).fill(null);for(let i=20;i<n;i++){let s=0,c=0;for(let j=i-20;j<i;j++)if(S.dq[j]!=null){s+=S.dq[j];c++}if(c>=15)avg[i]=s/c}let dmax=0;for(let i=v0;i<n;i++)dmax=Math.max(dmax,S.dq[i]||0,avg[i]||0);dmax*=1.05;
- const yd=v=>PH+gap+(1-v/(dmax||1))*(DH-12);g+=`<text x="${L+4}" y="${PH+gap+11}" fill="var(--mut)" font-size="${fs}" font-family="monospace" letter-spacing="1">DELIVERED SHARES · DASHED = 20D AVG</text>`;for(let i=v0;i<n;i++){const q=S.dq[i];if(q==null)continue;const hot=(S.rat[i]??0)>=thr,d=S.d[i],col=d===0?(hot?GR:GRL):d===1?(hot?G:GL):(hot?R:RL),h=q/(dmax||1)*(DH-12);g+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${(plotBottom-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`}g+=line(avg,yd,'var(--ink)',1.4,'4 3');
- S.ev.forEach(([i,f])=>{if(i<v0)return;const x=xs(i);g+=`<line x1="${x}" x2="${x}" y1="8" y2="${plotBottom}" stroke="${G}" stroke-dasharray="4 3" opacity=".7"/><text x="${x+4}" y="31" fill="${G}" font-size="${fs}" font-family="monospace">adjusted ×${f}</text>`});g+=`<line x1="${L}" x2="${W-Rr}" y1="${plotBottom}" y2="${plotBottom}" stroke="var(--line2)"/>`;const dateIdx=sm?[v0,Math.round((v0+n-1)/2),n-1]:[v0,Math.round(v0+(n-1-v0)*.25),Math.round((v0+n-1)/2),Math.round(v0+(n-1-v0)*.75),n-1];dateIdx.forEach(i=>g+=`<text x="${xs(i)}" y="${plotBottom+15}" fill="var(--mut)" font-size="${fs}" text-anchor="${i===v0?'start':i===n-1?'end':'middle'}" font-family="monospace">${D.dates[i]}</text>`);g+=`<line id="xh" x1="0" x2="0" y1="8" y2="${plotBottom}" stroke="var(--mut)" visibility="hidden"/>`;const main=setsvg('ch',MH,g);
- const RH=sm?74:92,rsf=S.c.map((v,i)=>v!=null&&D.nifty[i]!=null?v/D.nifty[i]:null),rsm=sma(rsf,50);let base=null;for(let i=v0;i<n;i++)if(rsf[i]!=null){base=rsf[i];break}let rg='';if(base){const rb=v=>v/base*100;let rlo=1e18,rhi=-1e18;for(let i=v0;i<n;i++)for(const v of [rsf[i],rsm[i]])if(v!=null){rlo=Math.min(rlo,rb(v));rhi=Math.max(rhi,rb(v))}const rp=(rhi-rlo)*.08||1;rlo-=rp;rhi+=rp;let yr;[yr,rg]=frame(rlo,rhi,RH,'RELATIVE STRENGTH VS NIFTY · ORANGE = 50D AVG',v=>v.toFixed(0));rg+=line(rsm,yr,'var(--am)',1.3,null,rb)+line(rsf,yr,'var(--ink)',1.7,null,rb)}setsvg('rsch',RH,rg);
- const OH=sm?78:98,dl=new Array(n).fill(null);let omax=0;for(let i=1;i<n;i++){if(S.oi[i]!=null&&S.oi[i-1]!=null)dl[i]=S.oi[i]-S.oi[i-1];if(i>=v0)omax=Math.max(omax,S.oi[i]||0)}let [yo,og]=frame(0,omax*1.05||1,OH,'TOTAL SSF OPEN INTEREST · COLOUR = PRICE/OI BEHAVIOUR',fmt);if(omax){for(let i=v0;i<n;i++){const oi=S.oi[i];if(oi==null)continue;const up=i>0&&S.c[i]!=null&&S.c[i-1]!=null&&S.c[i]>=S.c[i-1],od=dl[i],col=od==null?'var(--line2)':od>=0?(up?G:R):(up?'var(--blue)':'var(--am)'),h=OH-18-yo(oi);og+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${yo(oi).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.5,h).toFixed(1)}" fill="${col}"/>`}}else og+=`<text x="${L+4}" y="${OH/2}" fill="var(--mut)" font-size="${fs}" font-family="monospace">not in F&amp;O for this period</text>`;setsvg('oich',OH,og);
+ const yd=v=>PH+gap+(1-v/(dmax||1))*(DH-12);g+=`<text x="${L}" y="${PH+gap+6}" fill="var(--mut)" font-size="${fs+1}">Delivered shares, with the 20-day average</text>`;for(let i=v0;i<n;i++){const q=S.dq[i];if(q==null)continue;const hot=(S.rat[i]??0)>=thr,d=S.d[i],col=d===0?(hot?GR:GRL):d===1?(hot?G:GL):(hot?R:RL),h=q/(dmax||1)*(DH-12);g+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${(plotBottom-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}"/>`}g+=line(avg,yd,'var(--ink)',1.4,'4 3');
+ S.ev.forEach(([i,f])=>{if(i<v0)return;const x=xs(i);g+=`<line x1="${x}" x2="${x}" y1="8" y2="${plotBottom}" stroke="${G}" stroke-dasharray="4 3" opacity=".7"/><text x="${x+4}" y="38" fill="${G}" font-size="${fs}" font-family="monospace">adjusted ×${f}</text>`});g+=`<line x1="${L}" x2="${W-Rr}" y1="${plotBottom}" y2="${plotBottom}" stroke="var(--line2)"/>`;const dateIdx=sm?[v0,Math.round((v0+n-1)/2),n-1]:[v0,Math.round(v0+(n-1-v0)*.25),Math.round((v0+n-1)/2),Math.round(v0+(n-1-v0)*.75),n-1];dateIdx.forEach(i=>g+=`<text x="${xs(i)}" y="${plotBottom+15}" fill="var(--mut)" font-size="${fs}" text-anchor="${i===v0?'start':i===n-1?'end':'middle'}" font-family="monospace">${D.dates[i]}</text>`);g+=`<line id="xh" x1="0" x2="0" y1="8" y2="${plotBottom}" stroke="var(--mut)" visibility="hidden"/>`;const main=setsvg('ch',MH,g);
+ const RH=sm?92:110,rsf=S.c.map((v,i)=>v!=null&&D.nifty[i]!=null?v/D.nifty[i]:null),rsm=sma(rsf,50);let base=null;for(let i=v0;i<n;i++)if(rsf[i]!=null){base=rsf[i];break}let rg='';if(base){const rb=v=>v/base*100;let rlo=1e18,rhi=-1e18;for(let i=v0;i<n;i++)for(const v of [rsf[i],rsm[i]])if(v!=null){rlo=Math.min(rlo,rb(v));rhi=Math.max(rhi,rb(v))}const rp=(rhi-rlo)*.08||1;rlo-=rp;rhi+=rp;let yr;[yr,rg]=frame(rlo,rhi,RH,'Strength against Nifty, with its 50-day average',v=>v.toFixed(0));rg+=line(rsm,yr,'var(--am)',1.3,null,rb)+line(rsf,yr,'var(--ink)',1.7,null,rb)}setsvg('rsch',RH,rg);
+ const OH=sm?96:116,dl=new Array(n).fill(null);let omax=0;for(let i=1;i<n;i++){if(S.oi[i]!=null&&S.oi[i-1]!=null)dl[i]=S.oi[i]-S.oi[i-1];if(i>=v0)omax=Math.max(omax,S.oi[i]||0)}let [yo,og]=frame(0,omax*1.05||1,OH,'Futures open interest, coloured by price and OI',fmt);if(omax){for(let i=v0;i<n;i++){const oi=S.oi[i];if(oi==null)continue;const up=i>0&&S.c[i]!=null&&S.c[i-1]!=null&&S.c[i]>=S.c[i-1],od=dl[i],col=od==null?'var(--line2)':od>=0?(up?G:R):(up?'var(--blue)':'var(--am)'),h=yo(0)-yo(oi);og+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${yo(oi).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.5,h).toFixed(1)}" fill="${col}"/>`}}else og+=`<text x="${L+4}" y="${OH/2}" fill="var(--mut)" font-size="${fs}" font-family="monospace">not in F&amp;O for this period</text>`;setsvg('oich',OH,og);
  const m=S.sm,last=S.c[n-1],lastOI=S.oi[n-1],dOI=dl[n-1],dOIPct=dOI!=null&&S.oi[n-2]?dOI/S.oi[n-2]*100:null,up=S.c[n-1]>=S.c[n-2],bu=dOI==null?'–':dOI>=0?(up?'Long Buildup':'Cash Selling'):(up?'Cash Buying':'Long Unwind'),buc=dOI==null?'':bu==='Long Buildup'?'g':bu==='Cash Selling'?'r':'';
  const rs=D.hz.map((h,k)=>{const r=m.rel[k];return `<div><span>${h[0]}</span> <b class="${cls(r[0])}">${pc(r[0])}</b> <i class="mut" style="font-style:normal">${rankIn(k,r)}</i></div>`}).join(''),rbadge=S.result?`<span class="resultmark" title="Upcoming result">${resultLabel(S.result)}</span>`:'';
  peerStrip(S);screensRow(S);resultRow(S);outlookRow(S);document.getElementById('sh').innerHTML=`<div class="hd1"><b>${cur}</b><button type="button" class="star${inWL(cur)?' on':''}" data-s="${cur}" aria-pressed="${inWL(cur)}" title="${inWL(cur)?'Remove from watchlist':'Add to watchlist'}">${inWL(cur)?'★':'☆'}</button>${rbadge}<span class="px">${last==null?'–':last.toFixed(2)}</span><span class="${cls(m.px)}">${pc(m.px,2)}</span></div><div class="chips2"><div><span>DELIVERED</span>${fmt(m.dq)}</div><div><span>÷ 20D AVG</span>${m.ratio==null?'–':m.ratio.toFixed(2)+'×'}</div><div><span>DELIV %</span>${m.dp==null?'–':m.dp.toFixed(1)}</div><div><span>BSE %</span>${m.bse==null?'–':m.bse.toFixed(0)}</div><div><span>SSF OI</span>${fmt(lastOI)}</div><div><span>ΔOI 1D</span><b class="${cls(dOIPct)}">${pc(dOIPct)}</b></div><div><span>OI SIGNAL</span><b class="${buc}">${bu}</b></div></div><div class="rsrow">${rs}</div>`;
