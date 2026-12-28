@@ -1,5 +1,5 @@
 {
- "covered_pr": 124,
+ "covered_pr": 125,
  "phases": [
   {
    "key": "foundation",
@@ -981,6 +981,30 @@
    "title": "Guidance Shifts removed",
    "what": "The Guidance Shifts view is gone from the Catalysts tab, which now has Pharma and Upcoming Results. A stock's own page still shows a guidance change found in its latest call.",
    "insight": "Taken out at the owner's request."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "improved",
+   "tab": "Today",
+   "prs": [
+    125
+   ],
+   "title": "Today made easier to read",
+   "what": "The day's intelligence is now one set of aligned rows (label, industry, reason, stocks) starting from the left edge, with the comparisons and interviews in the same rows. The large slogan at the top is gone, a bar under the summary jumps to each section, sections about stocks sit together, and blocks with nothing new collapse to one line.",
+   "insight": "In the old two-column layout the story ended about halfway down the industry list beside it, and result badges broke the lines. A stock's upcoming result still shows on its own page."
+  },
+  {
+   "date": "2026-12-28",
+   "phase": "efficiency",
+   "kind": "fixed",
+   "tab": "Today",
+   "prs": [
+    125
+   ],
+   "title": "Always opens on Today",
+   "what": "The page now opens on Today, at the top, on every load. An old link that names a stock only selects that stock in the Stocks tab.",
+   "insight": "Clicking a stock used to write its name into the address, so a reload or a saved link opened the Stocks tab instead."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

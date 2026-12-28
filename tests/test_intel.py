@@ -50,7 +50,7 @@ def test_the_today_section_shows_contradictions_first_links_known_stocks_and_esc
     d2 = day("2026-01-02", th("b", "builds", title="Builds", before="b", before_date="2026-01-01"), th("a", "against", title="Against <x>", before="Old <view>.", before_date="2026-01-01"),
              industries=[dict(name="Banks", effect="hurt", why="Costs.", stocks=["AAA", "ZZZ"])], voices=[dict(sym="AAA", company="A Ltd", said="Said.", src=SRC * 2)])
     h = webpage.intel_html(M_with([day("2026-01-01", th("a"), th("b"), headline="Yesterday"), d2]))
-    assert h.index("Against &lt;x&gt;") < h.index("</span>Builds") and "<view>" not in h and "1 Jan:" in h
+    assert h.index("Against &lt;x&gt;") < h.index(">Builds") and "<view>" not in h and "1 Jan:" in h
     assert 'data-s="AAA"' in h and 'data-s="ZZZ"' not in h and "<b>ZZZ</b>" in h
     assert "2 FROM 1 COMPANY" in h and "EARLIER DAYS · 1" in h and "Yesterday" in h
     assert webpage.intel_html(M_with([])) == ""
@@ -59,3 +59,11 @@ def test_the_today_section_shows_contradictions_first_links_known_stocks_and_esc
 def test_guidance_shifts_is_gone_from_catalysts():
     import inspect
     assert not hasattr(webpage, "tab_guidance_shifts") and "GUIDANCE" not in inspect.getsource(webpage.tab_catalysts)
+
+
+def test_the_section_is_one_set_of_rows_that_group_the_industries_and_carry_no_result_badges():
+    d = day("2026-01-02", th(), industries=[dict(name="Mix", effect="mixed", why="w"), dict(name="Up", effect="helped", why="w"), dict(name="Down", effect="hurt", why="w", stocks=["AAA"])])
+    M = M_with([d]); M["_next_result"] = {"AAA": dict(event_date=pd.Timestamp("2026-01-09"))}
+    h = webpage.intel_html(M)
+    assert h.index(">Down<") < h.index(">Up<") < h.index(">Mix<") and h.count('class="inrow"') == 4      # hurt, helped, mixed, then the one topic
+    assert "RESULT" not in h and "ingrid" not in h

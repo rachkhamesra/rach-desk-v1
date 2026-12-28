@@ -58,3 +58,8 @@ def test_today_lists_every_item_once_with_a_stable_key_for_the_last_visit_strip(
     rows = webpage.visit_items(M, br)
     assert [r[0] for r in rows] == ["b|AAA|ascending|daily|breakout", "s|BBB", "c|DDD", "f|EEE", "g|Cables"]     # F&O shorts only, fresh bases only, no duplicates
     assert "renderVisit()" in webpage.JS and 'id="td-visit"' in __import__("inspect").getsource(webpage.tab_today)
+
+
+def test_the_page_always_opens_on_today_and_never_writes_a_stock_into_its_address():
+    assert "if(D.stocks[h0])tab('stocks')" not in webpage.JS and "'#'+" not in webpage.JS
+    assert "scrollRestoration='manual'" in webpage.JS and "a[data-jump]" in webpage.JS
