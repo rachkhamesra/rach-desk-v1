@@ -2,66 +2,98 @@
 
 Written by `python intel.py` from `intel/days/*.json`. Do not edit by hand: change the day file and run it again.
 
-4 days stored, 2026-12-23 to 2026-12-28.
+5 days stored, 2026-12-23 to 2026-12-29.
 
 ## Threads
 
 ### Bank cyber attacks (`bank-cyber`)
-Affects: Private banks, PSU banks
+Affects: Private banks, Microfinance lenders, Internet platforms
 
+- **2026-12-29, builds on:** Bandhan Bank, CreditAccess Grameen and Info Edge joined the list; Business Today now names ten banks. Info Edge says Naukri was not affected. The RBI told lenders outside banking to be more vigilant. JK Paper sees little sign of offices going back to paper.
 - **2026-12-28, builds on:** At least nine banks and a life insurer have reported incidents. The finance ministry asked state-owned banks to review defences and recovery plans. Bank of India closed 3% lower after flagging a breach. City Union Bank and IndusInd both plan to spend more next year.
 - **2026-12-26, builds on:** A Zee Business panel cited Punjab National Bank setting aside ₹700–800 crore for cybersecurity in 2026–27 and Kotak doubling its spend to ₹600 crore, and asked whether the money is buying protection.
 - **2026-12-24, builds on:** IndusInd's chief calls cybersecurity the bank's biggest challenge and plans to add staff for it in 2026 and 2027.
 - **2026-12-23, new:** Fractal Analytics says AI-powered attacks are pushing every company to spend more on security, only part of it from existing technology budgets.
 
-### US review of offshoring (`us-offshoring`)
-Affects: IT services, Flexible offices, Hiring platforms
-
-- **2026-12-28, new:** A US presidential memorandum orders a review of white-collar jobs moved overseas. Awfis expects clients may pause for about 90 days. Info Edge fell about 3%. Equirus says any limits look aimed at federal contracts.
-
-### Gold loans under falling gold (`gold-loans`)
-Affects: Gold-loan lenders, Private banks
-
-- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.
-- **2026-12-24, builds on:** A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.
-- **2026-12-23, new:** Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.
-
 ### Drought and rural credit (`drought`)
 Affects: Microfinance lenders, Sugar and ethanol
 
+- **2026-12-29, goes against:** Paisalo, with about 20% of its loans in Maharashtra, calls the drought manageable and Northern Arc's rural collections are 99.7%. Crisil still expects microfinance credit costs to fall to about 2.5%, an eight-year low, but sees early stress in Maharashtra and Karnataka. All of Tamil Nadu is now drought-hit.
 - **2026-12-28, builds on:** Svatantra Microfin, listed last week, fell as much as 10% early on before recovering; 16–18% of its loans are in Maharashtra. IndusInd sees microfinance stress in pockets there. TruAlt puts maize supply at 32–33 million tonnes against 44 expected.
 - **2026-12-26, goes against:** Bandhan's founder expects drought stress to be short, one quarter or three to four months at most, with established borrowers recovering fastest.
 - **2026-12-24, builds on:** Escorts Kubota blames El Niño and the end of a subsidy for Maharashtra's fall in tractor sales. Godavari Biorefineries expects less sugar and cannot use cane juice for ethanol. Kharif estimates are down across crops.
 - **2026-12-23, new:** Northern Arc flags drought-like conditions in Maharashtra as a risk to microfinance; IIFL Finance says its collection efficiency there has fallen; Gulf Oil calls farm demand soft.
 
-### Deposits and tight liquidity (`deposits`)
-Affects: Private banks, PSU banks
-
-- **2026-12-28, builds on:** The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. The finance ministry asked state-owned banks to keep credit flowing; lenders say it is normal. Banks are leaning more on certificates of deposit. IndusInd will need to raise capital within 6–12 months.
-- **2026-12-24, builds on:** IndusInd: deposits are the main limit on lending, and the FCNR money that helped this year will be missing in FY28. Industry credit growth seen easing from 20% to 15–16%.
-- **2026-12-23, new:** Northern Arc expects new borrowing to cost 20–25 basis points more and is passing part of it on. Capri Global does not expect its spreads to improve.
-
-### Data-centre build-out (`data-centres`)
-Affects: Data centres, Data-centre cooling, Optical fibre
-
-- **2026-12-28, builds on:** Anant Raj plans to go from 28 MW to 357 MW by 2032 without debt and to list the business separately. Aeroflex now sees FY30 revenue of ₹1,600–1,700 crore, up from ₹1,500 crore. A Sterlite Technologies unit won $108 million of hyperscaler orders.
-- **2026-12-26, builds on:** TCS and TPG put a further ₹850 crore into their data-centre venture. An industry body expects data centres to draw 16 GW by 2032.
-- **2026-12-23, new:** Hitachi Energy: data centres are now a high single-digit share of its orders, with capacity seen rising from about 2 GW to 10–15 GW in four to five years. Aeroflex lifted FY27 revenue growth guidance to 70% on liquid-cooling skids.
-
 ### Input costs and supplies (`input-costs`)
 Affects: Electronics manufacturing, Oil importers
 
+- **2026-12-29, builds on:** China has tightened control over machinery sent to India, delaying shipments and recalling engineers, the Economic Times reports. Cyient DLM closed down 16.7%, its second heavy fall. KPI Green says it ordered its battery plant equipment before the curbs. Brent is above $91.
 - **2026-12-28, builds on:** Cyient DLM hit its 20% lower limit on the first session after its cut. Kaynes also calls raw-material buying a challenge and FY27 challenging. Brent is above $90 and the rupee at a one-month low of 93.49.
 - **2026-12-26, goes against:** Cyient DLM cut FY27 growth to 20–25% and margin to 7.5–8%, citing raw-material shortages and supply-chain disruption.
 - **2026-12-24, goes against:** Escorts Kubota expects cost inflation to soften from Q4 FY27 and prices to fall in FY28, with margins back in double digits within two to three quarters. Blue Dart still has jet-fuel costs squeezing margins.
 - **2026-12-23, new:** Gulf Oil Lubricants says cost pressure could last two more quarters, with relief depending on crude settling at $80–85. Gopal Snacks is getting relief: palm oil is down from ₹150 to ₹125–130 a kg.
 
+### US review of offshoring (`us-offshoring`)
+Affects: IT services, Flexible offices
+
+- **2026-12-29, builds on:** The review has 45 days to report. Moneycontrol says 65–70% of India's 2,100 global offices belong to North American companies and another 60–70 are on the way. BusinessLine says it could revive the stalled HIRE Act, a tax on outsourcing.
+- **2026-12-28, new:** A US presidential memorandum orders a review of white-collar jobs moved overseas. Awfis expects clients may pause for about 90 days. Info Edge fell about 3%. Equirus says any limits look aimed at federal contracts.
+
+### Deposits and tight liquidity (`deposits`)
+Affects: Private banks, PSU banks
+
+- **2026-12-29, builds on:** The 10-year government bond yield rose to 7.30%, its highest since 4 December. The RBI may add cash through bond purchases and swaps, but BusinessLine says banks may be reluctant to sell. Union Bank plans another ₹10,000 crore bond in January.
+- **2026-12-28, builds on:** The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. The finance ministry asked state-owned banks to keep credit flowing; lenders say it is normal. Banks are leaning more on certificates of deposit. IndusInd will need to raise capital within 6–12 months.
+- **2026-12-24, builds on:** IndusInd: deposits are the main limit on lending, and the FCNR money that helped this year will be missing in FY28. Industry credit growth seen easing from 20% to 15–16%.
+- **2026-12-23, new:** Northern Arc expects new borrowing to cost 20–25 basis points more and is passing part of it on. Capri Global does not expect its spreads to improve.
+
+### Gold loans under falling gold (`gold-loans`)
+Affects: Gold-loan lenders, Jewellers
+
+- **2026-12-29, builds on:** IIFL Finance says it will set nothing aside for the ₹9,292 crore tax notice; brokerages trimmed earnings estimates on slower gold-loan growth. Prime Securities thinks gold could drift lower; Shanti Gold expects a move of 7–8% either way over the year.
+- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.
+- **2026-12-24, builds on:** A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.
+- **2026-12-23, new:** Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.
+
+### Data-centre build-out (`data-centres`)
+Affects: Data centres, Renewable power
+
+- **2026-12-29, builds on:** ICRA expects capacity to double from 1.90 GW to 3.85–3.90 GW by March 2029, with ₹1.6–1.7 lakh crore of spending. A study by Empower India warns that 41.8% of the water needed falls in highly water-stressed regions.
+- **2026-12-28, builds on:** Anant Raj plans to go from 28 MW to 357 MW by 2032 without debt and to list the business separately. Aeroflex now sees FY30 revenue of ₹1,600–1,700 crore, up from ₹1,500 crore. A Sterlite Technologies unit won $108 million of hyperscaler orders.
+- **2026-12-26, builds on:** TCS and TPG put a further ₹850 crore into their data-centre venture. An industry body expects data centres to draw 16 GW by 2032.
+- **2026-12-23, new:** Hitachi Energy: data centres are now a high single-digit share of its orders, with capacity seen rising from about 2 GW to 10–15 GW in four to five years. Aeroflex lifted FY27 revenue growth guidance to 70% on liquid-cooling skids.
+
 ### Tata Trusts dispute (`tata-control`)
 Affects: Tata group companies
 
+- **2026-12-29, builds on:** The Sir Dorabji Tata Trust, which owns nearly 28% of Tata Sons, is expected to discuss the regulator's letter on 4 January, eleven days before the deadline.
 - **2026-12-28, new:** Maharashtra's charity regulator gave the two main Tata trusts until 15 January to settle their differences or face legal action. They own 51.54% of Tata Sons, whose annual meeting, leadership and possible listing are held up.
 
 ## Day by day
+
+### 2026-12-29: Cyber incidents spread beyond banks as the Nifty falls to a one-month low
+
+Bandhan Bank and microfinance lender CreditAccess Grameen reported cyber incidents detected on Monday, and Info Edge reported two more, at Jeevansathi and Zwayam. Bandhan says services were unaffected, but its shares closed 3.6% lower. The government says incidents at RBI-regulated firms rose 112% in 2026.
+
+Factories have a supply problem too. China is holding back machinery and recalling engineers, the Economic Times reports, which threatens phone production. Cyient DLM fell another 16.7% and Kaynes 5.1%. On drought, Tamil Nadu declared all 38 districts affected, yet Paisalo and Northern Arc say their rural loans are holding up.
+
+The Nifty lost 0.5% to 25,275 as Brent passed $91 and the rupee weakened. State-owned banks fell 1.5%; pharma rose 0.5%. Only 27.3% of stocks trade above their 20-day average, and 288 are near a one-year low against 127 near a high.
+
+- Private and PSU banks (hurt): More cyber incidents, tight cash and higher bond yields. State-owned banks were the day's weakest sector.
+- Electronics manufacturing (hurt): Parts shortages, and now Chinese curbs on machinery.
+- Cybersecurity firms (helped): ET Now reports deals closing faster over the last two to three months; orders are still to be proved.
+- Hotels (helped): Indian Hotels sees demand ahead of supply in 2027; Chalet says the upcycle is not near its peak.
+- Battery materials and storage (helped): Himadri and KPI Green set out large plants. Most of the revenue is years away.
+- Microfinance lenders (mixed): Collections are holding, but the drought area is wider and Svatantra fell 3%.
+- IT services and flexible offices (mixed): The US review is under way, and a tax on outsourcing is being discussed again.
+
+Checked or set aside:
+- EPL: StockScans lists an ET Now segment as an EPL interview, but the summary is a presenter's market and cybersecurity report. It is not counted as a company interview.
+- Sensex: the Economic Times says it fell 137 points. The closing levels give 337, which matches CNBC-TV18.
+- Late addition: CreditAccess Grameen and Bandhan Bank detected their incidents on 28 December, but yesterday's entry did not include them.
+- KPI Green's Alfanar deal and Armee's solar project could not be confirmed in the news. The KPI Green figures are the company's own; Armee's project value is left out.
+- IIFL Finance: the Economic Times says a court has stayed the penalty proceedings. Financial Express mentions a stay only on a separate ₹963 crore demand on its home-loan arm, so the stay is left out.
+- Shanti Gold: the summary's figures for how far gold has risen in a year do not fit the reported fall from January's peak, so they are left out.
 
 ### 2026-12-28: Nine banks hit by cyber incidents in two weeks, and the government steps in
 
