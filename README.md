@@ -248,3 +248,6 @@ Each listed stock is a card whose chart is drawn in the browser (`accChart`) wit
 - **Top of a tab:** `<h2>`, then one `<div class="subl">` line, then one row of buttons.
 - **Labels:** one outline style for every tag; only `.newcash` (something new) is filled.
 - **Sector map:** `smRows` sizes tiles by market value (NSE's half-yearly average, summed over the group's stocks on the page). The smallest groups have a minimum size so their names fit, so they are drawn larger than their share.
+
+## Keyboard control
+`keyboard.py` holds the script, styles and help list. The arrow keys move the browser's own focus: cell by cell inside a table, otherwise to the nearest link, button or cell in that direction. Long text is scrolled rather than jumped past. The search box runs its own list (`#list .li.kb` is the highlight). A new shortcut goes in `KEYS` as well, so the `?` list stays complete.

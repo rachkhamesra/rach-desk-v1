@@ -3,7 +3,7 @@ import shorts as shorts_mod
 import patterns as patterns_mod
 import technicals
 import intel
-import theme
+import theme, keyboard
 import sectors as sectors_mod
 import readout as readout_mod
 import html, json, re
@@ -2126,13 +2126,13 @@ def render(M, asof_text):
     LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, tuck(h)) if k in LAZY_PANELS and i else tuck(h)}</section>' for i, (k, _, h) in enumerate(panels))
-    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><div class="meta">{asof_text}</div>{theme.BUTTON}</div></header>')
+    head = (f'<header><div class="brand">THE DAILY TAPE</div><div class="headright"><div class="meta">{asof_text}</div>{keyboard.BUTTON}{theme.BUTTON}</div></header>{keyboard.DIALOG}')
     names = {k: lbl for k, lbl, _ in candidates}
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
     foot = off_note + f'<footer>{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE and BSE delivery. Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
-    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
-            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%JS%%", JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
+    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
+            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%JS%%", JS + keyboard.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
 
 
 HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2651,10 +2651,9 @@ function list(){const q=document.getElementById('q').value.trim().toUpperCase(),
 document.addEventListener('keydown',e=>{if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target.tagName||'')))return;e.preventDefault();tab('stocks');document.querySelector('#p-stocks .subtab[data-sub="chart"]').click();const q=document.getElementById('q');q.focus();q.select()});
 if(window.matchMedia&&matchMedia('(pointer: coarse)').matches)document.getElementById('q').placeholder='Search a stock';
 document.getElementById('q').oninput=list;document.getElementById('sort').onchange=list;
-document.getElementById('q').onkeydown=e=>{if(e.key==='Enter'){const f=document.querySelector('#list .li[data-s]');if(f)pick(f.dataset.s)}};
 document.getElementById('list').onclick=e=>{const li=e.target.closest('.li[data-s]');if(li)pick(li.dataset.s)};
 function pick(s){cur=s;document.getElementById('q').value='';list();draw();if(document.activeElement)document.activeElement.blur();if(window.innerWidth<900)document.getElementById('sh').scrollIntoView({behavior:'smooth',block:'start'})}
-document.addEventListener('click',e=>{const a=e.target.closest('a.stk');if(a){e.preventDefault();tab('stocks');document.querySelector('#p-stocks .subtab[data-sub="chart"]').click();cur=a.dataset.s;list();draw();window.scrollTo(0,0)}});
+document.addEventListener('click',e=>{const a=e.target.closest('a.stk[data-s]');if(a){e.preventDefault();tab('stocks');document.querySelector('#p-stocks .subtab[data-sub="chart"]').click();cur=a.dataset.s;list();draw();window.scrollTo(0,0)}});
 /* ---------- chart ---------- */
 function drawLegacy(){
  if(!cur||document.getElementById('p-stocks').hidden)return;
@@ -2733,7 +2732,7 @@ function draw(){
  callPanel(S);fundPanel(S);
  guidanceRow(S);
  document.getElementById('lg').innerHTML=mas.map(([m])=>`<span><u style="border-color:${COL[m]}"></u>${m}</span>`).join('')+`<span><u style="border-color:var(--ink)"></u>price / RS</span><span><i style="background:${G}"></i>Long Buildup</span><span><i style="background:var(--blue)"></i>Cash Buying</span><span><i style="background:${R}"></i>Cash Selling</span><span><i style="background:var(--am)"></i>Long Unwind</span>`;
- const ro=document.getElementById('ro');ro.innerHTML='<span class="mut">Move over the price chart for daily detail</span>';const mv=e=>{const r=main.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=Math.round(v0+(x-L)*(n-1-v0)/(W-L-Rr));i=Math.max(v0,Math.min(n-1,i));const xh=document.getElementById('xh');xh.setAttribute('x1',xs(i));xh.setAttribute('x2',xs(i));xh.setAttribute('visibility','visible');const ch=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null;ro.innerHTML=`${D.dates[i]} · close ${S.c[i]??'–'} <span class="${cls(ch)}">${pc(ch,2)}</span> · delivered ${fmt(S.dq[i])} (${S.rat[i]==null?'–':S.rat[i].toFixed(2)+'× avg'}) · OI ${fmt(S.oi[i])} · ΔOI ${pc(op)}`};main.onpointermove=mv;main.onpointerdown=mv;main.onpointerleave=()=>document.getElementById('xh').setAttribute('visibility','hidden');
+ const ro=document.getElementById('ro');ro.innerHTML='<span class="mut">Move over the price chart for daily detail, or press ← → on it</span>';const mv=e=>{const r=main.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;let i=Math.round(v0+(x-L)*(n-1-v0)/(W-L-Rr));i=Math.max(v0,Math.min(n-1,i));const xh=document.getElementById('xh');xh.setAttribute('x1',xs(i));xh.setAttribute('x2',xs(i));xh.setAttribute('visibility','visible');const ch=S.c[i]!=null&&S.c[i-1]!=null?(S.c[i]/S.c[i-1]-1)*100:null,op=dl[i]!=null&&S.oi[i-1]?dl[i]/S.oi[i-1]*100:null;ro.innerHTML=`${D.dates[i]} · close ${S.c[i]??'–'} <span class="${cls(ch)}">${pc(ch,2)}</span> · delivered ${fmt(S.dq[i])} (${S.rat[i]==null?'–':S.rat[i].toFixed(2)+'× avg'}) · OI ${fmt(S.oi[i])} · ΔOI ${pc(op)}`};main.onpointermove=mv;main.onpointerdown=mv;main.onpointerleave=()=>document.getElementById('xh').setAttribute('visibility','hidden');
 }
 let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(draw,120)});
 const h0=location.hash.slice(1);cur=D.stocks[h0]?h0:D.default;/* Click handlers for everything inside `R` (the whole page at start, a panel when it is first opened). The heavy panels are held as inert text until their tab is first opened. */
