@@ -72,7 +72,8 @@ def _json(path):
 
 
 def refresh(root, today, fetch=download, log=print):
-    path = os.path.join(root, "airlines.json"); today = pd.Timestamp(today); store = _json(path); data = {k: dict(v) for k, v in _json(SEED).items()}
+    path = os.path.join(root, "power", "airlines.json"); os.makedirs(os.path.dirname(path), exist_ok=True)          # data/power is already cached by the build
+    today = pd.Timestamp(today); store = _json(path); data = {k: dict(v) for k, v in _json(SEED).items()}
     for k, v in store.get("data", {}).items(): data.setdefault(k, {}).update(v)
     if store.get("asked") != f"{today:%Y-%m-%d}":
         try:

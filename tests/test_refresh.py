@@ -83,3 +83,14 @@ def test_morning_retry_rules():
     assert not run.can_skip({**done, "built_on": "2026-11-02"}, last, True, today, True, never)      # the 6 AM run never happened: a daily retry builds
     assert run.can_skip({**done, "built_on": "2026-11-02"}, last, True, today, False, lambda: "2026-11-02")   # an evening retry does not need a build today
     assert not run.can_skip({k: v for k, v in done.items() if k != "mcx_latest"}, last, True, today, True, lambda: "2026-11-02")  # older marker: build once to record MCX
+
+
+def test_the_cached_file_list_never_changes_or_every_build_loses_its_history():
+    """GitHub finds a saved cache by the exact path list, so an added, removed or reordered line starts the history again. New data goes inside a listed folder (data/power, data/heat)."""
+    import re
+    from pathlib import Path
+    y = (Path(__file__).parent.parent / ".github/workflows/daily.yml").read_text(); lists = [re.findall(r"data/\S+", b) for b in re.findall(r"path: \|\n((?: +data/\S+\n)+)", y)]
+    assert len(lists) == 2 and lists[0] == lists[1] and lists[0] == LISTED
+
+
+LISTED = ["data/parsed.pkl", "data/parsed.version", "data/base_events.pkl", "data/holidays.txt", "data/results_calendar.csv", "data/results_actual.csv", "data/universes.json", "data/call_intelligence.json", "data/bse_premium_turnover.csv", "data/mcx_turnover.csv", "data/published.json", "data/heat", "data/power", "data/corp_feed.csv", "data/corp_feed.from", "data/nse_options_daily.csv", "data/nse_commodity_daily.csv", "data/nse_options_nofile.csv", "data/nse_share_price.csv"]
