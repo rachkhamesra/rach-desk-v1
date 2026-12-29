@@ -1464,8 +1464,61 @@ def tab_upcoming_results(M):
             + (table(head, rows, "urtable") if rows else '<div class="card rempty">No upcoming result meetings are in the calendar yet. It fills automatically as companies announce board meetings.</div>'))
 
 
+def _alt_tile(name, value, note, extra=""):
+    return f'<div class="alttile"><div class="mut">{name}</div><b>{value}</b><div>{note}</div>{f"<div class=\"mut\">{extra}</div>" if extra else ""}</div>'
+
+
+def _pts(a, b, good_up=True):
+    """'22 points below last year', coloured by whether that is good news."""
+    d = a - b; word = "level with" if abs(d) < 0.5 else f'{abs(d):.0f} point{"" if round(abs(d)) == 1 else "s"} {"above" if d > 0 else "below"}'
+    return f'<span class="{"" if abs(d) < 0.5 else "pup" if (d > 0) == good_up else "pdn"}">{word}</span>'
+
+
+def water_view(W):
+    if not W: return '<div class="card rempty">No reservoir or drought data has been downloaded yet. It fills in on the next build.</div>'
+    R, D, N = W.get("reservoirs"), W.get("drought"), W.get("nino"); tiles, out = [], ""
+    if R:
+        g = R["groups"][0]; low = min(R["groups"][1:], key=lambda x: x["now"] - x["avg"])
+        tiles.append(_alt_tile("Reservoirs", f'{g["now"]:.0f}% full', f'{_pts(g["now"], g["last"])} last year', f'{_pts(g["now"], g["avg"])} the average · {R["asof"]}'))
+        tiles.append(_alt_tile("Furthest below its average", esc(low["name"]), f'{low["now"]:.0f}% full, usually {low["avg"]:.0f}%', f'{low["n"]} reservoirs'))
+    if D:
+        wk = D["week"]; tiles.append(_alt_tile("India in drought", f'{D["now"]:.0f}% of area', f'{_pts(D["now"], D["last"], False)} last year' if D["last"] is not None else "", f'{pc(wk, 1).replace("%", "")} points in a week · severe on {D["severe"]:.0f}% · {D["asof"]}'))
+        if D.get("forecast"): tiles.append(_alt_tile("Forecast, 30 days on", f'{D["forecast"]["india"][2]:.0f}% of area', f'{D["forecast"]["india"][0]:.0f}% in 7 days, {D["forecast"]["india"][1]:.0f}% in 15', f'IIT Gandhinagar, from {D["forecast"]["start"]}'))
+    if N: tiles.append(_alt_tile("Pacific", esc(N["word"]), f'{pc(N["value"], 1).replace("%", "°C")} against normal', f'{N["month"]}' + (" · raises the risk of a weak monsoon" if N["warm"] else "")))
+    out += f'<div class="alttiles">{"".join(tiles)}</div><div id="water-legend" class="ylegendrow"></div>'
+    charts = ""
+    if R: charts += '<div class="mchart"><div class="mtitle"><b>Reservoir storage</b><span class="mut">% of full, 31 hydropower reservoirs</span></div><div class="ycbox" id="wr-0"></div></div>'.replace("31", str(R["groups"][0]["n"]))
+    if D: charts += '<div class="mchart"><div class="mtitle"><b>Area in drought</b><span class="mut">% of India, weekly</span></div><div class="ycbox" id="wd-0"></div></div>'
+    out += f'<div class="mgrid c2">{charts}</div>'
+    if R: out += '<h3 class="fuh">Reservoirs by region</h3><div class="mgrid c4 resgrid">' + "".join(f'<div class="mchart"><div class="mtitle"><b>{esc(g["name"])}</b><span class="mut">{g["now"]:.0f}% full · average {g["avg"]:.0f}%</span></div><div class="ycbox" id="wr-{i}"></div></div>' for i, g in enumerate(R["groups"]) if i) + '</div>'
+    F = (D or {}).get("forecast")
+    if F and F["regions"]:
+        shade = lambda v: '<td class="mut">–</td>' if v is None else f'<td style="background:color-mix(in srgb,var(--org) {min(60, v * 0.6):.0f}%,transparent)">{v:.0f}%</td>'
+        out += '<h3 class="fuh">Drought by region: now and forecast</h3>' + table([("REGION", "l"), ("NOW", ""), ("IN 7 DAYS", ""), ("IN 15 DAYS", ""), ("IN 30 DAYS", "")], [f'<tr><td class="l"><b>{esc(r["name"])}</b></td>{shade(r["now"])}{"".join(shade(v) for v in r["f"])}</tr>' for r in F["regions"]], "droughttab")
+        rec = D.get("record")
+        if rec:
+            better = "better" if rec["miss"] < rec["naive"] else "no better"
+            out += f'<p class="altnote"><b>Has the forecast worked?</b> Over its last {rec["n"]} forecasts, the 30-day figure for India missed by {rec["miss"]:.1f} points on average. Assuming no change would have missed by {rec["naive"]:.1f}, so it has been {better} than that. Read it as a direction, not a number.</p>'
+    if R:
+        rows = [f'<tr><td class="l"><b>{esc(r["name"])}</b></td><td class="l">{esc(r["state"])}</td><td><b>{r["now"]:.0f}%</b></td><td>{"–" if r["last"] is None else f"{r["last"]:.0f}%"}</td><td>{"–" if r["avg"] is None else f"{r["avg"]:.0f}%"}</td><td{heat(r["now"] - r["avg"], 60) if r["avg"] is not None else ""}>{"–" if r["avg"] is None else pc(r["now"] - r["avg"], 0).replace("%", "")}</td></tr>' for r in R["rows"]]
+        out += _fold(f'EVERY RESERVOIR, EMPTIEST FIRST ({len(rows)})', table([("RESERVOIR", "l"), ("STATE", "l"), ("NOW", ""), ("LAST YEAR", ""), ("AVERAGE", ""), ("POINTS VS AVERAGE", "")], rows, "restab"))
+    return out + _fold("WHERE THIS COMES FROM", '<ul><li><b>Reservoirs:</b> the Central Electricity Authority’s daily report on large hydropower reservoirs. Storage is the electricity the stored water could generate, as a share of full. The Central Water Commission’s weekly bulletin covers 178 reservoirs, but its site refuses automated requests, so it is not used here.</li>'
+        '<li><b>Drought and its forecast:</b> India Drought Monitor, Water and Climate Lab, IIT Gandhinagar, using IMD, CWC, ISRO and NASA data. It is published for research, as is. Drought here includes the mildest class, abnormally dry.</li>'
+        '<li><b>El Niño:</b> NOAA’s three-month index. El Niño years have more often had weak monsoons, but not always. Not investment advice.</li></ul>')
+
+
+def air_view(A):
+    if not A: return '<div class="card rempty">No airline data has been downloaded yet. It fills in on the next build.</div>'
+    chips = "".join(f'<button type="button" class="fochip airbtn{" on" if i == 0 else ""}" data-air="{i}" aria-pressed="{"true" if i == 0 else "false"}">{esc(s["name"]).upper()}</button>' for i, s in enumerate(A["series"]))
+    return (f'<div class="fobar"><div class="urgrp">{chips}</div><span class="mut" id="air-what"></span></div><div class="alttiles" id="air-tiles"></div>'
+            '<div class="mgrid c2"><div class="mchart"><div class="mtitle"><b>Passengers a month</b><span class="mut">lakh</span></div><div class="ycbox" id="air-pax"></div></div>'
+            '<div class="mchart"><div class="mtitle"><b>Growth on a year earlier</b><span class="mut">% change in passengers</span></div><div class="ycbox" id="air-yoy"></div></div></div>'
+            + _fold("THE NUMBERS", '<div id="air-table"></div>')
+            + _fold("WHERE THIS COMES FROM", '<ul><li>DGCA monthly statistics, scheduled flights. Domestic counts every airline; international counts Indian airlines only. The DGCA usually publishes a month around the middle of the next one, and airlines can report at different times.</li><li>Load factor is the share of seat-kilometres that were filled. Recent months can be revised. Not investment advice.</li></ul>'))
+
+
 def tab_alt_data(M):
-    head = ('<h2>Alternatives<span class="expbadge">Experimental</span></h2><div class="subl">Weather and power: demand signals from outside the exchanges</div>')
+    head = ('<h2>Alternatives<span class="expbadge">Experimental</span></h2><div class="subl">Water, air travel, weather and power: signals from outside the exchanges</div>')
     temp = ('<p class="desc">A read on cooling and heating demand for consumer durables (ACs, coolers, fans, heaters, geysers) from how 25 large cities are running against their own history; six of them are charted below. '
             'Each city is compared with the same days of the last two years and with its 1991–2020 normal. North, East, West and South are simple averages of their cities, not weighted by population or sales.</p>'
             '<div class="expnote"><b>Read with care.</b> Values are ERA5 model grid-cell estimates from Open-Meteo, not weather-station readings, and can differ from IMD by a degree or so, especially on the coast. '
@@ -1477,8 +1530,9 @@ def tab_alt_data(M):
              'Files appear one to two days late. Plant-to-company matching is hand-maintained in <code>config/plant_owner.csv</code>: unmatched plants are left out of the company table, some matches are medium confidence, '
              'and a coal stock of 0 can mean "not reported". Not investment advice.</div>')
     power += ('<div id="power-root"></div>' + backtest_panels(M.get("backtest")) if M.get("power") else '<div class="card rempty">No power data has been downloaded yet. It fills in over the next few builds: each build loads as many days as its time budget allows, newest first.</div>')
-    return (head + _subtabs([("temp", "TEMPERATURE"), ("power", "POWER GENERATION")])
-            + f'<div class="subview" data-sub="temp">{temp}</div><div class="subview" data-sub="power" hidden>{power}</div>')
+    return (head + _subtabs([("water", "WATER & DROUGHT"), ("air", "AIRLINES"), ("temp", "TEMPERATURE"), ("power", "POWER")])
+            + f'<div class="subview" data-sub="water">{water_view(M.get("water"))}</div><div class="subview" data-sub="air" hidden>{air_view(M.get("airlines"))}</div>'
+            + f'<div class="subview" data-sub="temp" hidden>{temp}</div><div class="subview" data-sub="power" hidden>{power}</div>')
 
 
 PRETTY = {"NTPC": "NTPC", "ADANIPOWER": "Adani Power", "ADANIGREEN": "Adani Green", "NHPC": "NHPC", "JSWENERGY": "JSW Energy"}
@@ -2050,7 +2104,7 @@ def tab_patterns(M):
         headr = [("STOCK", "l"), ("STATUS", "l"), ("LEVEL" if kind != "rectangle" else "BOTTOM – TOP", ""), ("CLOSE VS TRIGGER", ""), ("TARGET", ""), ("VS NIFTY 3M", ""), ("DELIVERY ON THE BREAK", ""), ("REPLAY EDGE · BREAKS", "")]
         return table(headr, body, "cashwatch ptable")
 
-    def cards_for(kind, tf, rows):
+    def cards_for(kind, tf, rows, named=False):
         """One card per row of the table. The chart itself is drawn in the browser when the card scrolls into view, from the candles the page already holds."""
         out = []
         for r in rows:
@@ -2058,14 +2112,38 @@ def tab_patterns(M):
             word = "Range" if kind == "rectangle" else "Resistance" if kind == "ascending" else "Support"
             n = r["touches_flat"] + (r["touches_line"] if kind == "rectangle" else 0)
             out.append(f'<div class="card ptc" data-s="{esc(r["sym"])}" data-k="{kind}" data-tf="{tf[0]}" {row_attrs(r)}><div class="ptch"><b>{stk(r["sym"], M)}</b><span class="mut">{r["close"]:,.2f}</span><span class="{"pup" if r["px1d"] >= 0 else "pdn"}">{pc(r["px1d"])}</span>'
-                       f'<span class="ptcs">{ev_badge(r)}<span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span></span></div><div class="ptcc"></div>'
+                       f'<span class="ptcs">{ev_badge(r)}<span class="ptst {cls.get(r["status"], "mut")}">{esc(r["status"])}</span></span></div>{f"<div class=\"ptkind\">{pretty[kind].capitalize()} · {tf} chart</div>" if named else ""}<div class="ptcc"></div>'
                        f'<div class="ptci" title="{esc(info(r, P[tf]["cfg"].unit))}">{word} <b>{level}</b> · {n} touches · target <b>{r["target"]:,.0f}</b> ({(r["target"] / r["close"] - 1) * 100:+.0f}%)'.replace("(-", f"({MINUS}")
                        + (f' · <b class="pup">{r["brk_ratio"]:.1f}× delivery</b>' if r.get("confirmed") else "") + '</div></div>')
         legend = ('<div class="shlegend"><i class="shln" style="border-color:var(--r)"></i>Resistance <i class="shln" style="border-color:var(--g)"></i>Support <i class="shln" style="border-color:var(--ac);border-top-style:dashed"></i>Target '
                   f'<i class="shln a"></i>{"50-day" if tf == "daily" else "10-week"} average <span class="mut">· circles are the swing points; the bars below are delivered shares</span></div>')
-        return f'<div class="ptcgrid">{"".join(out)}</div>{legend}'
+        return "".join(out) if named else f'<div class="ptcgrid">{"".join(out)}</div>{legend}'
 
     TF = [("daily", "DAILY"), ("weekly", "WEEKLY")]
+
+    def new_today():
+        """(how many, html): every pattern that broke or first appeared at the latest session, from every kind and both timeframes, with its chart; then breaks of the last week and today's shortlist arrivals."""
+        every = [(k, tf, r) for tf, _ in TF if P.get(tf) for k, _, _ in patterns_mod.KINDS for r in P[tf]["found"][k]]
+        rank = {"BROKE": 0, "NEAR": 1, "FORMING": 2}
+        new = sorted(((k, tf, r) for k, tf, r in every if r.get("event")), key=lambda x: (rank[group(x[2])], not x[2].get("confirmed"), -(x[2].get("conv") or 0), x[2]["sym"]))
+        live = P.get("daily") or P.get("weekly"); compared = any(P[tf].get("compared") for tf, _ in TF if P.get(tf)); body = ""
+        if new:
+            n = {g: sum(group(r) == g for _, _, r in new) for g in rank}
+            chips = "".join(f'<button type="button" class="ptchip{" on" if k == "ALL" else ""}" data-st="{k}">{lab} {c}</button>' for k, lab, c in (("ALL", "ALL", len(new)), ("BROKE", "JUST BROKE", n["BROKE"]), ("NEAR", "NEW, AT THE TRIGGER", n["NEAR"]), ("FORMING", "NEW, SETTING UP", n["FORMING"])) if c)
+            body = (f'<div class="ptview"><div class="ptchips">{chips}<button type="button" class="ptchip" data-fo="1">F&amp;O ONLY</button></div><div data-view="charts"><div class="ptcgrid">{"".join(cards_for(k, tf, [r], named=True) for k, tf, r in new)}</div></div>'
+                    '<p class="ptnone mut" hidden>No stock matches these filters today.</p></div>')
+        elif live: body = f'<div class="card rempty">{"No pattern broke or first appeared" if compared else "There is no earlier session to compare with, so nothing can be marked new"} on {live["asof"]:%d %b}.</div>'
+        chip = lambda sym, why: f'<span class="ptdchip">{stk(sym, M)} <span class="mut">{why}</span></span>'
+        recent = sorted(((M["T"] - r["daily"]["brk"], k, tf, r) for k, tf, r in every if not r.get("event") and r["status"] in ("BREAKOUT", "BREAKDOWN") and (r.get("daily") or {}).get("brk") is not None and 1 <= M["T"] - r["daily"]["brk"] <= 5), key=lambda x: (x[0], x[3]["sym"]))
+        for side, lab in (("BREAKOUT", "Broke out in the five sessions before"), ("BREAKDOWN", "Broke down in the five sessions before")):
+            rows = [x for x in recent if x[3]["status"] == side]
+            if rows: body += f'<div class="newrecent"><b>{lab}</b><div class="ptdchips">{" ".join(chip(r["sym"], f"{pretty[k].lower()}, {tf} · {ago} session{"" if ago == 1 else "s"} ago") for ago, k, tf, r in rows)}</div></div>'
+        X = M.get("technicals") or {}; shown = {r["sym"] for _, _, r in new}
+        for side, lab in (("up", "Also new on the bullish shortlist"), ("down", "Also new on the bearish shortlist")):
+            rows = [r for r in X.get(side, []) if r["ago"] == 0 and r["sym"] not in shown]
+            if rows: body += f'<div class="newrecent"><b>{lab}</b><div class="ptdchips">{" ".join(chip(r["sym"], SL_LABEL[(r["side"], r["kind"])].lower()) for r in rows)}</div></div>'
+        intro = '<p class="desc">Everything that changed at the latest session: patterns that just broke, and patterns that were not there the session before. Breaks come first, then the ones on high delivery.</p>'
+        return len(new), intro + body
 
     def pane(kind, tf, XX):
         rows = XX["found"][kind]; unit = XX["cfg"].unit
@@ -2096,8 +2174,9 @@ def tab_patterns(M):
     gap = "" if P else '<div class="card rempty">Pattern scans need about 120 sessions of history, so the triangle and rectangle views are not available yet.</div>'
     live = P.get("daily") or P.get("weekly")
     meta = '<div class="subl">Breakouts, breakdowns and bases worth a look' + (f', as of {live["asof"]:%d %b %Y}' if live else "") + '</div>'
-    return (head + meta + _subtabs([("shortlist", "SHORTLIST"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
-            + f'<div class="subview" data-sub="shortlist">{tab_shortlist(M)}</div>'
+    n_new, new_html = new_today() if P else (0, gap)
+    return (head + meta + _subtabs([("new", f"NEW TODAY&nbsp;{n_new}" if n_new else "NEW TODAY"), ("shortlist", "SHORTLIST"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
+            + f'<div class="subview" data-sub="new">{new_html}</div><div class="subview" data-sub="shortlist" hidden>{tab_shortlist(M)}</div>'
               f'<div class="subview" data-sub="patterns" hidden>{gap}{_subtabs(subs)}{views}</div>'
               f'<div class="subview" data-sub="bases" hidden><div id="p-bases">{_embed(tab_breakout_bases(M))}</div></div>'
               f'<div class="subview" data-sub="shorts" hidden>{_embed(tab_shorts(M))}</div>')
@@ -2109,7 +2188,7 @@ def tab_calls(M):
 
 def render(M, asof_text):
     M["hist_label"] = f"{max(1, round(M['N'] / 252))}Y"
-    sj = stocks_json(M); sj["today"] = today_data(M)
+    sj = stocks_json(M); sj["today"] = today_data(M); sj["water"] = M.get("water"); sj["air"] = M.get("airlines")
     data = json.dumps(sj, separators=(",", ":"))
     choices = universe_choices(M)
     def views(fn):
@@ -2244,6 +2323,9 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 .ptch .resultmark{height:15px;font-size:8.5px!important}
 @media(min-width:1100px){.instory{columns:2;column-gap:40px;max-width:none!important}.instory p{break-inside:avoid;max-width:none}}
 .tdnum{display:flex;align-items:baseline;gap:10px}.tdact .tdbig{font-size:22px;margin:4px 0}.tdact{padding:12px 14px}.tdrd li{padding:5px 0}
+.alttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:4px 0 14px}.alttile{background:var(--panel);border-top:1px solid var(--line2);padding:10px 12px;font-size:12px;line-height:1.5;min-width:0}.alttile>b{display:block;font-size:19px;line-height:1.35}.altnote{max-width:900px;font-size:12.5px;line-height:1.55;margin:8px 0 14px}#water-legend{margin:0 0 8px}.restab td,#air-table td{color:var(--ink)}.ptkind{font-size:11.5px;color:var(--mut);margin-top:2px}.newrecent{margin:18px 0 4px}
+@media(min-width:1100px){.mgrid.resgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.alttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.alttile>b{font-size:16px}}
 .ptfbar{float:left;margin:0 14px 10px 0}.ptchips{margin:0 0 12px;align-items:center}.ptmode{margin-left:auto;display:flex;gap:6px}.ptcgrid{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ptview{clear:none}.ptview>[data-view]{clear:both}
 .ptc{padding:10px 12px;margin:0;min-width:0}.ptch{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:8px;font-size:12px;white-space:nowrap}.ptch>b{font-size:13.5px}.ptcs{margin-left:auto;display:flex;gap:5px;align-items:center}.ptcc{aspect-ratio:380/210;margin:6px 0 4px}.ptcc svg{display:block;width:100%;height:auto}.ptci{font-size:11.5px;color:var(--mut);line-height:1.45}.ptci b{color:var(--ink);font-weight:600}.ptci b.pup{color:var(--g)}
 @media(max-width:900px){.clrows{grid-template-columns:minmax(0,1fr)}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/3;grid-row:2}.clnames{grid-column:1/3;grid-row:3}.clrow summary::after{grid-column:3}.sl{width:100%}.sl #q{flex:1 1 calc(100% - 52px)}.sl #universe,.sl #sort{flex:1 1 0;width:auto;min-width:0}.smgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.smseg{margin-left:0;flex-basis:100%}.tdsech{flex-wrap:wrap}.ptmode{margin-left:0}.sx{padding-top:96px}#list{top:92px}}
@@ -2395,7 +2477,7 @@ function renderUpcoming(){const t=document.querySelector('.urtable');if(!t)retur
   const w=+urState.within,ok=n>=0&&(urState.set==='all'||(urState.set==='top500'&&tr.dataset.top500==='1')||(urState.set==='fo'&&tr.dataset.fo==='1'))&&(urState.cap==='any'||tr.dataset.cap===urState.cap)&&(!w||n<w)&&(!q||tr.dataset.sym.toLowerCase().includes(q)||tr.dataset.name.includes(q));
   tr.hidden=!ok;if(ok)shown++});document.getElementById('ur-count').textContent=shown+' SHOWN'}
 /* ---------- alternative data (experimental): shared pieces ---------- */
-const HEAT=D.heat,POWER=D.power;let heatWin=14,heatMetric='mean',powerWin=14,powerCo=null;const heatHidden=new Set(),powerHidden=new Set();
+const HEAT=D.heat,POWER=D.power,WATER=D.water,AIR=D.air,waterHidden=new Set();let airSel=0;let heatWin=14,heatMetric='mean',powerWin=14,powerCo=null;const heatHidden=new Set(),powerHidden=new Set();
 const hT=(v,d=1)=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(d)+'°C',hCls=v=>v==null?'':v>.2?'hhot':v<-.2?'hcool':'hflat',hWord=v=>v==null?'–':v>.2?'HOTTER':v<-.2?'COOLER':'ABOUT THE SAME';
 const pPct=v=>v==null?'–':(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%',pCls=v=>v==null?'':v>.5?'pup':v<-.5?'pdn':'hflat',pNum=(v,d=0)=>v==null?'–':Number(v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 function hCell(v){if(v==null)return '<td class="hc mut">–</td>';const a=Math.min(1,Math.abs(v)/3)*.85;return `<td class="hc" style="background:${v>=0?`color-mix(in srgb,var(--hr) ${Math.round(a*100)}%,transparent)`:`color-mix(in srgb,var(--hb) ${Math.round(a*100)}%,transparent)`}" title="${hT(v,2)}">${v>=0?'+':'−'}${Math.abs(v).toFixed(1)}</td>`}
@@ -2406,7 +2488,7 @@ function hMatched(cur,other){let g=0,n=0,w=0,b=0;for(let i=0;i<cur.length;i++){i
 const Y_COLS=['var(--org)','var(--slate2)','var(--slate)'],Y_W=[2.6,1.8,1.4];
 /* One year-vs-year line chart: three years on a shared Jan-Dec axis, a trailing mean, hover values. o = {years, raw, win, hidden, h, small, zero, unit, tip(vals,i)} */
 function yoyDraw(box,o){const ys=o.raw.map(a=>hRolling(a,o.win)),W=Math.max(220,Math.floor(box.clientWidth)),Ht=o.h,L=o.small?34:46,R=6,T=8,B=18;
- let lo=1e12,hi=-1e12;ys.forEach((a,k)=>{if(!o.hidden.has(k))a.forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});if(lo>hi){lo=0;hi=1}const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;if(o.zero)lo=Math.max(0,lo);
+ let lo=1e12,hi=-1e12;ys.forEach((a,k)=>{if(!o.hidden.has(k))a.forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});if(lo>hi){lo=0;hi=1}const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;if(o.zero)lo=Math.max(0,lo);if(o.unit==='%')hi=Math.min(100,hi);
  const x=i=>L+i*(W-L-R)/364,y=v=>T+(1-(v-lo)/(hi-lo))*(Ht-T-B),fmt=v=>(hi-lo>20?v.toFixed(0):v.toFixed(1))+(o.unit||'');
  let g='';for(let k=0;k<=3;k++){const v=lo+(hi-lo)*k/3;g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-4}" y="${y(v)+3}" fill="var(--mut)" font-size="9" text-anchor="end" font-family="monospace">${fmt(v)}</text>`}
  H_MONTHS.forEach((m,i)=>{if(!o.small||i%2===0)g+=`<text x="${x(m)}" y="${Ht-6}" fill="var(--mut)" font-size="9" font-family="monospace">${H_NAMES[i]}</text>`});
@@ -2487,7 +2569,32 @@ function drawCoBars(co){const P=coPeriods(co,powerWin),mon=P.months.slice(-6),q=
  const cm=mon[mon.length-1],cq=q[q.length-1];
  document.getElementById('pmons').innerHTML=note(cm,cm&&cm.partial?`${cm.el} of ${cm.d} days`:'');document.getElementById('pqtrs').innerHTML=note(cq,'')}
 /* ---------- alternative data: power generation (companies) ---------- */
-function drawAlt(){const t=document.querySelector('#p-alt > .subview[data-sub="temp"]');if(t&&!t.hidden){if(HEAT)drawHeat()}else if(POWER)drawPower()}
+function drawAlt(){const v=[...document.querySelectorAll('#p-alt > .subview')].find(x=>!x.hidden),k=v&&v.dataset.sub;if(k==='water'){if(WATER)drawWater()}else if(k==='air'){if(AIR)drawAir()}else if(k==='temp'){if(HEAT)drawHeat()}else if(POWER)drawPower()}
+/* ---------- alternative data: reservoirs and drought ---------- */
+function drawWater(){const R=WATER.reservoirs,D=WATER.drought,L=(R||D).labels,leg=document.getElementById('water-legend');if(!leg)return;
+ yoyLegend(leg,L.map((x,k)=>k===2?'average of earlier years':x),waterHidden,'water',1);leg.querySelectorAll('.mut').forEach(x=>x.remove());
+ const draw=(id,o,lab,name,h)=>{const box=document.getElementById(id);if(!box)return;yoyDraw(box,{years:lab,raw:o.years,win:1,hidden:waterHidden,h,small:h<200,zero:true,unit:'%',label:name,tip:vals=>vals.map((v,k)=>`<div style="color:${Y_COLS[k]}">${escH(lab[k])}: ${v==null?'–':v.toFixed(0)+'%'}</div>`).join('')})};
+ if(R)R.groups.forEach((g,i)=>draw('wr-'+i,g,R.labels,g.name+' reservoir storage',i?150:220));if(D)draw('wd-0',D,D.labels,'Area of India in drought',220)}
+/* ---------- alternative data: airlines ---------- */
+function monthBars(box,rows,o){const W=Math.max(260,Math.floor(box.clientWidth)),H=220,L=38,R=6,T=10,B=22,vs=rows.map(o.v),ok=vs.filter(v=>v!=null);if(!ok.length){box.innerHTML='<div class="mut">Not reported.</div>';return}
+ let lo=Math.min(0,...ok),hi=Math.max(0,...ok);const raw=(hi-lo)/4,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+ const y=v=>T+(hi-v)/(hi-lo)*(H-T-B),bw=(W-L-R)/rows.length,x=i=>L+i*bw,dp=st<1?1:0,num=v=>(v<0?'−':'')+Math.abs(v).toFixed(dp);let g='';
+ for(let v=lo;v<=hi+st/1e3;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--${Math.abs(v)<st/1e3?'line2':'line'})"/><text x="${L-5}" y="${(y(v)+3.5).toFixed(1)}" fill="var(--mut)" font-size="10" text-anchor="end">${num(v)}${o.unit||''}</text>`;
+ const every=W<420?6:3;rows.forEach((r,i)=>{const v=vs[i];if(v!=null)g+=`<rect class="mb" data-i="${i}" x="${(x(i)+1).toFixed(1)}" width="${Math.max(2,bw-2).toFixed(1)}" y="${Math.min(y(v),y(0)).toFixed(1)}" height="${Math.max(1,Math.abs(y(v)-y(0))).toFixed(1)}" rx="1.5" fill="${o.col(v,i)}"/>`;
+  if((rows.length-1-i)%every===0){const e=rows.length-1===i;g+=`<text x="${(e?W-R:x(i)+bw/2).toFixed(1)}" y="${H-6}" fill="var(--mut)" font-size="10" text-anchor="${e?'end':'middle'}">${r.m.slice(0,3)} ${r.m.slice(-2)}</text>`}});
+ box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${escH(o.label)}">${g}<rect class="yhit" x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent"/></svg><div class="ytip" hidden></div>`;
+ const hit=box.querySelector('.yhit'),tip=box.querySelector('.ytip'),bars=[...box.querySelectorAll('.mb')],off=()=>{tip.hidden=true;bars.forEach(b=>b.style.opacity='')};
+ const move=e=>{const q=hit.getBoundingClientRect(),i=Math.max(0,Math.min(rows.length-1,Math.floor((e.clientX-q.left)/q.width*rows.length)));bars.forEach(b=>b.style.opacity=+b.dataset.i===i?'':'.45');tip.hidden=false;tip.style.left=Math.min(W-160,Math.max(0,x(i)+10))+'px';tip.innerHTML=airTip(rows[i])};
+ hit.onmousemove=move;hit.onmouseleave=off;hit.ontouchmove=e=>move(e.touches[0]);hit.ontouchend=off}
+const lakh=v=>(v/1e5).toFixed(1);
+function airTip(r){return `<b>${r.m}</b><div>${lakh(r.pax)} lakh</div><div class="${pCls(r.yoy)}">${pPct(r.yoy)} on a year earlier</div><div class="mut">${r.load==null?'':r.load.toFixed(1)+'% of seats filled'}</div>`}
+function drawAir(){const s=AIR.series[airSel]||AIR.series[0],r=s.months,z=r[r.length-1],box=document.getElementById('air-tiles');if(!box||!z)return;
+ document.getElementById('air-what').textContent=s.what;const tile=(a,b,c,d)=>`<div class="alttile"><div class="mut">${a}</div><b>${b}</b><div>${c}</div>${d?`<div class="mut">${d}</div>`:''}</div>`,w=s.load_last==null||z.load==null?null:z.load-s.load_last;
+ box.innerHTML=tile('Passengers, '+s.latest,lakh(z.pax)+' lakh',`<span class="${pCls(z.yoy)}">${pPct(z.yoy)}</span> on a year earlier`)+tile('Year so far',`<span class="${pCls(s.fy)}">${pPct(s.fy)}</span>`,s.fy_label+' on the same months last year')+tile('Seats filled',z.load==null?'–':z.load.toFixed(1)+'%',w==null?'':`<span class="${pCls(w)}">${w>=0?'+':'−'}${Math.abs(w).toFixed(1)} points</span> on a year earlier`)+(s.symbol&&D.stocks[s.symbol]?tile('Listed as',`<a class="stk" data-s="${s.symbol}">${s.symbol}</a>`,'Open the stock page'):'');
+ monthBars(document.getElementById('air-pax'),r,{v:q=>q.pax/1e5,label:s.name+' passengers by month, lakh',col:(v,i)=>i===r.length-1?'var(--ac)':'color-mix(in srgb,var(--ac) 55%,transparent)'});
+ monthBars(document.getElementById('air-yoy'),r,{v:q=>q.yoy,unit:'%',label:s.name+' passenger growth on a year earlier, %',col:v=>v>=0?'var(--g)':'var(--r)'});
+ document.getElementById('air-table').innerHTML=`<div class="tw"><table><thead><tr><th class="l">MONTH</th><th>PASSENGERS, LAKH</th><th>ON A YEAR EARLIER</th><th>SEATS FILLED</th></tr></thead><tbody>${[...r].reverse().map(q=>`<tr><td class="l">${q.m}</td><td>${lakh(q.pax)}</td><td class="${pCls(q.yoy)}">${pPct(q.yoy)}</td><td>${q.load==null?'–':q.load.toFixed(1)+'%'}</td></tr>`).join('')}</tbody></table></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.airbtn');if(!b)return;airSel=+b.dataset.air;document.querySelectorAll('.airbtn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});drawAir()});
 function renderPower(){const root=document.getElementById('power-root');if(!root||!POWER)return;
  if(!powerCo||!POWER.companies.some(c=>c.name===powerCo))powerCo=(POWER.companies.find(c=>c.name==='NTPC')||POWER.companies[0]||{}).name;
  const owners=POWER.owners.map(o=>`<tr><td class="l"><a class="pco" data-co="${escH(o.owner)}"><b>${escH(o.owner)}</b></a>${o.symbol&&D.stocks[o.symbol]?` <a class="stk mut" data-s="${o.symbol}">${o.symbol===o.owner?'':o.symbol+' '}↗</a>`:''}</td><td>${pNum(o.mw)}</td><td>${pNum(o.mu,1)}</td><td class="${pCls(o.yoy)}">${pPct(o.yoy)}</td><td>${o.plf==null?'–':o.plf.toFixed(1)+'%'}</td><td>${o.coal==null?'–':o.coal.toFixed(1)}</td></tr>`).join('');
@@ -2518,7 +2625,7 @@ document.addEventListener('click',e=>{const b=e.target,btn=b.closest&&b.closest(
  if(d.hw){heatWin=+d.hw;document.getElementById('hwin').innerHTML=winButtons('hw',heatWin);drawHeat()}
  else if(d.hm){heatMetric=d.hm;drawHeat()}
  else if(d.pw){powerWin=+d.pw;document.getElementById('pwin').innerHTML=winButtons('pw',powerWin);drawPower()}
- else if(d.yl){const set=d.yl==='heat'?heatHidden:powerHidden,k=+d.k;set.has(k)?set.delete(k):set.add(k);d.yl==='heat'?drawHeat():drawPower()}
+ else if(d.yl){const set=d.yl==='heat'?heatHidden:d.yl==='water'?waterHidden:powerHidden,k=+d.k;set.has(k)?set.delete(k):set.add(k);drawAlt()}
  else if(d.co){e.preventDefault();powerCo=d.co;document.getElementById('pco').value=powerCo;drawPower();document.getElementById('pcob').scrollIntoView({block:'center',behavior:'smooth'})}});
 document.addEventListener('change',e=>{if(e.target.id==='pco'){powerCo=e.target.value;drawPower()}});
 window.addEventListener('resize',()=>{if(!document.getElementById('p-alt').hidden)drawAlt()});

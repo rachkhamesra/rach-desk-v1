@@ -1,5 +1,5 @@
 {
- "covered_pr": 140,
+ "covered_pr": 142,
  "phases": [
   {
    "key": "foundation",
@@ -1295,6 +1295,42 @@
    "title": "The site runs from the keyboard",
    "what": "Arrow keys move a cursor over links, buttons and table cells, Enter opens, number keys switch tabs and / searches. The search list can be walked with the arrows, and ← → reads the price chart day by day. Press ? for the full list.",
    "insight": "Search used to open only the first match with Enter. The Full page link on the pharma tracker, which opened the Stocks tab instead, was fixed along the way."
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "efficiency",
+   "prs": [
+    142
+   ],
+   "kind": "added",
+   "tab": "Alternatives",
+   "title": "Reservoirs and drought",
+   "what": "A Water & Drought view charts how full 31 hydropower reservoirs are against last year and the 2019–25 average, for India and by region, beside the share of India in drought, IIT Gandhinagar's forecast for the next 30 days and the El Niño reading.",
+   "insight": "On 27 December the reservoirs were 51% full against 75% a year earlier, and the South 40% against an average of 71%. The forecast is shown with its record: over 27 past forecasts it missed by 5.9 points on average, against 5.0 for assuming no change."
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "efficiency",
+   "prs": [
+    142
+   ],
+   "kind": "added",
+   "tab": "Alternatives",
+   "title": "Air passengers every month",
+   "what": "An Airlines view shows the DGCA's monthly passengers and their growth on a year earlier as bars, for domestic, international, IndiGo and SpiceJet.",
+   "insight": "Domestic passengers fell 8.7% in November 2026 to 139.1 lakh, the sixth fall in a row."
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "efficiency",
+   "prs": [
+    142
+   ],
+   "kind": "added",
+   "tab": "Technicals",
+   "title": "New today comes first",
+   "what": "Technicals now opens on every pattern that broke or first appeared at the latest session, from all pattern types and both timeframes, each with its chart. Breaks of the five sessions before are listed underneath.",
+   "insight": "This was a small filter inside each pattern and timeframe, so seeing everything new took six separate views."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
