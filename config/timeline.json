@@ -1,5 +1,5 @@
 {
- "covered_pr": 137,
+ "covered_pr": 139,
  "phases": [
   {
    "key": "foundation",
@@ -1271,6 +1271,18 @@
    "title": "Level tiles in the phone's More menu",
    "what": "The four tabs behind More now sit level, and Exchange Tracker is shortened to Exchange in the phone bar.",
    "insight": "Its two-line name made that tile taller than the rest."
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "efficiency",
+   "prs": [
+    139
+   ],
+   "kind": "fixed",
+   "tab": "52W Highs",
+   "title": "Copy Table works again",
+   "what": "The Copy Table button on 52W Highs opens its tables again, ready to paste into a spreadsheet.",
+   "insight": "The new single row of buttons (pull request 135) had cut the button off from its tables, so a click opened nothing. Every other sub-tab was checked and opens."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

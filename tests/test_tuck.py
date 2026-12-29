@@ -25,3 +25,9 @@ def test_tabs_open_with_a_title_a_line_and_then_buttons():
     import re
     html = webpage.tab_catalysts({"results": [], "syms": [], "dates": [__import__("pandas").Timestamp("2026-12-28")], "unresolved": [], "memberships": {}, "market_cap_cr": {}})
     assert re.match(r'<h2>Catalysts</h2><div class="subl">[^<]+</div><div class="subtabs"', html)
+
+
+def test_sub_tabs_inside_a_shared_button_row_still_find_their_views():
+    src = open(webpage.__file__, encoding="utf-8").read()
+    assert "root=subRoot(bar)" in src and "function subRoot(bar){return (bar.closest('.btnrow')||bar).parentElement}" in src
+    assert "closest('.subtabs').parentElement" not in src          # looked inside the row itself, so Copy Table on 52W Highs opened nothing
