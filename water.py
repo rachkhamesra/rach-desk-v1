@@ -20,6 +20,7 @@ FORECAST_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config
 URL = "https://npp.gov.in/public-reports/cea/daily/dgr/{d:%d-%m-%Y}/dgr6-{d:%Y-%m-%d}.xls"
 IDM = "https://indiadroughtmonitor.in/data/"
 UA = {"User-Agent": "Mozilla/5.0"}
+FOLDER = os.path.join("power", "water")      # inside a folder the build already caches (see daily.yml: its list must not change)
 LOOK_BACK = 10                  # days asked for again while they are missing: reports appear a day or two late
 MIN_ROWS = 28                   # a report with fewer usable reservoirs than this is not stored
 SPIKE = 0.2                     # a single reading this far (as a share of full) from its neighbours is dropped
@@ -69,7 +70,7 @@ def read_store(path):
 
 
 def refresh_reservoirs(root, today, fetch=fetch_day, log=print):
-    path = os.path.join(root, "water", "reservoirs.csv"); os.makedirs(os.path.dirname(path), exist_ok=True)
+    path = os.path.join(root, FOLDER, "reservoirs.csv"); os.makedirs(os.path.dirname(path), exist_ok=True)
     have = pd.concat([read_store(SEED), read_store(path)], ignore_index=True).drop_duplicates(["date", "name"], keep="last")
     dates, new, fails = set(have["date"]), [], 0; today = pd.Timestamp(today).date()
     for k in range(LOOK_BACK):
@@ -173,7 +174,7 @@ def score(forecasts, area, days=30, slack=4):
 
 def _get(root, name, url, today, log):
     """A small text file, asked for once a day; the stored copy when the site cannot be reached."""
-    path = os.path.join(root, "water", name); stamp = path + ".day"; os.makedirs(os.path.dirname(path), exist_ok=True); day = f"{pd.Timestamp(today):%Y-%m-%d}"
+    path = os.path.join(root, FOLDER, name); stamp = path + ".day"; os.makedirs(os.path.dirname(path), exist_ok=True); day = f"{pd.Timestamp(today):%Y-%m-%d}"
     if os.path.exists(path) and os.path.exists(stamp) and open(stamp).read() == day: return open(path, encoding="utf-8").read()
     try:
         r = requests.get(url, headers=UA, timeout=25); r.raise_for_status(); r.encoding = "utf-8"
@@ -195,7 +196,7 @@ def load_drought(root, today, log=print):
     try:
         with open(FORECAST_SEED) as f: kept = {x["start"]: x for x in json.load(f)}
     except (OSError, ValueError): kept = {}
-    path = os.path.join(root, "water", "forecasts.json")
+    path = os.path.join(root, FOLDER, "forecasts.json")
     try:
         with open(path) as f: kept.update({x["start"]: x for x in json.load(f)})
     except (OSError, ValueError): pass
