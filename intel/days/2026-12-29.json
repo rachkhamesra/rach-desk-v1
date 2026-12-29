@@ -1,0 +1,483 @@
+{
+ "date": "2026-12-29",
+ "covers": "29 Dec",
+ "headline": "Cyber incidents spread beyond banks as the Nifty falls to a one-month low",
+ "story": [
+  "Bandhan Bank and microfinance lender CreditAccess Grameen reported cyber incidents detected on Monday, and Info Edge reported two more, at Jeevansathi and Zwayam. Bandhan says services were unaffected, but its shares closed 3.6% lower. The government says incidents at RBI-regulated firms rose 112% in 2026.",
+  "Factories have a supply problem too. China is holding back machinery and recalling engineers, the Economic Times reports, which threatens phone production. Cyient DLM fell another 16.7% and Kaynes 5.1%. On drought, Tamil Nadu declared all 38 districts affected, yet Paisalo and Northern Arc say their rural loans are holding up.",
+  "The Nifty lost 0.5% to 25,275 as Brent passed $91 and the rupee weakened. State-owned banks fell 1.5%; pharma rose 0.5%. Only 27.3% of stocks trade above their 20-day average, and 288 are near a one-year low against 127 near a high."
+ ],
+ "threads": [
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "builds",
+   "today": "Bandhan Bank, CreditAccess Grameen and Info Edge joined the list; Business Today now names ten banks. Info Edge says Naukri was not affected. The RBI told lenders outside banking to be more vigilant. JK Paper sees little sign of offices going back to paper.",
+   "before": "At least nine banks and a life insurer had reported incidents.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Private banks",
+    "Microfinance lenders",
+    "Internet platforms"
+   ],
+   "src": [
+    [
+     "Business Standard",
+     "https://www.business-standard.com/companies/news/bandhan-bank-latest-to-report-cyber-incident-as-attacks-on-lenders-mount-126122900919_1.html"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/markets/stocks/story/info-edge-bandhan-bank-creditaccess-grameen-shares-in-focus-after-cybersecurity-incidents-576070-2026-12-29"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/industry/banks/story/is-your-bank-account-safe-cyber-incidents-hit-4-year-high-with-rs419-crore-in-losses-576254-2026-12-29"
+    ],
+    [
+     "Zee Business",
+     "https://www.zeebiz.com/india/news-cyber-incidents-at-rbi-regulated-entities-jump-112-per-cent-in-2026-says-government-bandhan-bank-bank-of-maharashtra-state-bank-of-india-407827"
+    ],
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/industry/banking/finance/rbi-flags-bank-nbfc-linkages-cyber-threats-as-key-risks-to-financial-stability/articleshow/137120823.cms"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=6_U8Upvd37o&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "against",
+   "today": "Paisalo, with about 20% of its loans in Maharashtra, calls the drought manageable and Northern Arc's rural collections are 99.7%. Crisil still expects microfinance credit costs to fall to about 2.5%, an eight-year low, but sees early stress in Maharashtra and Karnataka. All of Tamil Nadu is now drought-hit.",
+   "before": "IndusInd saw microfinance stress in pockets of Maharashtra.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Microfinance lenders",
+    "Sugar and ethanol"
+   ],
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=qlFIkSPuUJs&t=252"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=qlFIkSPuUJs&t=2752"
+    ],
+    [
+     "Business Standard",
+     "https://www.business-standard.com/finance/news/microfinance-asset-quality-recovery-el-nino-weather-risks-credit-costs-crisil-ratings-126122900557_1.html"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/india/tamil-nadu-govt-declares-districts-drought-hit-allocates-rs-6000-cr-relief-jobs-20062137.htm"
+    ]
+   ]
+  },
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "builds",
+   "today": "China has tightened control over machinery sent to India, delaying shipments and recalling engineers, the Economic Times reports. Cyient DLM closed down 16.7%, its second heavy fall. KPI Green says it ordered its battery plant equipment before the curbs. Brent is above $91.",
+   "before": "Cyient DLM hit its 20% lower limit and Kaynes called FY27 challenging.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Electronics manufacturing",
+    "Oil importers"
+   ],
+   "src": [
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/industry/cons-products/electronics/china-curbs-on-machinery-exports-threaten-indias-mobile-phone-production/articleshow/137120889.cms"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/technology/how-china-s-machinery-export-curbs-threaten-india-s-smartphone-manufacturing-ambitions-what-it-means-for-dixon-lava-11798559220808.html"
+    ],
+    [
+     "Business Standard",
+     "https://www.business-standard.com/markets/news/cyient-dlm-share-price-plunges-35-in-2-days-hits-5-month-low-here-s-why-126122900395_1.html"
+    ],
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=KHsMXuZ1G8I&t=0"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/markets/stocks/story/bt-closing-bell-sensex-nifty-give-up-previous-sessions-gains-what-lies-ahead-for-d-street-576239-2026-12-29"
+    ]
+   ]
+  },
+  {
+   "key": "us-offshoring",
+   "title": "US review of offshoring",
+   "stance": "builds",
+   "today": "The review has 45 days to report. Moneycontrol says 65–70% of India's 2,100 global offices belong to North American companies and another 60–70 are on the way. BusinessLine says it could revive the stalled HIRE Act, a tax on outsourcing.",
+   "before": "The review had just been ordered; Awfis expected a pause of about 90 days.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "IT services",
+    "Flexible offices"
+   ],
+   "src": [
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/information-technology/us-policy-tightening-offshoring-reviews-may-slow-india-s-gcc-expansion-it-firms-in-the-firing-line-too-14112908.html"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/news/trumps-offshoring-review-can-breathe-life-into-stalled-hire-act-in-2027/article71869348.ece"
+    ]
+   ]
+  },
+  {
+   "key": "deposits",
+   "title": "Deposits and tight liquidity",
+   "stance": "builds",
+   "today": "The 10-year government bond yield rose to 7.30%, its highest since 4 December. The RBI may add cash through bond purchases and swaps, but BusinessLine says banks may be reluctant to sell. Union Bank plans another ₹10,000 crore bond in January.",
+   "before": "The system was short of ₹3.53 lakh crore on Sunday.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Private banks",
+    "PSU banks"
+   ],
+   "src": [
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/markets/bonds/india-bonds-slide-as-us-debt-selloff-compounds-supply-pain/articleshow/137142594.cms"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/money-and-banking/banks-may-be-reluctant-to-sell-g-sec-as-as-rbi-weighs-liquidity-infusion/article71869708.ece"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/money-and-banking/union-bank-of-india-plans-10000-crore-infrastructure-bond-issue-in-january/article71867369.ece"
+    ]
+   ]
+  },
+  {
+   "key": "gold-loans",
+   "title": "Gold loans under falling gold",
+   "stance": "builds",
+   "today": "IIFL Finance says it will set nothing aside for the ₹9,292 crore tax notice; brokerages trimmed earnings estimates on slower gold-loan growth. Prime Securities thinks gold could drift lower; Shanti Gold expects a move of 7–8% either way over the year.",
+   "before": "IIFL Finance had disputed the notice, and Blackstone said it would still invest.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Gold-loan lenders",
+    "Jewellers"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.zeebiz.com/market-news/news-iifl-finance-share-price-why-do-jefferies-mofsl-see-up-to-35-upside-despite-big-tax-notice-407780"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/markets/stocks/story/iifl-finance-stock-why-are-brokerages-bullish-despite-rs-9292-crore-tax-penalty-risk-576232-2026-12-29"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=vpKRDTrYIW8&t=0"
+    ],
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=KKgY_U9GklE&t=11"
+    ]
+   ]
+  },
+  {
+   "key": "data-centres",
+   "title": "Data-centre build-out",
+   "stance": "builds",
+   "today": "ICRA expects capacity to double from 1.90 GW to 3.85–3.90 GW by March 2029, with ₹1.6–1.7 lakh crore of spending. A study by Empower India warns that 41.8% of the water needed falls in highly water-stressed regions.",
+   "before": "Anant Raj planned to go from 28 MW to 357 MW by 2032.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Data centres",
+    "Renewable power"
+   ],
+   "src": [
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/info-tech/indias-data-centre-capacity-to-more-than-double-to-385-390-gw-by-march-2029-icra/article71868404.ece"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/india-s-data-centres-could-need-22-billion-litres-of-water-a-year-where-will-it-come-from-14113140.html"
+    ]
+   ]
+  },
+  {
+   "key": "tata-control",
+   "title": "Tata Trusts dispute",
+   "stance": "builds",
+   "today": "The Sir Dorabji Tata Trust, which owns nearly 28% of Tata Sons, is expected to discuss the regulator's letter on 4 January, eleven days before the deadline.",
+   "before": "The regulator had set a 15 January deadline to settle.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Tata group companies"
+   ],
+   "src": [
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/companies/tata-trusts-likely-to-discuss-charities-commissioner-letter-at-jan-4-meet/article71867958.ece"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Private and PSU banks",
+   "effect": "hurt",
+   "why": "More cyber incidents, tight cash and higher bond yields. State-owned banks were the day's weakest sector.",
+   "stocks": [
+    "BANDHANBNK",
+    "SBIN",
+    "INDIANB"
+   ]
+  },
+  {
+   "name": "Electronics manufacturing",
+   "effect": "hurt",
+   "why": "Parts shortages, and now Chinese curbs on machinery.",
+   "stocks": [
+    "CYIENTDLM",
+    "KAYNES",
+    "DIXON"
+   ]
+  },
+  {
+   "name": "Cybersecurity firms",
+   "effect": "helped",
+   "why": "ET Now reports deals closing faster over the last two to three months; orders are still to be proved.",
+   "stocks": [
+    "QUICKHEAL",
+    "TECHD"
+   ]
+  },
+  {
+   "name": "Hotels",
+   "effect": "helped",
+   "why": "Indian Hotels sees demand ahead of supply in 2027; Chalet says the upcycle is not near its peak.",
+   "stocks": [
+    "INDHOTEL",
+    "CHALET"
+   ]
+  },
+  {
+   "name": "Battery materials and storage",
+   "effect": "helped",
+   "why": "Himadri and KPI Green set out large plants. Most of the revenue is years away.",
+   "stocks": [
+    "HSCL",
+    "KPIGREEN"
+   ]
+  },
+  {
+   "name": "Microfinance lenders",
+   "effect": "mixed",
+   "why": "Collections are holding, but the drought area is wider and Svatantra fell 3%.",
+   "stocks": [
+    "CREDITACC",
+    "SVATANTRA",
+    "NORTHARC",
+    "PAISALO"
+   ]
+  },
+  {
+   "name": "IT services and flexible offices",
+   "effect": "mixed",
+   "why": "The US review is under way, and a tax on outsourcing is being discussed again.",
+   "stocks": [
+    "AWFIS"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "INDHOTEL",
+   "company": "Indian Hotels",
+   "said": "October and December were very strong, November weak on Diwali; Goa rates are up about 10–15% at two of its hotels.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=bH9mnNf4ftg&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "CHALET",
+   "company": "Chalet Hotels",
+   "said": "Plans about ₹8,000 crore of spending over five years after buying Six Senses Vana for ₹479 crore; wants leisure at 20% of revenue from 11–13%.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=BOUNCyEB9iM&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "TITAGARH",
+   "company": "Titagarh Rail Systems",
+   "said": "Wagon output to return to 1,000 a month in Q4 from about 500; guides to margins of about 12%.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=hd21kp7Md0Y&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "HSCL",
+   "company": "Himadri Speciality Chemical",
+   "said": "Targets 200,000 tonnes of LFP battery material in six years; the first 2,000-tonne plant starts in March, 40,000 tonnes by the end of FY28.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=vIWgmQ1_Zh8&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "KPIGREEN",
+   "company": "KPI Green Energy",
+   "said": "Says a ₹2,410 crore purchase of 507 MW of wind from Alfanar is nearly final; rain and land access slowed Q2 work.",
+   "src": [
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=KHsMXuZ1G8I&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "PAISALO",
+   "company": "Paisalo Digital",
+   "said": "Collections at 98.3% and bad loans under 1%; will pass rate rises to borrowers from next quarter; aims to double in three years.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=qlFIkSPuUJs&t=252"
+    ]
+   ]
+  },
+  {
+   "sym": "NORTHARC",
+   "company": "Northern Arc Capital",
+   "said": "Bad loans about 1.25%; raised its lending rate by about 0.55 points; expects a 3% return on assets by March.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=00qg027L9Bw&t=10"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=qlFIkSPuUJs&t=2752"
+    ]
+   ]
+  },
+  {
+   "sym": "JKPAPER",
+   "company": "JK Paper",
+   "said": "Raised board and office-paper prices this quarter; another rise is possible in board only. Return on investment to stay at or below 10% this year.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=6_U8Upvd37o&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "RAJESH",
+   "company": "Rajesh Power Services",
+   "said": "Order book about ₹5,400 crore, plus over ₹1,000 crore where it is the lowest bidder, possibly awarded by March or April.",
+   "src": [
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=bTBJt4YkEqA&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "RENTOMOJO",
+   "company": "Rentomojo",
+   "said": "Items ordered grew about 40% in H1; spent about ₹190 crore on stock against ₹130 crore planned, which raised debt.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=pyHzRafIvqY&t=5"
+    ]
+   ]
+  },
+  {
+   "sym": "ARMEE",
+   "company": "Armee Infotech",
+   "said": "Government work is about 80% of business, seen at 60% in 18–24 months; solar revenue starts next year and will bring project debt.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=FLqnWYcP2qg&t=715"
+    ]
+   ]
+  },
+  {
+   "sym": "ZYDUSWELL",
+   "company": "Zydus Wellness",
+   "said": "Repeats its double-digit growth aim; new detail is a wider Complan range and Comfort Click moving beyond five European markets.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=AFyfcUJmLD8&t=1"
+    ]
+   ]
+  },
+  {
+   "sym": "NYKAA",
+   "company": "Nykaa",
+   "said": "Sold 21 crore products in the year; seven in ten buyers live outside the main cities.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=Mxg7986xEeI&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "SHANTIGOLD",
+   "company": "Shanti Gold International",
+   "said": "Says lower gold prices lifted jewellery volumes by 30–40%, with 18-carat and light pieces in demand.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=KKgY_U9GklE&t=11"
+    ]
+   ]
+  },
+  {
+   "sym": "PRIMESECU",
+   "company": "Prime Securities",
+   "said": "N Jayakumar favours copper, steel and aluminium over gold, and expects rates to peak and then fall in two to three quarters.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=vpKRDTrYIW8&t=0"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=799Ws3znnbI&t=10"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  "EPL: StockScans lists an ET Now segment as an EPL interview, but the summary is a presenter's market and cybersecurity report. It is not counted as a company interview.",
+  "Sensex: the Economic Times says it fell 137 points. The closing levels give 337, which matches CNBC-TV18.",
+  "Late addition: CreditAccess Grameen and Bandhan Bank detected their incidents on 28 December, but yesterday's entry did not include them.",
+  "KPI Green's Alfanar deal and Armee's solar project could not be confirmed in the news. The KPI Green figures are the company's own; Armee's project value is left out.",
+  "IIFL Finance: the Economic Times says a court has stayed the penalty proceedings. Financial Express mentions a stay only on a separate ₹963 crore demand on its home-loan arm, so the stay is left out.",
+  "Shanti Gold: the summary's figures for how far gold has risen in a year do not fit the reported fall from January's peak, so they are left out."
+ ]
+}
