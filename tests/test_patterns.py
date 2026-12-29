@@ -358,3 +358,18 @@ def test_a_rectangle_whose_top_was_crossed_and_fell_back_is_not_a_rectangle(monk
     C2, H2 = C.copy(), H.copy(); C2[80] = 102.6; H2[80] = 102.9
     assert P.rectangle(H2, L, C2) is None
     monkeypatch.setattr(P, "CROSS", float("inf")); assert P.rectangle(H2, L, C2) is not None
+
+
+def test_new_today_gathers_every_kind_and_timeframe_with_charts_and_leads_the_tab():
+    base = dict(close=105.0, px1d=1.0, fo=True, confirmed=False, brk_ratio=np.nan, conv=1, touches_flat=3, touches_line=3, level=100.0, target=120.0, days=60, height_pct=12.0, rs3m=5.0, ratio=1.0, daily=None)
+    row = lambda sym, kind, status, ev, **k: dict(base, sym=sym, kind=kind, status=status, event=ev, **k)
+    scan = lambda **f: dict(asof=pd.Timestamp("2026-12-29"), compared=True, cfg=P.DAILY, scanned=9, charts={}, found={k: f.get(k, []) for k, _, _ in P.KINDS})
+    M = dict(T=100, patterns=dict(daily=scan(ascending=[row("AAA", "ascending", "FORMING", "NEW"), row("OLD", "ascending", "BREAKOUT", None, daily=dict(brk=98))]), weekly=scan(descending=[row("BBB", "descending", "BREAKDOWN", "BROKE")])),
+             technicals=None, unresolved=set(), dates=pd.DatetimeIndex(["2026-12-29"]))
+    h = webpage.tab_patterns(M); new = h[h.index('data-sub="new">', h.index('class="subview"')):h.index('data-sub="shortlist"', h.index('class="subview"'))]
+    assert "NEW TODAY&nbsp;2" in h and re.findall(r'class="card ptc" data-s="(\w+)" data-k="\w+" data-tf="(\w)"', new) == [("BBB", "w"), ("AAA", "d")]
+    assert "2 sessions ago" in new and "weekly chart" in new and new.index("BBB") < new.index("AAA") < new.index("OLD")
+    for x in M["patterns"].values():
+        for rows in x["found"].values():
+            for r in rows: r["event"] = None
+    assert "No pattern broke or first appeared on 29 Dec" in webpage.tab_patterns(M)

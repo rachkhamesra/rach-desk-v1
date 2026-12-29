@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import evidence, fundamentals, intel, readout, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, backtest
+import evidence, fundamentals, intel, readout, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, water, airlines, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -75,6 +75,9 @@ def main():
     M["fundq"] = fundamentals.load()                       # eight quarters of revenue, EBITDA, PAT and EPS for the F&O stocks (StockScans, pulled by hand)
     M["power"] = power.load_and_build(a.root, end)         # experimental alternative data; each build loads what its time budget allows
     M["heat"] = heat.load_and_build(a.root, end)
+    M["water"] = water.load_and_build(a.root, end)         # reservoirs, the drought map and its forecast
+    try: M["airlines"] = airlines.load_and_build(a.root, end)      # monthly passengers from the DGCA
+    except Exception as e: M["airlines"] = None; print(f"airlines skipped: {type(e).__name__}: {e}")
     try: M["shorts"] = shorts.build(M)                      # experimental price-action short screens; a failure here never stops the build
     except Exception as e: M["shorts"] = None; print(f"short ideas skipped: {type(e).__name__}: {e}")
     try: M["patterns"] = patterns.build(M)                  # experimental chart-pattern scans; a failure here never stops the build

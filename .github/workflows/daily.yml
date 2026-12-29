@@ -57,6 +57,8 @@ jobs:
             data/published.json
             data/heat
             data/power
+            data/water
+            data/airlines.json
             data/corp_feed.csv
             data/corp_feed.from
             data/nse_options_daily.csv
@@ -126,6 +128,8 @@ jobs:
             data/published.json
             data/heat
             data/power
+            data/water
+            data/airlines.json
             data/corp_feed.csv
             data/corp_feed.from
             data/nse_options_daily.csv
