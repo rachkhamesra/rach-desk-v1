@@ -1,5 +1,5 @@
 {
- "covered_pr": 139,
+ "covered_pr": 140,
  "phases": [
   {
    "key": "foundation",
@@ -1283,6 +1283,18 @@
    "title": "Copy Table works again",
    "what": "The Copy Table button on 52W Highs opens its tables again, ready to paste into a spreadsheet.",
    "insight": "The new single row of buttons (pull request 135) had cut the button off from its tables, so a click opened nothing. Every other sub-tab was checked and opens."
+  },
+  {
+   "date": "2026-12-29",
+   "phase": "efficiency",
+   "prs": [
+    140
+   ],
+   "kind": "added",
+   "tab": "All tabs",
+   "title": "The site runs from the keyboard",
+   "what": "Arrow keys move a cursor over links, buttons and table cells, Enter opens, number keys switch tabs and / searches. The search list can be walked with the arrows, and ← → reads the price chart day by day. Press ? for the full list.",
+   "insight": "Search used to open only the first match with Enter. The Full page link on the pharma tracker, which opened the Stocks tab instead, was fixed along the way."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
