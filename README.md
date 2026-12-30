@@ -264,6 +264,7 @@ Each listed stock is a card whose chart is drawn in the browser (`accChart`) wit
 - **Sectors** come from `config/sector_groups.csv` as it stands today, so past figures carry survivorship bias. The page says so under Formulas and limits, along with every formula.
 - **Market-cap weights:** `config/market_caps.csv` holds NSE's published market values with the first date each may be used. The build adds the newest file by itself when its period is later; add its rows to the CSV when it appears, so the history keeps them.
 - **Index levels:** `config/index_closes_seed.csv`, then `data/power/index_closes.csv`, which each build tops up from NSE's daily index file. They are kept in `data/power` because the cached folders in `daily.yml` must not change.
+- **Reversion status of a pair** is `gaps()` in the engine. It describes a gap and has no predictive value: in December 2026 same-sector pairs closed 52% of gaps, random walks 51%, and a pair's early record did not carry over. Measure again before giving it any weight.
 - **Alerts** are `tests()` and `DEFAULTS` in the engine. They are hypotheses: change a default only for a stated reason, never to improve the Alert record.
 
 ## Keyboard control

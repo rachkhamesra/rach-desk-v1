@@ -91,9 +91,18 @@ function leadership(secs,t){const R=secs.filter(X=>ok(X.rk[t])),n=R.length,third
  for(const k in o)o[k]=o[k].sort((a,b)=>a[1]-b[1]||(a[0].name<b[0].name?-1:1)).slice(0,5).map(x=>x[0]);return o}
 /* ---- pairs ---- */
 function pair(a,b,N){const x=nan(N),r=(S,t)=>S.ret[t],o={};for(const w of [20,60,120]){const c=nan(N),be=nan(N);for(let t=w;t<N;t++){let sx=0,sy=0,xx=0,yy=0,xy=0,m=0;for(let i=t-w+1;i<=t;i++){const p=r(a,i),q=r(b,i);if(ok(p)&&ok(q)){sx+=p;sy+=q;xx+=p*p;yy+=q*q;xy+=p*q;m++}}if(m<w*.9)continue;const cv=xy-sx*sy/m,vx=xx-sx*sx/m,vy=yy-sy*sy/m;if(vx>0&&vy>0){c[t]=cv/Math.sqrt(vx*vy);be[t]=cv/vy}}o['c'+w]=c;o['b'+w]=be}
- for(let t=0;t<N;t++)if(ok(a.c[t])&&ok(b.c[t])&&b.c[t])x[t]=a.c[t]/b.c[t];o.ratio=x;const lr=x.map(v=>ok(v)?Math.log(v):NaN);o.z=nan(N);for(let t=60;t<N;t++){let s=0,q=0,m=0;for(let i=t-60;i<t;i++)if(ok(lr[i])){s+=lr[i];q+=lr[i]**2;m++}if(m>=54&&ok(lr[t])){const sd=Math.sqrt(Math.max(0,(q-s*s/m)/(m-1)));if(sd>0)o.z[t]=(lr[t]-s/m)/sd}}
+ for(let t=0;t<N;t++)if(ok(a.c[t])&&ok(b.c[t])&&b.c[t])x[t]=a.c[t]/b.c[t];o.ratio=x;const lr=x.map(v=>ok(v)?Math.log(v):NaN);o.z=nan(N);o.lr=lr;o.mu=nan(N);for(let t=60;t<N;t++){let s=0,q=0,m=0;for(let i=t-60;i<t;i++)if(ok(lr[i])){s+=lr[i];q+=lr[i]**2;m++}if(m>=54&&ok(lr[t])){const sd=Math.sqrt(Math.max(0,(q-s*s/m)/(m-1)));if(sd>0){o.z[t]=(lr[t]-s/m)/sd;o.mu[t]=s/m}}}
  /* beta-adjusted spread: today's return of A less yesterday's beta times B, added up over 20 sessions */
  const dsp=nan(N);for(let t=1;t<N;t++)if(ok(o.b60[t-1])&&ok(r(a,t))&&ok(r(b,t)))dsp[t]=(r(a,t)-o.b60[t-1]*r(b,t))*100;o.spread=nan(N);for(let t=0;t<N;t++)o.spread[t]=sum(dsp,t,20);return o}
+/* The gaps of a pair up to session T, and where the present one stands. A gap opens when the Z-score first reaches 2 either way. It closes only when the ratio itself is back at the average it had on
+   the day the gap opened; the average moving to meet the ratio does not count. After 60 sessions it is written off, and the next one needs a fresh crossing. Nothing after T is read. */
+const GAP={z:2,days:60};
+function gaps(o,T){const L=o.lr,E=[];let c=null;for(let t=1;t<=T;t++){if(!ok(L[t]))continue;if(c){const g=c.s*(L[t]-c.mu);if(g>c.worst){c.worst=g;c.wt=t}if(g<=0||t-c.t>=GAP.days){c.end=t;c.days=t-c.t;c.closed=g<=0;E.push(c);c=null}}
+  else if(Math.abs(o.z[t])>=GAP.z&&Math.abs(o.z[t-1])<GAP.z){const s=Math.sign(o.z[t]),g=s*(L[t]-o.mu[t]);c={t,s,mu:o.mu[t],open:g,worst:g,wt:t}}}
+ const shut=E.filter(e=>e.closed),d=Float64Array.from(shut,e=>e.days),last=E[E.length-1],R={past:E,n:E.length,closed:shut.length,days:d.length?median(d,d.length):NaN,now:c};
+ if(!c){R.state=last&&last.closed&&T-last.end<10?'closed':last&&!last.closed&&Math.abs(o.z[T])>=GAP.z?'stuck':'none';return R}
+ const at=t=>c.s*(L[t]-c.mu),g=at(T),k=Math.max(c.t,T-5);R.back=(c.worst-g)/c.worst*100;R.move=g-at(k);R.age=T-c.t;
+ R.state=!ok(g)?'none':Math.abs(o.z[T])<1&&R.back<100/3?'caught':R.move<0?(R.back>=100/3?'reverting':'turning'):R.back>=100/3?'slipping':'diverging';return R}
 const vol=(S,t,w=60)=>{let s=0,q=0,m=0;for(let i=Math.max(1,t-w+1);i<=t;i++)if(ok(S.ret[i])){s+=S.ret[i];q+=S.ret[i]**2;m++}return m>=w*.9?Math.sqrt((q-s*s/m)/(m-1)*252)*100:NaN};
-return {HZ,FWD,DEFAULTS,ALERTS,QUADS,NONE,ok,stock,sector,lines,rank,equalIndex,capAt,back,diff,up,sum,tests,spells,record,baseline,leadership,pair,vol,sma,ema,median}})();
+return {HZ,FWD,DEFAULTS,ALERTS,QUADS,NONE,ok,stock,sector,lines,rank,equalIndex,capAt,back,diff,up,sum,tests,spells,record,baseline,leadership,pair,gaps,vol,sma,ema,median}})();
 if(typeof module!=='undefined')module.exports=SectorEngine;
