@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import evidence, fundamentals, intel, readout, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, water, airlines, backtest
+import evidence, fundamentals, intel, readout, rotation, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, water, airlines, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -68,7 +68,10 @@ def main():
     market_cap_cr = memberships.pop("market_cap_cr", {})
     print(f"market-cap universe: {len(market_cap_cr)} NSE companies loaded in ₹ crore")
     M = metrics.build(parsed, ov, memberships, cache_dir=a.root)
-    M["market_cap_cr"] = market_cap_cr
+    M["market_cap_cr"] = market_cap_cr; M["market_cap_url"] = universes.MCAP_URL; M["aliases"] = parsed.aliases
+    try:                                                     # the SECTORS tab; a failure here never stops the build
+        M["sector_data"] = rotation.page_data(M, rotation.load_indices(a.root, M["dates"])); M["sector_summary"] = rotation.summary(M)
+    except Exception as e: M["sector_data"] = M["sector_summary"] = None; print(f"sector rotation skipped: {type(e).__name__}: {e}")
     calendar, actual = results.load(a.root, end)
     M["results"] = results.build_signals(M, calendar, actual)
     M["calls"] = calls.load(a.root, end, memberships.get("fo", []))

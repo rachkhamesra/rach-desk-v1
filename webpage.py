@@ -5,6 +5,7 @@ import technicals
 import intel
 import theme, keyboard
 import sectors as sectors_mod
+import sectors_tab
 import readout as readout_mod
 import html, json, re
 import numpy as np, pandas as pd
@@ -508,15 +509,6 @@ def sector_moves(M):
 SECTOR_PERIODS = (1, 5, 20, 63)
 
 
-def sector_map_html(M):
-    rows = sector_moves(M)
-    if not rows: return ""
-    M.setdefault("_sector_moves", rows)
-    segs = "".join(f'<button type="button" class="fochip smp{" on" if i == 0 else ""}" data-p="{i}">{lab}</button>' for i, lab in enumerate(("TODAY", "5 DAYS", "1 MONTH", "3 MONTHS")))
-    return (f'<section class="tdsec" id="td-sectors"><div class="tdsech"><h2>Sector map</h2><span class="mut">Bigger tiles are bigger groups by market value; colour is the average move of their stocks. Click one for its stocks</span><div class="urgrp smseg">{segs}</div></div>'
-            '<div class="smgrid"></div><div class="smopen" hidden></div><p class="smends"></p></section>')
-
-
 def tab_today(M):
     """The landing page: a headline, the three charts worth a look, what exchange and power activity says, the short ideas, and the rest of what is new. The market strip opens it."""
     br = _breaks(M); focus = today_data(M)["focus"]; date = M["dates"][-1]
@@ -619,7 +611,7 @@ def tab_today(M):
             + "".join(f'<div><span class="tdlab">{lab} · <a class="tdlink" data-go="{go}">SEE ALL →</a></span><p>{pills(items)}</p></div>' for lab, items, go in blocks if items)
             + '<div><span class="tdlab">YOUR WATCHLIST</span><div id="today-wl" class="ptwl"></div></div></div>'
             + (f'<p class="mut tdnone">Nothing {"else " if len(none) < 3 else ""}new in {" or ".join([", ".join(none[:-1]), none[-1]] if len(none) > 1 else none)}.</p>' if none else "") + '</section>')
-    parts = [("td-sectors", "Sector map", sector_map_html(M)), ("td-intel", "Intelligence", intel_html(M)), ("td-activity", "Exchange and power", act_html), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
+    parts = [("td-sectors", "Sectors", sectors_tab.today(M)), ("td-intel", "Intelligence", intel_html(M)), ("td-activity", "Exchange and power", act_html), ("td-charts", "Charts", focus_html), ("td-short", "Short ideas", short_html), ("td-readouts", "Readouts", rd_html), ("td-clusters", "Sector clusters", clus_html),
              ("td-new", "Also new", rest)]
     jump = '<nav class="tdjump" aria-label="On this page">' + "".join(f'<a data-jump="{k}" href="#" role="button">{lab}</a>' for k, lab, h in parts if h) + '</nav>'
     return f'<div class="today">{hero}{jump}{"".join(h for _, _, h in parts)}</div>'
@@ -1257,7 +1249,7 @@ def fl_detail(r, kind, unit):
             f'{r["height_pct"]:.0f}% tall · {r["days"]} {unit} · target {r["target"]:,.0f} ({(r["target"] / r["close"] - 1) * 100:+.0f}%)')
 
 
-TAB_ICONS = dict(today="M4 11 12 4l8 7v9h-5v-6H9v6H4z", stocks="M4 20V10M10 20V4M16 20v-8M21 20H3", high52="M4 17l6-6 4 4 7-8M15 7h6v6", patterns="M3 18 9 8l5 6 7-10M3 21h18", cash="M12 4v10M8 10l4 4 4-4M4 20h16", exchange="M4 8h14l-3-3M20 16H6l3 3",
+TAB_ICONS = dict(sectors="M3 3h10v10H3zM16 3h5v7h-5zM16 13h5v8h-5zM3 16h10v5H3z", today="M4 11 12 4l8 7v9h-5v-6H9v6H4z", stocks="M4 20V10M10 20V4M16 20v-8M21 20H3", high52="M4 17l6-6 4 4 7-8M15 7h6v6", patterns="M3 18 9 8l5 6 7-10M3 21h18", cash="M12 4v10M8 10l4 4 4-4M4 20h16", exchange="M4 8h14l-3-3M20 16H6l3 3",
                  alt="M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", catalysts="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4", more="M5 12h.01M12 12h.01M19 12h.01")
 
 
@@ -2194,7 +2186,7 @@ def render(M, asof_text):
     def views(fn):
         return "".join(f'<div class="uview" data-u="{k}"{("" if i == 0 else " hidden")}>{fn(M, allowed=M["memberships"][k])}</div>' for i, (k, _) in enumerate(choices))
     archived = ARCHIVED_TABS                                   # tabs kept in the code but not shown or built; see README to bring one back
-    candidates = [("today", "TODAY", lambda: tab_today(M)), ("stocks", "STOCKS", lambda: tab_stocks(M)), ("high52", "52W HIGHS", lambda: tab_52w_highs(M)),
+    candidates = [("today", "TODAY", lambda: tab_today(M)), ("stocks", "STOCKS", lambda: tab_stocks(M)), ("sectors", "SECTORS", lambda: sectors_tab.tab(M, _subtabs)), ("high52", "52W HIGHS", lambda: tab_52w_highs(M)),
                   ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICALS", lambda: tab_patterns(M)),
                   ("cash", "ACCUMULATION", lambda: tab_cash_accumulation(M)), ("calls", "CALL LIBRARY", lambda: tab_calls(M)),
                   ("exchange", "EXCHANGE TRACKER", lambda: tab_exchange(M)), ("credit", "PEER RADAR", lambda: tab_credit(M)),
@@ -2210,13 +2202,13 @@ def render(M, asof_text):
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
     foot = off_note + f'<footer>{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE and BSE delivery. Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
-    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
-            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%JS%%", JS + keyboard.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
+    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
+            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
 
 
 HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a"><script>%%THEME%%</script><title>%%TITLE%%</title><style>%%CSS%%</style></head><body>%%HEAD%%<nav class="tabs">%%NAV%%</nav><main>%%BODY%%</main>
-<script id="data" type="application/json">%%DATA%%</script><script>%%JS%%</script></body></html>"""
+<script id="data" type="application/json">%%DATA%%</script>%%SECDATA%%<script>%%JS%%</script></body></html>"""
 
 CSS = r"""
 :root{
@@ -2317,8 +2309,8 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 .tabs{height:42px;box-sizing:border-box;align-items:center}.tdjump{top:calc(42px + env(safe-area-inset-top,0px));z-index:4;margin:0}.tdsec{scroll-margin-top:92px;padding-top:26px}
 .sl{width:760px;align-items:center}#q,#universe,#sort,#wlonly{height:40px;box-sizing:border-box}#universe,#sort{font:600 12px var(--sans);letter-spacing:0;background:var(--inset);padding:0 9px;width:170px;max-width:none}#wlonly{width:40px;padding:0;margin:0}
 .today,main:has(#p-today:not([hidden]))>.offtabs,main:has(#p-today:not([hidden]))>footer{max-width:1360px!important}.tdlead{max-width:1100px}.tdhero{padding:20px 6px 14px}.tdhero h1{font-size:28px}.tdlead{margin-bottom:12px}
-.smseg{margin-left:auto}.smgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(186px,1fr));gap:3px}.smt{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid transparent;border-radius:2px;padding:8px 9px;color:var(--ink);font:600 11.5px var(--sans);cursor:pointer;text-align:left;min-width:0}.smt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smt b{font:700 11.5px var(--mono);white-space:nowrap}.smt:hover,.smt.on{border-color:var(--ink)}.smt:focus-visible{outline:2px solid var(--ac)}
-.smgrid .small{grid-column:1/-1;background:none;border:0;color:var(--ac);font:800 10px var(--sans);letter-spacing:.08em;padding:9px 0;text-align:left;cursor:pointer}.smopen{padding:10px 12px;margin-top:6px;background:var(--panel);font-size:12.5px;line-height:2}.smst{display:inline-block;margin-left:14px;white-space:nowrap}
+
+
 .clrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}.clrow[open]{grid-column:1/-1}.clrow summary{grid-template-columns:minmax(0,1fr) auto 210px 16px;gap:2px 16px;padding:9px 0}.clnames{grid-column:1/4;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.clrow summary::after{grid-column:4;grid-row:1}
 .ptch .resultmark{height:15px;font-size:8.5px!important}
 @media(min-width:1100px){.instory{columns:2;column-gap:40px;max-width:none!important}.instory p{break-inside:avoid;max-width:none}}
@@ -2328,7 +2320,7 @@ a.tdtile{color:inherit;text-decoration:none;cursor:pointer}a.tdtile:hover{backgr
 @media(max-width:700px){.alttiles{grid-template-columns:repeat(2,minmax(0,1fr))}.alttile>b{font-size:16px}}
 .ptfbar{float:left;margin:0 14px 10px 0}.ptchips{margin:0 0 12px;align-items:center}.ptmode{margin-left:auto;display:flex;gap:6px}.ptcgrid{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.ptview{clear:none}.ptview>[data-view]{clear:both}
 .ptc{padding:10px 12px;margin:0;min-width:0}.ptch{display:flex;flex-wrap:wrap;row-gap:4px;align-items:center;gap:8px;font-size:12px;white-space:nowrap}.ptch>b{font-size:13.5px}.ptcs{margin-left:auto;display:flex;gap:5px;align-items:center}.ptcc{aspect-ratio:380/210;margin:6px 0 4px}.ptcc svg{display:block;width:100%;height:auto}.ptci{font-size:11.5px;color:var(--mut);line-height:1.45}.ptci b{color:var(--ink);font-weight:600}.ptci b.pup{color:var(--g)}
-@media(max-width:900px){.clrows{grid-template-columns:minmax(0,1fr)}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/3;grid-row:2}.clnames{grid-column:1/3;grid-row:3}.clrow summary::after{grid-column:3}.sl{width:100%}.sl #q{flex:1 1 calc(100% - 52px)}.sl #universe,.sl #sort{flex:1 1 0;width:auto;min-width:0}.smgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.smseg{margin-left:0;flex-basis:100%}.tdsech{flex-wrap:wrap}.ptmode{margin-left:0}.sx{padding-top:96px}#list{top:92px}}
+@media(max-width:900px){.clrows{grid-template-columns:minmax(0,1fr)}.clrow summary{grid-template-columns:minmax(0,1fr) auto 14px}.cltone{grid-column:1/3;grid-row:2}.clnames{grid-column:1/3;grid-row:3}.clrow summary::after{grid-column:3}.sl{width:100%}.sl #q{flex:1 1 calc(100% - 52px)}.sl #universe,.sl #sort{flex:1 1 0;width:auto;min-width:0}.tdsech{flex-wrap:wrap}.ptmode{margin-left:0}.sx{padding-top:96px}#list{top:92px}}
 @media(max-width:700px){.ptfbar{float:none;width:max-content}.ptchips{flex-wrap:nowrap;overflow-x:auto}.ptchips>*{flex:0 0 auto}.ptmode{order:-1}}
 /* House style: one typeface with figures that line up, one page width, one set of headings, tables, cards and controls. It comes last so every tab follows it. */
 table,.mknum,.smt b,.tdbig,.hd1,.chips2,.tdrd li>b{font-variant-numeric:tabular-nums}svg text{font-family:var(--sans)}
@@ -2371,16 +2363,15 @@ table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;borde
 .resultmark,.today .resultmark,.ptch .resultmark,.setupstate,.setupstate.active,.setupstate.cool,.expbadge,.expbadge.red,.rsig,.fotag{display:inline-block!important;height:auto;min-width:0;margin:0 0 0 6px;padding:1px 6px;border:1px solid var(--line2);border-radius:3px;background:none;color:var(--mut)!important;font:500 10.5px/1.45 var(--sans)!important;letter-spacing:0;text-transform:none;vertical-align:1px;white-space:nowrap}.setupstate.active::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:var(--g);vertical-align:1px}h2 .expbadge{vertical-align:5px}.newcash{padding:2px 6px;border-radius:3px;font:600 10.5px/1.45 var(--sans);letter-spacing:0}
 .ptst,.ptst.up,.ptst.down,.ptst.near,.ptst.mut,.basestage,.basestage.fresh{padding:1px 6px;border:1px solid var(--line2);border-radius:3px;background:none;font:600 10.5px/1.45 var(--sans);letter-spacing:0}
 .scrchip,.scrchip.up,.scrchip.down,.scrchip.near,.scrchip.mut{border:1px solid var(--line2);border-radius:3px;background:none;color:var(--ink);font:400 11.5px/1.45 var(--sans);text-align:left;padding:4px 9px}.scrchip b{font-weight:600}.scrchip::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--mut);vertical-align:1px}.scrchip.up::before{background:var(--g)}.scrchip.down::before{background:var(--r)}.scrchip.near::before{background:var(--am)}.scrchip:hover{filter:none;background:var(--raise)}
-/* Sector map drawn to size. */
-.smgrid{display:block;position:relative}.smt{position:absolute;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:1px;padding:5px 7px;font:600 11.5px/1.18 var(--sans);overflow:hidden}.smt span{white-space:normal;overflow:visible;text-overflow:clip}.smends{display:flex;flex-wrap:wrap;gap:4px 24px;margin:8px 0 0;font-size:12.5px;color:var(--mut)}.smends b{font-weight:600}.smends .small{background:none;border:0;padding:6px 0;color:var(--ac);font:600 12px var(--sans);cursor:pointer}
+
 .hph{display:none}
-@media(max-width:700px){.hph{display:table}p.hph{display:block;font-size:12px;margin:6px 0 0}.hcards,.hdk{display:none!important}.hflip{width:100%;table-layout:fixed;font-size:12.5px;border-collapse:collapse;background:var(--panel)}.hflip th,.hflip td{padding:8px 3px;text-align:right;white-space:normal}.hflip th{font-size:10.5px;letter-spacing:0;text-transform:none}.hflip tr:last-child td:not(.l){font-size:11px}.hflip .l{width:27%;text-align:left;padding-left:9px;color:var(--mut)}.hflip td:last-child,.hflip th:last-child{padding-right:6px}.today .smseg{flex:0 0 auto}
+@media(max-width:700px){.hph{display:table}p.hph{display:block;font-size:12px;margin:6px 0 0}.hcards,.hdk{display:none!important}.hflip{width:100%;table-layout:fixed;font-size:12.5px;border-collapse:collapse;background:var(--panel)}.hflip th,.hflip td{padding:8px 3px;text-align:right;white-space:normal}.hflip th{font-size:10.5px;letter-spacing:0;text-transform:none}.hflip tr:last-child td:not(.l){font-size:11px}.hflip .l{width:27%;text-align:left;padding-left:9px;color:var(--mut)}.hflip td:last-child,.hflip th:last-child{padding-right:6px}
 .sl{width:100%;flex-wrap:nowrap}.sl #q{flex:1 1 auto;min-width:0}.sl #universe{flex:0 0 146px;width:146px;padding-left:8px;padding-right:2px;font-size:12px}.sx{padding-top:50px!important}.rlab{display:none}#cset{margin-left:auto}.cset .csg{width:100%}span.csg>.mut{flex-basis:100%}.csg .mab{min-height:34px}}
 @media(max-width:700px){
 .exmain .ch{flex-wrap:wrap;gap:8px 14px}.exmain .ch>span:last-child{flex:0 0 auto;font-size:11.5px}
-body{padding-bottom:62px}nav.tabs em{display:none}nav.tabs{align-items:stretch;position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;height:auto;display:grid;grid-template-columns:repeat(20,1fr);gap:0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);border-bottom:0;background:var(--panel);overflow:visible}
+body{padding-bottom:62px}nav.tabs em{display:none}nav.tabs{align-items:stretch;position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;height:auto;display:grid;grid-template-columns:repeat(24,1fr);gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);border-bottom:0;background:var(--panel);overflow:visible}
 nav.tabs .tab,#moretabs{grid-column:span 4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;min-width:0;font:600 9.5px var(--sans);letter-spacing:.02em;color:var(--mut);background:none;border:0;cursor:pointer;border-radius:4px}.tico{display:block;width:21px;height:21px}nav.tabs .tab.on{background:none;color:var(--ac)}
-nav.tabs .tab:nth-of-type(n+5){display:none}nav.tabs.open .tab:nth-of-type(n+5){display:flex;grid-column:span 5;order:-1;padding:11px 0;margin-bottom:4px;background:var(--raise);border-radius:0}nav.tabs:has(.tab.on:nth-of-type(n+5)) #moretabs,nav.tabs.open #moretabs{color:var(--ac)}
+nav.tabs .tab:nth-of-type(n+6){display:none}nav.tabs.open .tab:nth-of-type(n+6){display:flex;grid-column:span 6;order:-1;padding:11px 0;margin-bottom:4px;background:var(--raise);border-radius:0}nav.tabs:has(.tab.on:nth-of-type(n+6)) #moretabs,nav.tabs.open #moretabs{color:var(--ac)}
 .today .tdjump{display:none}.today.folds .tdsec{padding:0;border-top:1px solid var(--line);scroll-margin-top:8px}.today.folds .tdsec:last-of-type{border-bottom:1px solid var(--line)}.today.folds .tdsech{margin:0;gap:0 12px}.today.folds .tdsech h2{flex:1 0 100%}.tdfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0;background:none;border:0;color:var(--ink);font:700 16.5px var(--sans);text-align:left;cursor:pointer}.tdfold:after{content:"";width:8px;height:8px;margin-right:5px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.tdsec.open .tdfold:after{transform:rotate(-135deg) translate(-2px,-2px)}.today.folds .tdsec:not(.open)>*:not(.tdsech),.today.folds .tdsec:not(.open) .tdsech>*:not(h2){display:none!important}.today.folds .tdsec.open{padding-bottom:20px}.today.folds .tdsec.open .tdsech{margin-bottom:12px}
 }
 """
@@ -2873,25 +2864,6 @@ R.querySelectorAll('.exrbtn').forEach(b=>b.onclick=()=>{const v=b.closest('.exla
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-jump]');if(a){e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(a){e.preventDefault();tab(a.dataset.go);window.scrollTo(0,0)}});
-/* Sector map: one tile per group, sized by market value and coloured by its average move against the largest move on show; a click lists the group's stocks. */
-let smP=0,smOpen=null,smAll=false,smW=0;
-/* Rows of tiles, largest first: a row's height follows its total and a tile's width its share of the row, so area follows the value. The rows are split to keep tiles near two wide by one tall. minW and minH keep the smallest names readable. */
-function smRows(v,W,H,minW,minH){const n=v.length,sum=v.reduce((a,b)=>a+b,0)||1,best=[[0,null]];
- const widths=(a,b)=>{const s=v.slice(a,b);let fix=s.map(()=>false),out=s;for(let k=0;k<8;k++){const free=s.reduce((t,x,i)=>t+(fix[i]?0:x),0)||1,room=W-minW*fix.filter(Boolean).length;out=s.map((x,i)=>fix[i]?minW:x/free*room);const next=out.map((x,i)=>fix[i]||x<minW);if(next.every((x,i)=>x===fix[i]))break;fix=next}return out};
- const row=(a,b)=>({a,b,h:Math.max(minH,v.slice(a,b).reduce((p,q)=>p+q,0)/sum*H),ws:widths(a,b)});
- for(let b=1;b<=n;b++){best[b]=[1e9,null];for(let a=b-1;a>=0&&(b-a)*minW<=W;a--){const r=row(a,b),c=best[a][0]+r.ws.reduce((t,x)=>t+Math.abs(Math.log(x/r.h/2)),0)+r.h/minH*.6;if(c<best[b][0])best[b]=[c,r]}}
- const out=[];for(let b=n;b>0;b=best[b][1].a)out.unshift(best[b][1]);return out}
-function renderSectors(){const box=document.getElementById('td-sectors');if(!box||!D.sectors)return;const rows=D.sectors.filter(r=>r[1][smP]!=null).sort((a,b)=>b[1][smP]-a[1][smP]),mx=Math.max(...rows.map(r=>Math.abs(r[1][smP])),.5);
- const tint=v=>`color-mix(in srgb,var(${v>=0?'--hg':'--hr'}) ${Math.round(8+62*Math.min(1,Math.abs(v)/mx))}%,var(--panel))`;
- box.querySelectorAll('.smp').forEach(b=>b.classList.toggle('on',+b.dataset.p===smP));
- const grid=box.querySelector('.smgrid'),W=grid.clientWidth;if(!W)return;const phone=W<600,by=[...rows].sort((a,b)=>(b[3]||0)-(a[3]||0)||b[2].length-a[2].length),few=phone&&!smAll&&by.length>24,show=few?by.slice(0,24):by,caps=show.some(r=>r[3]>0),size=r=>caps?r[3]||0:r[2].length,cr=v=>v>=1e5?`\u20b9${(v/1e5).toFixed(1)} lakh crore`:`\u20b9${Math.round(v).toLocaleString('en-IN')} crore`;
- const lay=smRows(show.map(size),W,few?380:phone?640:270,phone?Math.floor(W/3)-1:106,phone?52:46);
- for(let go=0;go<9;go++){let y=0;grid.innerHTML=lay.map((R,k)=>{let x=0;const top=y;y+=R.h;return R.ws.map((w,q)=>{const r=show[R.a+q],l=x;x+=w;return `<button type="button" class="smt${smOpen===r[0]?' on':''}" data-row="${k}" data-g="${escH(r[0])}" aria-expanded="${smOpen===r[0]}" title="${escH(r[0])} \u00b7 ${r[2].length} stocks${r[3]?' \u00b7 '+cr(r[3]):''}" style="left:${l.toFixed(1)}px;top:${top.toFixed(1)}px;width:${(w-2).toFixed(1)}px;height:${(R.h-2).toFixed(1)}px;background:${tint(r[1][smP])}"><span>${escH(r[0])}</span><b>${pc(r[1][smP],1)}</b></button>`}).join('')}).join('');grid.style.height=y+'px';
-  const tight=new Set([...grid.children].filter(t=>t.scrollHeight>t.clientHeight+1).map(t=>+t.dataset.row));if(!tight.size)break;tight.forEach(k=>lay[k].h+=7)}
- const name=r=>`${escH(r[0])} <b class="${cls(r[1][smP])}">${pc(r[1][smP],1)}</b>`;box.querySelector('.smends').innerHTML=`<span>Strongest: ${rows.slice(0,3).map(name).join(', ')}</span><span>Weakest: ${rows.slice(-3).reverse().map(name).join(', ')}</span>`+(few?`<button type="button" class="small">Show all ${rows.length} groups</button>`:'');
- const o=box.querySelector('.smopen'),g=rows.find(r=>r[0]===smOpen);o.hidden=!g;if(g)o.innerHTML=`<b>${escH(g[0])}</b> `+g[2].filter(x=>x[smP+1]!=null).sort((a,b)=>b[smP+1]-a[smP+1]).map(x=>`<span class="smst"><a class="stk" data-s="${escH(x[0])}">${escH(x[0])}</a> <span class="${cls(x[smP+1])}">${pc(x[smP+1],1)}</span></span>`).join('')}
-{const g=document.querySelector('.smgrid');if(g)new ResizeObserver(()=>{if(g.clientWidth&&g.clientWidth!==smW){smW=g.clientWidth;renderSectors()}}).observe(g)}
-document.addEventListener('click',e=>{const p=e.target.closest('.smp'),t=e.target.closest('.smt');if(e.target.closest('.smends .small')){smAll=true;renderSectors()}else if(p){smP=+p.dataset.p;renderSectors()}else if(t){smOpen=smOpen===t.dataset.g?null:t.dataset.g;renderSectors()}});
 function rdApply(sec,expand){if(!sec)return;let fo=false;try{fo=localStorage.getItem('desk-rd-fo')==='1'}catch(e){}
  sec.querySelectorAll('.rdfo').forEach(b=>b.classList.toggle('on',(b.dataset.fo==='1')===fo));
  sec.querySelectorAll('.tdrd').forEach(box=>{const lis=[...box.querySelectorAll('li')],keep=lis.filter(li=>!fo||li.dataset.fo==='1'),open=expand&&expand===box?!box.dataset.open:!!box.dataset.open;
@@ -2902,7 +2874,7 @@ function rdApply(sec,expand){if(!sec)return;let fo=false;try{fo=localStorage.get
   const m=box.querySelector('button.tdrdmore');if(m){m.hidden=keep.length<=8;m.textContent=open?'SHOW FEWER':'SHOW ALL '+keep.length}})}
 document.addEventListener('click',e=>{const b=e.target.closest('.tdreadouts .rdfo');if(b){try{localStorage.setItem('desk-rd-fo',b.dataset.fo==='1'?'1':'0')}catch(x){}rdApply(b.closest('.tdreadouts'));return}
  const m=e.target.closest('.tdreadouts button.tdrdmore');if(m)rdApply(m.closest('.tdreadouts'),m.closest('.tdrd'))});
-function renderToday(){renderSectors();rdApply(document.querySelector('.tdreadouts'));document.querySelectorAll('.tdfocus[data-s]').forEach(el=>{const S=ensureStock(el.dataset.s),p=(D.stocks[el.dataset.s].pt||[]).find(x=>x.k===el.dataset.k&&x.tf===el.dataset.tf&&x.st===el.dataset.st);if(S&&p)el.querySelector('.tdchart').innerHTML=patChart(S,p,true)})}
+function renderToday(){rdApply(document.querySelector('.tdreadouts'));document.querySelectorAll('.tdfocus[data-s]').forEach(el=>{const S=ensureStock(el.dataset.s),p=(D.stocks[el.dataset.s].pt||[]).find(x=>x.k===el.dataset.k&&x.tf===el.dataset.tf&&x.st===el.dataset.st);if(S&&p)el.querySelector('.tdchart').innerHTML=patChart(S,p,true)})}
 const SL_CAP=8;
 function slChart(S,lv){const n=S.c.length,from=Math.max(0,n-90),W=250,H=92,L=2,Rr=2,T=4,Bt=4;let lo=1e18,hi=-1e18;const ma=[];
  for(let i=from;i<n;i++){if(S.h[i]!=null)hi=Math.max(hi,S.h[i]);if(S.l[i]!=null)lo=Math.min(lo,S.l[i]);let s=0,m=0;for(let j=Math.max(0,i-49);j<=i;j++)if(S.c[j]!=null){s+=S.c[j];m++}ma.push(m>=50?s/m:null)}

@@ -1,0 +1,8 @@
+// Runs the page's sector engine on data from a file and prints its default view: node run_engine.js in.json out.json
+const fs=require('fs'),E=require('../assets/sector_engine.js'),I=JSON.parse(fs.readFileSync(process.argv[2])),N=I.nifty.length,t0=Date.now();
+const st={};for(const s in I.stocks)st[s]=E.stock(I.stocks[s]);const t1=Date.now(),by={};for(const s in I.groups)if(st[s])(by[I.groups[s]]??=[]).push({S:st[s],sh:(I.sh||{})[s]});
+const bench=Float64Array.from(I.nifty,v=>v??NaN),secs=Object.keys(by).map(g=>Object.assign(E.sector(by[g],bench,I.eff||[],N,1.5),{name:g}));const t2=Date.now();
+secs.forEach(X=>E.lines(X,bench,{weight:'ew',ema:50,mom:10}));E.rank(secs,{weights:[20,30,30,20],min:I.min||4},N);const t3=Date.now(),L=E.leadership(secs,N-1),t4=Date.now();
+const rec=I.record?Object.fromEntries(Object.keys(E.ALERTS).map(k=>{const r=E.record(k,secs,E.DEFAULTS[k],bench,N,new Float64Array(N).fill(50));return [k,{n:r.n,days:r.days,h:r.h,up:r.up,dn:r.dn,starts:r.E.map(e=>[e.X.name,e.t,...e.f])}]})):null;
+const a=x=>Array.from(x,v=>v===v?v:null),out={};for(const X of secs){out[X.name]={};for(const k of ['ix','rp','rs','rm','rm5','rk','b20','b50','b200','dm','n','cw','ew','md','out5','out20','hi','lo','nh','nl','bo','bd','disp','qs','dm5','dz','ab','tvx','ac','se'])out[X.name][k]=a(X[k]);for(const h of E.HZ){out[X.name]['ex'+h]=a(X.ex[h]);out[X.name]['pc'+h]=a(X.pc[h])}}
+fs.writeFileSync(process.argv[3],JSON.stringify({secs:out,lead:Object.fromEntries(Object.entries(L).map(([k,v])=>[k,v.map(X=>X.name)])),rec,base:rec&&E.baseline(secs,bench,N),ms:{stocks:t1-t0,sectors:t2-t1,rank:t3-t2,lead:t4-t3,record:Date.now()-t4}}));
