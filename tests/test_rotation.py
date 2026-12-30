@@ -90,3 +90,16 @@ def test_market_value_file_period():
 
 def test_missing_data_leaves_a_clear_message():
     assert "could not be prepared" in sectors_tab.tab({}, lambda v: "") and sectors_tab.today({}) == "" and sectors_tab.data_script({}) == ""
+
+
+@needs_node
+def test_pair_gap_closes_only_when_the_ratio_returns():
+    """One gap that snaps back, one step that never does (its Z-score still falls as the average catches up), and the same answers with the legs swapped or the future cut off."""
+    code = """const E=require(process.argv[1]),N=400,mk=f=>{const c=Array.from({length:N},(_,t)=>f(t));return {c,ret:c.map((v,i)=>i?v/c[i-1]-1:NaN)}},w=t=>1+.01*Math.sin(t*1.7);
+    const back=mk(t=>100*w(t)*(t>=200&&t<210?.8:1)),step=mk(t=>100*w(t)*(t>=200?.8:1)),flat=mk(t=>100+t%2*.1),g=(a,b,T)=>{const G=E.gaps(E.pair(a,b,N),T);return {n:G.n,closed:G.closed,state:G.state,days:G.past.map(x=>x.days),s:G.now&&G.now.s}};
+    console.log(JSON.stringify({back:g(back,flat,399),swap:g(flat,back,399),open:g(back,flat,205),step:g(step,flat,399),stepEarly:g(step,flat,202),caught:g(step,flat,250),before:g(step,flat,199)}))"""
+    # session 210 is back at 100 but on the low side of the ripple, just under the old average; 211 is the first above it
+    r = json.loads(subprocess.run(["node", "-e", code, os.path.join(os.path.dirname(HERE), "assets", "sector_engine.js")], check=True, capture_output=True, text=True).stdout)
+    assert (r["back"]["n"], r["back"]["closed"], r["back"]["days"][0]) == (1, 1, 11) and r["swap"] == r["back"]
+    assert r["open"]["n"] == 0 and r["open"]["s"] == -1 and r["before"]["state"] == "none"
+    assert (r["step"]["n"], r["step"]["closed"]) == (1, 0) and r["stepEarly"]["state"] == "diverging" and r["caught"]["state"] == "caught"

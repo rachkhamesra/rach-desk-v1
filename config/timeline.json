@@ -1,5 +1,5 @@
 {
- "covered_pr": 144,
+ "covered_pr": 145,
  "phases": [
   {
    "key": "foundation",
@@ -1370,6 +1370,18 @@
    "title": "The sector map moves off Today",
    "what": "Today now lists the emerging, established, fading and weak sectors instead of the map. The heatmap lives in the Sectors tab, with ten things to colour by and five to size by.",
    "insight": "The map showed only returns, so it could not say whether a move was broad or how long it had lasted."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    145
+   ],
+   "kind": "added",
+   "tab": "Sectors",
+   "title": "Is a pair's gap closing?",
+   "what": "Pairs now shows whether a stretched gap is diverging, turning or reverting, how much has closed, and what every past gap did. A gap counts as closed only when the price ratio gets back to its old level.",
+   "insight": "Same-sector pairs closed 52% of 20,677 gaps, against 51% for random prices, and a pair's early record said nothing about its later one. The page says the status is a description, not a forecast."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
