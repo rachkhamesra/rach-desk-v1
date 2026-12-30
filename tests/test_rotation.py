@@ -103,3 +103,11 @@ def test_pair_gap_closes_only_when_the_ratio_returns():
     assert (r["back"]["n"], r["back"]["closed"], r["back"]["days"][0]) == (1, 1, 11) and r["swap"] == r["back"]
     assert r["open"]["n"] == 0 and r["open"]["s"] == -1 and r["before"]["state"] == "none"
     assert (r["step"]["n"], r["step"]["closed"]) == (1, 0) and r["stepEarly"]["state"] == "diverging" and r["caught"]["state"] == "caught"
+
+
+def test_results_dates_become_sessions(tmp_path, monkeypatch):
+    """A weekend meeting counts as the next session, a moved meeting only on its new date, and one still to come not at all."""
+    f = tmp_path / "seed.csv"; f.write_text("symbol,meeting_date,announced_at\nAAA,2026-01-10,2026-01-01\nOLD,2026-01-13,2026-01-02\nZZZ,2026-01-13,2026-01-02\n"); monkeypatch.setattr(rotation, "RESULTS", str(f))
+    ts = pd.Timestamp; cal = pd.DataFrame(dict(symbol=["BBB", "BBB", "AAA"], meeting_date=[ts("2026-01-14"), ts("2026-01-16"), ts("2026-04-20")], announced_at=[ts("2026-01-05"), ts("2026-01-09"), ts("2026-01-11")]))
+    d = pd.bdate_range("2026-01-01", "2026-01-30"); r = rotation.results_sessions(d, ["AAA", "BBB", "NEW"], cal, {"OLD": "NEW"})
+    assert {s: [str(d[i].date()) for i in v] for s, v in r.items()} == {"AAA": ["2026-01-12"], "BBB": ["2026-01-16"], "NEW": ["2026-01-13"]}

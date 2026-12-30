@@ -69,10 +69,10 @@ def main():
     print(f"market-cap universe: {len(market_cap_cr)} NSE companies loaded in ₹ crore")
     M = metrics.build(parsed, ov, memberships, cache_dir=a.root)
     M["market_cap_cr"] = market_cap_cr; M["market_cap_url"] = universes.MCAP_URL; M["aliases"] = parsed.aliases
+    calendar, actual = results.load(a.root, end); M["results_calendar"] = calendar
     try:                                                     # the SECTORS tab; a failure here never stops the build
         M["sector_data"] = rotation.page_data(M, rotation.load_indices(a.root, M["dates"])); M["sector_summary"] = rotation.summary(M)
     except Exception as e: M["sector_data"] = M["sector_summary"] = None; print(f"sector rotation skipped: {type(e).__name__}: {e}")
-    calendar, actual = results.load(a.root, end)
     M["results"] = results.build_signals(M, calendar, actual)
     M["calls"] = calls.load(a.root, end, memberships.get("fo", []))
     M["fundq"] = fundamentals.load()                       # eight quarters of revenue, EBITDA, PAT and EPS for the F&O stocks (StockScans, pulled by hand)
