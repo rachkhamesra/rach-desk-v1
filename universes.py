@@ -10,6 +10,7 @@ INDEX_URLS = {
 }
 MCAP_PAGE = "https://www.nseindia.com/static/regulations/listing-compliance/nse-market-capitalisation-all-companies"
 MCAP_FALLBACK = "https://nsearchives.nseindia.com/web/mediaattachment/2026-01/Average_MCAP_July2025ToDecember2025_20260102201101.xlsx"
+MCAP_URL = None
 HEADERS = {"User-Agent": "Mozilla/5.0", "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"}
 
 
@@ -77,6 +78,7 @@ def load(root, log=print):
         url = _latest_mcap_url(s)
         r = s.get(url, headers=HEADERS, timeout=60); r.raise_for_status()
         raw["top1000"], raw["market_cap_cr"] = _top1000(r.content)
+        globals()["MCAP_URL"] = url                  # its name says which months the average covers (rotation.py)
         raw["nifty250"] = list(dict.fromkeys(raw["nifty100"] + raw["midcap150"]))
         os.makedirs(root, exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:

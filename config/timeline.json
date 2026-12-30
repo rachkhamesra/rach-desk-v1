@@ -1,5 +1,5 @@
 {
- "covered_pr": 143,
+ "covered_pr": 144,
  "phases": [
   {
    "key": "foundation",
@@ -1334,6 +1334,42 @@
    "title": "New today comes first",
    "what": "Technicals now opens on every pattern that broke or first appeared at the latest session, from all pattern types and both timeframes, each with its chart. Breaks of the five sessions before are listed underneath.",
    "insight": "This was a small filter inside each pattern and timeframe, so seeing everything new took six separate views."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    144
+   ],
+   "kind": "added",
+   "tab": "Sectors",
+   "title": "A tab for sector rotation",
+   "what": "The Sectors tab places each sector by relative strength and momentum on a chart that can be played back day by day, with a ranking table, heatmap, a page for each sector, a history grid and stock pairs. Universe, benchmark and weighting can be changed, and everything follows.",
+   "insight": "470 stocks have a sector and 48 sectors are large enough to rank. On 29 December pharma contract research ranked first, and private banks had moved from 30th to 10th in five sessions."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    144
+   ],
+   "kind": "added",
+   "tab": "Sectors",
+   "title": "Sector alerts, shown with their record",
+   "what": "Seven alerts flag early rotation, accumulation, broad breakouts, narrow leadership, exhaustion, distribution and reversals, each with the values behind it and when it began. The Alert record shows what followed every past case.",
+   "insight": "Most did little better than any sector on any day, which averaged +0.3 points against Nifty over 20 sessions. Broad-based breakout did best at +1.0 over 265 cases; early rotation managed +0.1 over 571."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    144
+   ],
+   "kind": "removed",
+   "tab": "Today",
+   "title": "The sector map moves off Today",
+   "what": "Today now lists the emerging, established, fading and weak sectors instead of the map. The heatmap lives in the Sectors tab, with ten things to colour by and five to size by.",
+   "insight": "The map showed only returns, so it could not say whether a move was broad or how long it had lasted."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
