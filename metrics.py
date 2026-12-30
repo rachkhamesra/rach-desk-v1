@@ -275,7 +275,7 @@ def build(parsed, overrides=None, memberships=None, cache_dir=None):
     O = (open_raw * F).where(~quiet, C); H = (high_raw * F).where(~quiet, C); L = (low_raw * F).where(~quiet, C); DQ = dq_raw / F; TQ = tq_raw / F      # flat candles on filled days
     allowed = set(syms)
     memberships = {k: [s for s in v if s in allowed] for k, v in memberships.items()}
-    M = dict(bse_share=bse_share, dates=dates, syms=syms, memberships=memberships, N=N, T=T, events=ev, O=O, C=C, H=H, L=L, DQ=DQ, TQ=TQ, oi=oi, doi=doi, nifty=nifty, close_raw=close_raw, dq_raw=dq_raw, tq_raw=tq_raw)
+    M = dict(bse_share=bse_share, dates=dates, syms=syms, memberships=memberships, N=N, T=T, events=ev, O=O, C=C, H=H, L=L, DQ=DQ, TQ=TQ, oi=oi, doi=doi, fut=W("fo", "fut"), nifty=nifty, close_raw=close_raw, dq_raw=dq_raw, tq_raw=tq_raw)
     M["unresolved"] = set()
 
     ret1 = C.pct_change(fill_method=None); sig_prev = ret1.rolling(60, min_periods=30).std().shift(1)

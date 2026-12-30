@@ -258,6 +258,14 @@ Each listed stock is a card whose chart is drawn in the browser (`accChart`) wit
 - **Top of a tab:** `<h2>`, then one `<div class="subl">` line, then one row of buttons.
 - **Labels:** one outline style for every tag; only `.newcash` (something new) is filled.
 
+## Exhaustion view (Technicals)
+Finds RSI divergence and the evidence around it. `exhaustion.py` adds what the page's daily history lacks (traded volume, futures premium, expiry sessions, the median open-interest change); `assets/exhaustion_engine.js` does every calculation in the browser; `assets/exhaustion_ui.js` draws it.
+- **No look-ahead:** the engine walks one bar at a time and stores the date of every change, so `asOf(setup, T)` gives what was visible at T. `tests/test_exhaustion.py` checks that cutting the history gives the same answer. Bearish is the bullish code on mirrored prices.
+- **History tests:** `thin()` drops repeats in the order they were seen. Judge a signal by "against the average stock". Taking confirmed signals first would be hindsight.
+- **Open interest** changes are measured against the median F&O stock, which removes the expiry cycle.
+- **Not collected:** MWPL and client concentration, rollover history, implied volatility and skew, fair-value basis. The page says so and gives them no points.
+- All thresholds and score weights are in `DEFAULTS` and are untested starting values.
+
 ## Sectors tab
 - **Where it is worked out:** in the browser. `assets/sector_engine.js` holds every calculation and draws nothing; `assets/sector_ui.js` draws; `assets/sector.css` styles; `sectors_tab.py` is the shell and Today's condensed version. The page already carries each stock's full history, so universe, benchmark, weighting and lookbacks can all change without a new build.
 - **`rotation.py`** supplies what the page lacks (sector of each stock, traded value, index levels, implied share counts) and works out the standard view a second time. Keep the two separate: `tests/test_rotation.py` checks that they agree, that cutting history short changes no earlier figure, and that market-cap weights never use a figure before it was published.

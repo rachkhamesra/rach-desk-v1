@@ -5,7 +5,7 @@ import technicals
 import intel
 import theme, keyboard
 import sectors as sectors_mod
-import sectors_tab
+import exhaustion, sectors_tab
 import readout as readout_mod
 import html, json, re
 import numpy as np, pandas as pd
@@ -2167,8 +2167,8 @@ def tab_patterns(M):
     live = P.get("daily") or P.get("weekly")
     meta = '<div class="subl">Breakouts, breakdowns and bases worth a look' + (f', as of {live["asof"]:%d %b %Y}' if live else "") + '</div>'
     n_new, new_html = new_today() if P else (0, gap)
-    return (head + meta + _subtabs([("new", f"NEW TODAY&nbsp;{n_new}" if n_new else "NEW TODAY"), ("shortlist", "SHORTLIST"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
-            + f'<div class="subview" data-sub="new">{new_html}</div><div class="subview" data-sub="shortlist" hidden>{tab_shortlist(M)}</div>'
+    return (head + meta + _subtabs([("new", f"NEW TODAY&nbsp;{n_new}" if n_new else "NEW TODAY"), ("shortlist", "SHORTLIST"), ("exhaustion", "EXHAUSTION"), ("patterns", "ALL PATTERNS"), ("bases", "BREAKOUT BASES"), ("shorts", "SHORT IDEAS")])
+            + f'<div class="subview" data-sub="new">{new_html}</div><div class="subview" data-sub="shortlist" hidden>{tab_shortlist(M)}</div><div class="subview" data-sub="exhaustion" hidden>{exhaustion.tab(M)}</div>'
               f'<div class="subview" data-sub="patterns" hidden>{gap}{_subtabs(subs)}{views}</div>'
               f'<div class="subview" data-sub="bases" hidden><div id="p-bases">{_embed(tab_breakout_bases(M))}</div></div>'
               f'<div class="subview" data-sub="shorts" hidden>{_embed(tab_shorts(M))}</div>')
@@ -2202,8 +2202,8 @@ def render(M, asof_text):
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
     foot = off_note + f'<footer>{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE and BSE delivery. Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
-    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
-            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
+    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS + exhaustion.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
+            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M) + exhaustion.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS + exhaustion.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
 
 
 HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
