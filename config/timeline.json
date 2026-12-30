@@ -1,5 +1,5 @@
 {
- "covered_pr": 147,
+ "covered_pr": 148,
  "phases": [
   {
    "key": "foundation",
@@ -1406,6 +1406,18 @@
    "title": "Exhaustion scanner",
    "what": "A new view finds stocks making new extremes while RSI disagrees, with charts, evidence from delivery, futures and relative strength, ten ready-made screens, replay of any past day and a history test.",
    "insight": "On F&O stocks since 2024, confirmed divergences did no better than the average stock: -0.1% over 10 sessions for 522 bullish cases and 0.0% for 707 bearish ones. It is a way to find charts to study, not a signal on its own."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    148
+   ],
+   "kind": "improved",
+   "tab": "Technicals",
+   "title": "A shorter exhaustion list",
+   "what": "Buttons on the main bar choose how far apart the two pivots are, with 5 to 15 days off. The list opens on fresh setups with an RSI gap of 10 or more; one button brings back everything.",
+   "insight": "On 29 December the F&O list went from 36 stocks to 13, and on a typical day in the past year from 40 to 9. Confirmed bullish pairs 5 to 15 days apart did 0.6% worse than the average stock over 10 sessions (207 cases); 16 to 40 days did 0.3% better (339) and 41 to 90 days 0.4% better (258). Small gaps, so not proof."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
