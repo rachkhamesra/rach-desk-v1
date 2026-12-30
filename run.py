@@ -3,7 +3,7 @@
 import argparse, json, os, sys, time
 import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import evidence, fundamentals, intel, readout, rotation, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, water, airlines, backtest
+import evidence, exhaustion, fundamentals, intel, readout, rotation, technicals, ranges, nse_tracker, sectors, timeline, nse, metrics, corp_feed, shorts, patterns, pattern_replay, webpage, results, universes, calls, exchange_tracker, mcx_tracker, heat, power, water, airlines, backtest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKER = "published.json"
@@ -73,6 +73,8 @@ def main():
     try:                                                     # the SECTORS tab; a failure here never stops the build
         M["sector_data"] = rotation.page_data(M, rotation.load_indices(a.root, M["dates"])); M["sector_summary"] = rotation.summary(M)
     except Exception as e: M["sector_data"] = M["sector_summary"] = None; print(f"sector rotation skipped: {type(e).__name__}: {e}")
+    try: M["exhaustion"] = exhaustion.payload(M)             # the Exhaustion view under Technicals; a failure here never stops the build
+    except Exception as e: M["exhaustion"] = None; print(f"exhaustion scanner skipped: {type(e).__name__}: {e}")
     M["results"] = results.build_signals(M, calendar, actual)
     M["calls"] = calls.load(a.root, end, memberships.get("fo", []))
     M["fundq"] = fundamentals.load()                       # eight quarters of revenue, EBITDA, PAT and EPS for the F&O stocks (StockScans, pulled by hand)

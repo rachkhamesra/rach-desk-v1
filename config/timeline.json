@@ -1,5 +1,5 @@
 {
- "covered_pr": 146,
+ "covered_pr": 147,
  "phases": [
   {
    "key": "foundation",
@@ -1394,6 +1394,18 @@
    "title": "A warning when results caused the gap",
    "what": "Pairs warns when either stock reported results in the 5 sessions before the pair's gap opened.",
    "insight": "Of 11 conditions tested on past gaps, this was the clearest reason for caution: 44% of 4,515 gaps after results closed within 60 sessions, against 52% of the rest. None of the conditions gave a dependable profit after costs."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    147
+   ],
+   "kind": "added",
+   "tab": "Technicals",
+   "title": "Exhaustion scanner",
+   "what": "A new view finds stocks making new extremes while RSI disagrees, with charts, evidence from delivery, futures and relative strength, ten ready-made screens, replay of any past day and a history test.",
+   "insight": "On F&O stocks since 2024, confirmed divergences did no better than the average stock: -0.1% over 10 sessions for 522 bullish cases and 0.0% for 707 bearish ones. It is a way to find charts to study, not a signal on its own."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
