@@ -1,0 +1,479 @@
+{
+ "date": "2026-12-30",
+ "covers": "30 Dec",
+ "headline": "RBI warns on gold loans as the Nifty falls to a near two-month low",
+ "story": [
+  "The RBI's half-yearly stability report flags rising stress in gold loans. After gold's fall, loans at non-bank lenders averaged 85.4% of the gold's value in November, against 74.3% at banks. Loans above ₹5 lakh are now 38.8% of the total and cause 28.2% of the delinquencies. The RBI sees no systemic concern, and says banks as a whole are strong.",
+  "Electronics makers had another bad day. Dixon ended its display venture with China's HKC because approvals would not arrive in time; it will fund and own the project itself, and says its guidance is unchanged. The stock closed 5.9% lower and Kaynes 9.9%. In banking, Japan's SMBC agreed to put up to ₹53,180 crore into Yes Bank and take control with about 62%.",
+  "The Nifty lost 0.8% to 25,079, giving up early gains even though oil fell. Smaller stocks were hit harder: 291 fell 4% or more and only 29 rose as much. Just 21.1% trade above their 20-day average, and 348 are near a one-year low. Patanjali Foods closed down 23% before a 4 January board meeting on its paused buyback."
+ ],
+ "threads": [
+  {
+   "key": "gold-loans",
+   "title": "Gold loans under falling gold",
+   "stance": "against",
+   "today": "The RBI says delinquencies are rising and some non-bank lenders gave fresh loans to borrowers already in default, or top-ups without more gold. Average loan-to-value is 85.4% at non-banks and 74.3% at banks. City Union Bank again reports no auctions caused by price, but says a further 10–12% fall in gold could lead to breaches. Muthoot closed 2.8% lower.",
+   "before": "City Union Bank saw no stress in its gold book, with loan-to-value at 74%.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Gold-loan lenders",
+    "Private banks"
+   ],
+   "src": [
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/industry/banking/finance/banking/rbi-flags-risky-gold-lending-by-nbfcs-as-defaults-rise-and-gold-prices-correct/articleshow/137170808.cms"
+    ],
+    [
+     "Business Standard",
+     "https://www.business-standard.com/finance/news/gold-loan-stress-builds-at-nbfcs-as-larger-loans-raise-risks-rbi-126123001075_1.html"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/business/finance/rbi-flags-emerging-stress-in-nbfc-gold-loan-portfolios-as-delinquencies-rise-and-gold-prices-correct-20062999.htm"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=wSyV8A0eg3g&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "builds",
+   "today": "China-side approvals also ended Dixon's display venture with HKC. Dixon says phone-display equipment is due in mid to late January; brokerages flag possible delays. The government says memory-chip prices have risen two to three times. Kaynes fell 9.9%, while Cyient DLM recovered 3.2%. Oil gave some relief, with Brent near $88.",
+   "before": "China was holding back machinery and engineers, and Brent was above $91.",
+   "before_date": "2026-12-29",
+   "industries": [
+    "Electronics manufacturing",
+    "Oil importers"
+   ],
+   "src": [
+    [
+     "Business Standard",
+     "https://www.business-standard.com/markets/news/dixon-technologies-faces-execution-concerns-after-hkc-joint-venture-exit-126123001100_1.html"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=idjgO4MmAUM&t=0"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=gmjs-q_Ccws&t=0"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/technology/average-selling-price-of-smartphones-up-at-rs-34-500-in-2026-from-rs-14-500-in-2021-govt-11798633113734.html"
+    ],
+    [
+     "Business Today",
+     "https://www.businesstoday.in/markets/stocks/story/bt-closing-bell-sensex-nifty-extend-losses-key-things-to-know-before-2026s-last-trading-session-576471-2026-12-30"
+    ]
+   ]
+  },
+  {
+   "key": "foreign-lenders",
+   "title": "Foreign money into Indian lenders",
+   "stance": "new",
+   "today": "SMBC will put up to ₹53,180 crore into Yes Bank at ₹22.10 a share, lifting its stake from 24.9% to about 62%, and make an open offer at the same price. Approvals are still needed. Former SBI chairman Dinesh Khara says capital adequacy could reach almost 27%. Financial Express says Japanese firms are also looking at payments companies.",
+   "industries": [
+    "Private banks",
+    "Non-bank lenders"
+   ],
+   "src": [
+    [
+     "Business Standard",
+     "https://www.business-standard.com/companies/news/smbc-yes-bank-acquisition-62-per-cent-stake-7-5-billion-deal-largest-fdi-financial-services-126123000690_1.html"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/market/yes-bank-share-price-board-approves-53180-crore-smbc-capital-infusion-open-offer-rate-promoter-stake-target-structure-20062888.htm"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/market/stock-market-news/yes-bank-smbc-deal-gets-board-nod-japanese-lender-to-acquire-majority-stake-infuse-up-to-rs-53-180-cr-stock-up-24-11798624972914.html"
+    ],
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/news/japanese-wave-sweeps-indian-financial-services/4422561/"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=TJA6ZW0nRHw&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "builds",
+   "today": "Jio Payments Bank confirmed an incident found on 19 December at a vendor's system; Jio Financial says it is not material, and closed 2.1% lower. In an RBI survey nearly a third of lenders report a moderate or significant rise in cyber risk. Quick Heal sees more customer trials but cannot yet say how many will turn into orders.",
+   "before": "Bandhan Bank, CreditAccess Grameen and Info Edge had joined the list.",
+   "before_date": "2026-12-29",
+   "industries": [
+    "Private banks",
+    "Payments banks",
+    "Cybersecurity firms"
+   ],
+   "src": [
+    [
+     "Business Standard",
+     "https://www.business-standard.com/companies/news/jio-financial-services-jio-payments-bank-cybersecurity-incident-third-party-vendor-system-126123000373_1.html"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/banks/ai-enabled-cyber-threats-top-concern-for-banks-nbfcs-preparedness-remains-uneven-rbi-14113960.html"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=UGeRymjQnFE&t=8"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "builds",
+   "today": "About 91% of Maharashtra's talukas are now declared drought-hit and its winter sowing is down 48%. The Centre approved ₹10,339 crore for Maharashtra and Karnataka. The RBI says microfinance delinquencies eased overall but rose among borrowers owing ₹1.5 lakh or more. Northern Arc repeats that rural collections are 99.7%.",
+   "before": "All of Tamil Nadu was drought-hit, while lenders called the stress manageable.",
+   "before_date": "2026-12-29",
+   "industries": [
+    "Microfinance lenders",
+    "Sugar and ethanol"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/india/maharashtra-government-declares-drought-in-9-more-talukas-91-of-talukas-in-state-now-drought-hit-20062590.htm"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/economy/centre-approves-rs-10-339-crore-drought-assistance-for-maharashtra-karnataka-14114030.html"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/banks/microfinance-borrower-base-shrinks-by-52-lakh-as-lenders-remain-cautious-rbi-14113989.html"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=GbuQWr23foE&t=1"
+    ]
+   ]
+  },
+  {
+   "key": "deposits",
+   "title": "Deposits and tight liquidity",
+   "stance": "against",
+   "today": "The 10-year government bond yield fell 3 basis points to 7.27%, a one-week low, as oil and US yields eased. The pressure on banks has not gone: an RBI stress test finds two banks could miss the minimum liquidity ratio in a severe case.",
+   "before": "The 10-year yield had risen to 7.30%, its highest since 4 December.",
+   "before_date": "2026-12-29",
+   "industries": [
+    "Private banks",
+    "PSU banks"
+   ],
+   "src": [
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/markets/bonds/indias-10-year-bond-posts-best-day-in-a-week-as-oil-retreats/articleshow/137170774.cms"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/banks/rbi-liquidity-stress-test-flags-two-banks-that-may-breach-minimum-lcr-under-severe-scenario-14113954.html"
+    ]
+   ]
+  },
+  {
+   "key": "data-centres",
+   "title": "Data-centre build-out",
+   "stance": "builds",
+   "today": "Tata Power says it is pursuing 3.8 GW of data-centre work with 20 operators: about 2,150 MW of green power, 1,236 MW linked to transmission and 430 MW of load on its own network. These are opportunities, not orders. ICRA sees Hyderabad's share of capacity rising from 4% to 24% by March 2029.",
+   "before": "ICRA expected India's capacity to double by March 2029.",
+   "before_date": "2026-12-29",
+   "industries": [
+    "Data centres",
+    "Power utilities"
+   ],
+   "src": [
+    [
+     "Business Standard",
+     "https://www.business-standard.com/companies/news/tata-power-eyes-3800-mw-data-centre-tenders-renewable-energy-transmission-infrastructure-126123000707_1.html"
+    ],
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/news/mumbai-to-stay-indias-top-data-centre-hub-this-city-to-gain-most/4421816/"
+    ]
+   ]
+  },
+  {
+   "key": "tata-control",
+   "title": "Tata Trusts dispute",
+   "stance": "against",
+   "today": "The regulator will let the Sir Ratan Tata Trust appoint three trustees by 15 January, BusinessLine reports, which could clear the way for Tata Sons' shareholder vote. It also asked the larger Sir Dorabji Tata Trust for full records of the meeting that appointed Neville Tata, due by 18 January.",
+   "before": "The dispute was holding up Tata Sons' annual meeting, leadership and possible listing.",
+   "before_date": "2026-12-28",
+   "industries": [
+    "Tata group companies"
+   ],
+   "src": [
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/markets/india-opens-path-to-tata-listing-vote-by-easing-curbs-on-trusts/article71871929.ece"
+    ],
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/news/company/corporate-trends/charity-commissioner-seeks-full-records-of-sdtt-meeting-in-neville-tata-appointment-dispute/articleshow/137168691.cms"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Gold-loan lenders",
+   "effect": "hurt",
+   "why": "The RBI names rising delinquencies, thin collateral cover and loose lending at non-banks.",
+   "stocks": [
+    "MUTHOOTFIN",
+    "MANAPPURAM",
+    "IIFL"
+   ]
+  },
+  {
+   "name": "Electronics manufacturing",
+   "effect": "hurt",
+   "why": "A Chinese partner drops out, memory prices are up and phone makers are cautious on 2027.",
+   "stocks": [
+    "DIXON",
+    "KAYNES"
+   ]
+  },
+  {
+   "name": "Metals",
+   "effect": "hurt",
+   "why": "The day's weakest NSE sector index, down 2.2%.",
+   "stocks": [
+    "NMDC"
+   ]
+  },
+  {
+   "name": "Private banks",
+   "effect": "mixed",
+   "why": "Yes Bank gets a strong owner; security costs and tight funding remain.",
+   "stocks": [
+    "YESBANK",
+    "CUB"
+   ]
+  },
+  {
+   "name": "Electric buses",
+   "effect": "helped",
+   "why": "Olectra says 3,700 of the 5,100 state buses registered in H1 were electric. Its shares still fell 3.7%.",
+   "stocks": [
+    "OLECTRA"
+   ]
+  },
+  {
+   "name": "Microfinance lenders",
+   "effect": "mixed",
+   "why": "Overall delinquencies eased, but the drought is spreading and larger borrowers are slipping.",
+   "stocks": [
+    "NORTHARC",
+    "CREDITACC"
+   ]
+  },
+  {
+   "name": "Power utilities",
+   "effect": "helped",
+   "why": "Data centres are asking for power and grid links; JSW Energy signed a ₹19,200 crore plant venture with Karnataka.",
+   "stocks": [
+    "TATAPOWER",
+    "JSWENERGY"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "DIXON",
+   "company": "Dixon Technologies",
+   "said": "Will own 100% of the display unit and fund it alone; phone-display capacity of almost 12 million units to be installed by end-February, output from April.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=nBSvYHG_3mk&t=0"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=gmjs-q_Ccws&t=0"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=idjgO4MmAUM&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "OLECTRA",
+   "company": "Olectra Greentech",
+   "said": "Expects margins of 16–18% on a new bus platform due in March, from about 14%; plans to deliver a 700-bus Bengaluru order within 12 months.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=XRkxY_lTPEw&t=0"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=rmlJNWzxPdk&t=0"
+    ],
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=W-vGpZ_xSX4&t=0"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=-xq9SgSJjNk&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "CUB",
+   "company": "City Union Bank",
+   "said": "Had a cyber incident of its own, caught through transaction checks, with no big loss; extra security should cost 10–20 basis points.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=wSyV8A0eg3g&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "QUICKHEAL",
+   "company": "Quick Heal Technologies",
+   "said": "Wants business customers at 80% of revenue in three years, from 54%, and overseas sales at about 40%, from about 20%.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=UGeRymjQnFE&t=8"
+    ]
+   ]
+  },
+  {
+   "sym": "NORTHARC",
+   "company": "Northern Arc Capital",
+   "said": "Repeats yesterday's figures; new detail is a return on assets of 3.3–3.4% next year and rural loans at about 7% of the book.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=GbuQWr23foE&t=1"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=fGS95vgWPrk&t=1"
+    ]
+   ]
+  },
+  {
+   "sym": "MINDACORP",
+   "company": "Minda Corporation",
+   "said": "A Chinese technology tie-up carries no upfront fee or equity; two carmakers have asked for quotes. Sees no slowdown in orders.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=27Sp4zmRiKI&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "SUPREET",
+   "company": "Supreet Chemicals",
+   "said": "Nearly doubling capacity to almost 13,000 tonnes with IPO money, and repaying about ₹65 crore of debt.",
+   "src": [
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=xnhafa3xo1A&t=1"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=F4frsJVSrXQ&t=0"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=idjgO4MmAUM&t=2148"
+    ]
+   ]
+  },
+  {
+   "sym": "INDOMIM",
+   "company": "Indo-MIM",
+   "said": "Expects to nearly reach its ₹5,000 crore revenue target this year, with profit slightly above ₹850 crore.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=gTFqpb5gJVE&t=6"
+    ]
+   ]
+  },
+  {
+   "sym": "SAKAR",
+   "company": "Sakar Healthcare",
+   "said": "Targets growth above 40%; cancer-drug revenue of ₹200 crore in FY27 and ₹300 crore in FY28 is on track.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=y9RXtV0ISeM&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "SANGAMIND",
+   "company": "Sangam (India)",
+   "said": "Aims for exports at about 40% of revenue next year, from 29% in Q2; passes on higher input costs with a two to three month lag.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=WYW0EQzBcVE&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "TECHNOCRAF",
+   "company": "Technocraft Ventures",
+   "said": "Order book ₹1,393 crore; expects 20–25% growth in the second half. States pay in 120–150 days and make up almost all revenue.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=-FdavLHrd-c&t=8"
+    ]
+   ]
+  },
+  {
+   "sym": "IKS",
+   "company": "Inventurus Knowledge Solutions",
+   "said": "Says US clinics that outsource paperwork to it save 7–8% from day one; keeps margins while passing on some technology gains.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=pszWaavW2js&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "SHIPROCKET",
+   "company": "Shiprocket",
+   "said": "Says its exposure to attacks has grown over the last 6–12 months, as AI lets anyone probe a website for $10–20.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=1vBY-My7bTs&t=0"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  "State Bank of India: StockScans lists two interviews under SBI, but the speakers, Dinesh Khara and Rajnish Kumar, are former chairmen giving their own views. They are not counted as the company speaking.",
+  "Yes Bank: CNBC-TV18's ₹70,000 crore adds ₹53,180 crore of new money to about ₹16,750 crore of shares issued for SMBC's Indian branches. The new-money figure is used, and it is a maximum.",
+  "City Union Bank: it dates its cyber incident to \"last month, around the 14th or 15th\". No news report confirms the date, so it is left out.",
+  "Minda Corporation: the video title and the summary give different names for the Chinese partner, and no news report was found, so it is not named.",
+  "Supreet Chemicals: one summary says margins grew 50% a year. The other two show that was EBITDA, so the claim is left out.",
+  "Patanjali Foods: no confirmed cause for the fall. Reports cite the paused buyback, and an adviser quoted by Mint mentions a food-safety ban at its Agra depot."
+ ]
+}
