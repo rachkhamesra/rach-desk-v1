@@ -1,5 +1,5 @@
 {
- "covered_pr": 145,
+ "covered_pr": 146,
  "phases": [
   {
    "key": "foundation",
@@ -1382,6 +1382,18 @@
    "title": "Is a pair's gap closing?",
    "what": "Pairs now shows whether a stretched gap is diverging, turning or reverting, how much has closed, and what every past gap did. A gap counts as closed only when the price ratio gets back to its old level.",
    "insight": "Same-sector pairs closed 52% of 20,677 gaps, against 51% for random prices, and a pair's early record said nothing about its later one. The page says the status is a description, not a forecast."
+  },
+  {
+   "date": "2026-12-30",
+   "phase": "efficiency",
+   "prs": [
+    146
+   ],
+   "kind": "added",
+   "tab": "Sectors",
+   "title": "A warning when results caused the gap",
+   "what": "Pairs warns when either stock reported results in the 5 sessions before the pair's gap opened.",
+   "insight": "Of 11 conditions tested on past gaps, this was the clearest reason for caution: 44% of 4,515 gaps after results closed within 60 sessions, against 52% of the rest. None of the conditions gave a dependable profit after costs."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

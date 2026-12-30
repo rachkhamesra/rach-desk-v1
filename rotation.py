@@ -11,10 +11,11 @@ session's price. Shares issued between two figures are missed until the next one
 """
 import csv, io, os, re
 import numpy as np, pandas as pd, requests
-import sectors
+import results, sectors
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAPS = os.path.join(HERE, "config", "market_caps.csv")
+RESULTS = os.path.join(HERE, "config", "results_dates_seed.csv")
 SEED = os.path.join(HERE, "config", "index_closes_seed.csv")
 INDICES = ["Nifty 50", "Nifty 100", "Nifty 500", "Nifty Midcap 150", "Nifty Smallcap 250"]
 URL = "https://nsearchives.nseindia.com/content/indices/ind_close_all_{:%d%m%Y}.csv"
@@ -78,6 +79,15 @@ def _sig(v, n=4):
     return None if v is None or not np.isfinite(v) else float(f"{v:.{n}g}")
 
 
+def results_sessions(dates, syms, cal=None, aliases=None):
+    """{symbol: sessions on which results were due}, from the seed and the build's own calendar. A day without trading counts as the next session; meetings still to come are left out."""
+    cols = ["symbol", "meeting_date", "announced_at"]; d = pd.read_csv(RESULTS, parse_dates=cols[1:])
+    if cal is not None and len(cal): d = pd.concat([d, cal[cols].astype({c: "datetime64[ns]" for c in cols[1:]})], ignore_index=True)
+    if aliases: d["symbol"] = d["symbol"].replace(aliases)
+    dates = pd.DatetimeIndex(dates); d = results.latest_meetings(d[d["symbol"].isin(set(syms))]); d = d[(d["meeting_date"] >= dates[0]) & (d["meeting_date"] <= dates[-1])]
+    return {s: sorted({int(dates.searchsorted(x)) for x in g["meeting_date"]}) for s, g in d.groupby("symbol")}
+
+
 def page_data(M, idx):
     """What the page's engine needs besides the per-stock arrays it already has."""
     C, groups = M["C"], {s: g for s, g in sectors.load().items() if s in M["C"].columns}
@@ -86,7 +96,7 @@ def page_data(M, idx):
         val = (M["TQ"] * C / 1e7)
         tv = {s: "[" + ",".join("null" if not np.isfinite(x) else f"{x:.3g}" if x < 1000 else str(int(round(x))) for x in val[s].to_numpy(float)) + "]" for s in groups if s in val}
     idx = idx.copy(); idx["Nifty 50"] = idx["Nifty 50"].fillna(pd.Series(np.asarray(M["nifty"], float), index=idx.index))
-    return dict(groups=groups, eff=eff, sh={s: [_sig(x, 6) for x in sh.loc[s]] for s in C.columns if sh.loc[s].notna().any()}, tv=tv,
+    return dict(groups=groups, eff=eff, res=results_sessions(C.index, groups, M.get("results_calendar"), M.get("aliases")), sh={s: [_sig(x, 6) for x in sh.loc[s]] for s in C.columns if sh.loc[s].notna().any()}, tv=tv,
                 idx={n: [None if pd.isna(x) else round(float(x), 2) for x in idx[n]] for n in INDICES}, basis=[f"{e:%d %b %Y}" for e in sorted(caps["effective"].unique())])
 
 
