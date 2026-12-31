@@ -1,5 +1,5 @@
 {
- "covered_pr": 148,
+ "covered_pr": 150,
  "phases": [
   {
    "key": "foundation",
@@ -1418,6 +1418,18 @@
    "title": "A shorter exhaustion list",
    "what": "Buttons on the main bar choose how far apart the two pivots are, with 5 to 15 days off. The list opens on fresh setups with an RSI gap of 10 or more; one button brings back everything.",
    "insight": "On 29 December the F&O list went from 36 stocks to 13, and on a typical day in the past year from 40 to 9. Confirmed bullish pairs 5 to 15 days apart did 0.6% worse than the average stock over 10 sessions (207 cases); 16 to 40 days did 0.3% better (339) and 41 to 90 days 0.4% better (258). Small gaps, so not proof."
+  },
+  {
+   "date": "2026-12-31",
+   "phase": "efficiency",
+   "prs": [
+    150
+   ],
+   "kind": "fixed",
+   "tab": "Stocks",
+   "title": "A real crash is no longer mistaken for a split",
+   "what": "Patanjali Foods' 23% fall on 30 December had been adjusted away as if it were a bonus issue, because its futures lot size changed the same day. The fall now shows, and the detector checks the opening price first.",
+   "insight": "In 175 genuine splits, bonuses and demergers since 2024, at least 69% of the move was already in the opening price. For Patanjali it was 3%."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

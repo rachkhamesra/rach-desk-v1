@@ -26,7 +26,7 @@ def load(root="data"):
     dq = W("deliv", "dq") + W("bse", "dq").fillna(0); tq = W("deliv", "tq") + W("bse", "vol").fillna(0); oi = W("fo", "oi")
     here = os.path.dirname(os.path.abspath(__file__)); ov = pd.read_csv(os.path.join(here, "corp_actions.csv")); ov = ov.assign(symbol=ov["symbol"].replace(parsed.aliases))
     feed = corp_feed.load(root, dates[0], dates[-1]); feed = feed.assign(symbol=feed["symbol"].replace(parsed.aliases)) if len(feed) else feed
-    ev = corp.find_events(raw["close"].ffill(limit=5), W("cm", "isin"), W("fo", "lot"), W("deliv", "turn_cr"), pd.concat([feed, ov], ignore_index=True))
+    ev = corp.find_events(raw["close"].ffill(limit=5), W("cm", "isin"), W("fo", "lot"), W("deliv", "turn_cr"), pd.concat([feed, ov], ignore_index=True), raw["open"])
     F = corp.factors(pd.DatetimeIndex(dates), syms, ev)
     import metrics
     C, quiet = metrics.carry_last_trade(raw["close"] * F)
