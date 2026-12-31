@@ -4,6 +4,10 @@ A one-day jump is treated as a corporate action (history adjusted) when
   1. it is confirmed by an exchange signal: the ISIN changed, or the futures lot size moved the opposite way; or
   2. it has no such signal (the stock was not in F&O then) but rupee turnover stayed normal. A split changes the share count, not the
      rupees traded, whereas a crash or a news-driven gap comes with a turnover spike (3x the prior 20-day average or more).
+Two things overrule that evidence:
+  - the opening price. A split, bonus or demerger is already in the open; a sell-off opens near the last close and falls from there. If less than half of the
+    move was in the open, it is a real move whatever the signals say (Patanjali Foods, 30 Dec 2026: closed at 0.77 of the last close but opened at 0.99).
+  - a routine lot revision. When the exchange resets many lot sizes on one day, a lot change says nothing about a single stock, so it is ignored.
 Anything else is a real move and is left alone. Ratios are snapped to standard split/bonus values when within 2%, else the observed ratio is used (demergers).
 corp_actions.csv can still force a decision (symbol,date,action(accept|reject|adjust),ratio,note); nothing needs to be maintained by hand.
 """
@@ -11,6 +15,8 @@ import numpy as np, pandas as pd
 
 STD = sorted({1/2, 1/3, 1/4, 1/5, 1/6, 1/7, 1/8, 1/9, 1/10, 1/12, 1/15, 1/20, 1/25, 1/50, 2/3, 3/4, 4/5, 5/6, 3/5, 2/5, 3/8, 4/7})
 STD_UP = [1 / x for x in STD]
+OPEN_SHARE = 0.5       # least part of the move that must be in the opening price; in 175 real events since 2024 the lowest was 0.69
+ROUTINE_LOTS = 5       # this many lot changes on one day is a routine revision
 
 
 def snap(r):
@@ -20,12 +26,15 @@ def snap(r):
     return c if abs(np.log(r / c)) < tol else None
 
 
-def find_events(close, isin, lot, turn=None, overrides=None):
+def find_events(close, isin, lot, turn=None, overrides=None, opens=None):
     dates = close.index; syms = list(close.columns)
     R = (close / close.shift(1)).values
     I = isin.values; ISINCHG = np.zeros(R.shape, bool)
     ISINCHG[1:] = (I[1:] != I[:-1]) & pd.notna(I[1:]) & pd.notna(I[:-1])
     L = lot.values.astype(float); LR = np.full(R.shape, np.nan); LR[1:] = L[1:] / L[:-1]
+    LR[(np.nan_to_num(LR, nan=1.0) != 1.0).sum(axis=1) >= ROUTINE_LOTS] = np.nan
+    with np.errstate(divide="ignore", invalid="ignore"):               # an unchanged price has no move to share out
+        OPEN = (np.log((opens.reindex(index=dates, columns=syms) / close.shift(1)).values.astype(float)) / np.log(R)) if opens is not None else np.full(R.shape, np.nan)
     big = (R < 0.78) | (R > 1.25); mid = (R < 0.85) | (R > 1.18)
     cand = big | ISINCHG | (mid & (np.nan_to_num(LR, nan=1.0) != 1.0))
     out = []
@@ -44,7 +53,8 @@ def find_events(close, isin, lot, turn=None, overrides=None):
         if (big[t, j] or (mid[t, j] and (isin_near or lot_ok))) and not np.isnan(r):
             sig = " and ".join(x for x, ok in (("ISIN change", isin_near), ("lot-size change", lot_ok)) if ok)
             tight = f is not None and abs(np.log(r / f)) < 0.02
-            if isin_near or lot_ok:
+            if OPEN[t, j] < OPEN_SHARE: dec, fac, why = "left", 1.0, f"price ratio {r:.3f} but only {max(OPEN[t, j], 0):.0%} of the move was in the opening price: a real move, not adjusted"
+            elif isin_near or lot_ok:
                 dec, fac = "auto", (f if f else r)
                 why = f"price ratio {r:.3f} confirmed by {sig}" + ("" if f else " (off-standard ratio, factor taken from the price)")
             elif quiet:

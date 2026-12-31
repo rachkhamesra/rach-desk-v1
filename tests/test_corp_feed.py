@@ -83,3 +83,26 @@ def test_a_split_and_a_bonus_on_the_same_ex_date_multiply():
     df = corp_feed.rows([dict(symbol="AHCL", exDate="24-Apr-2026", subject="Face Value Split (Sub-Division) - From Rs 10/- Per Share To Rs 2/- Per Share"),
                          dict(symbol="AHCL", exDate="24-Apr-2026", subject="Bonus 1:1")])
     assert len(df) == 1 and abs(df.iloc[0]["ratio"] - 0.1) < 1e-9 and "Bonus 1:1" in df.iloc[0]["note"] and "Split" in df.iloc[0]["note"]
+
+
+def crash(open_ratio, lots_changed=1, ratio=0.769, spike=False):
+    """One stock closing at `ratio` of its last close, opening at `open_ratio`, with its futures lot raised to match and `lots_changed` lots changing in all."""
+    dates = pd.bdate_range("2026-11-02", periods=40); names = ["CRASH"] + [f"S{i}" for i in range(9)]
+    close = pd.DataFrame(300.0, index=dates, columns=names); close.iloc[30:, 0] = 300 * ratio; opens = close.copy(); opens.iloc[30, 0] = 300 * open_ratio
+    isin = pd.DataFrame("X", index=dates, columns=names); lot = pd.DataFrame(1000.0, index=dates, columns=names); lot.iloc[30:, :lots_changed] = 1350.0
+    turn = pd.DataFrame(40.0, index=dates, columns=names); turn.iloc[30, 0] = 200.0 if spike else 40.0
+    ev = corp.find_events(close, isin, lot, turn, None, opens); return ev[ev.symbol == "CRASH"].iloc[0]
+
+
+def test_a_fall_after_the_open_is_never_adjusted():
+    """Patanjali Foods, 30 Dec 2026: down 23% in the session on the day lot sizes were reset. It was adjusted by 3/4 as if it were a bonus."""
+    for lots in (1, 10):
+        e = crash(0.993, lots); assert e.decision == "left" and e.factor == 1.0 and "opening price" in e.note
+
+
+def test_a_split_already_in_the_open_is_still_adjusted():
+    e = crash(0.77); assert e.decision == "auto" and e.factor == 0.75 and "lot-size" in e.note
+
+
+def test_a_routine_lot_revision_is_not_evidence():
+    e = crash(0.77, lots_changed=10, spike=True); assert e.decision == "left" and "turnover spike" in e.note

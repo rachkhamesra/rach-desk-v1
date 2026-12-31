@@ -269,7 +269,7 @@ def build(parsed, overrides=None, memberships=None, cache_dir=None):
     else: print(f"open-interest check: all {n_oi} F&O stocks' reported changes match the change in their totals on {dates[-1]:%d %b %Y}")
     nifty = pd.Series({d: parsed[d]["nifty"] for d in dates}).astype(float).ffill()
     turn = W("deliv", "turn_cr")
-    ev = corp.find_events(close_raw.ffill(limit=5), isin, lot, turn, overrides)
+    ev = corp.find_events(close_raw.ffill(limit=5), isin, lot, turn, overrides, open_raw)
     F = corp.factors(pd.DatetimeIndex(dates), syms, ev)
     C, quiet = carry_last_trade(close_raw * F)
     O = (open_raw * F).where(~quiet, C); H = (high_raw * F).where(~quiet, C); L = (low_raw * F).where(~quiet, C); DQ = dq_raw / F; TQ = tq_raw / F      # flat candles on filled days
