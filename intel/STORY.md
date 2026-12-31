@@ -2,22 +2,14 @@
 
 Written by `python intel.py` from `intel/days/*.json`. Do not edit by hand: change the day file and run it again.
 
-6 days stored, 2026-12-23 to 2026-12-30.
+7 days stored, 2026-12-23 to 2026-12-31.
 
 ## Threads
 
-### Gold loans under falling gold (`gold-loans`)
-Affects: Gold-loan lenders, Private banks
-
-- **2026-12-30, goes against:** The RBI says delinquencies are rising and some non-bank lenders gave fresh loans to borrowers already in default, or top-ups without more gold. Average loan-to-value is 85.4% at non-banks and 74.3% at banks. City Union Bank again reports no auctions caused by price, but says a further 10–12% fall in gold could lead to breaches. Muthoot closed 2.8% lower.
-- **2026-12-29, builds on:** IIFL Finance says it will set nothing aside for the ₹9,292 crore tax notice; brokerages trimmed earnings estimates on slower gold-loan growth. Prime Securities thinks gold could drift lower; Shanti Gold expects a move of 7–8% either way over the year.
-- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.
-- **2026-12-24, builds on:** A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.
-- **2026-12-23, new:** Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.
-
 ### Input costs and supplies (`input-costs`)
-Affects: Electronics manufacturing, Oil importers
+Affects: Air-conditioner makers, Cables and wires, Oil importers
 
+- **2026-12-31, goes against:** Both copper and oil turned up. Indian copper futures rose as much as 9% after the US tariff, and Brent moved towards $89 on a report of possible US strikes on Iran. Blue Star has copper in stock until about April. KRN Heat Exchanger says it passes on all copper costs each quarter. Dixon recovered 2.6%; brokerages are split on it.
 - **2026-12-30, builds on:** China-side approvals also ended Dixon's display venture with HKC. Dixon says phone-display equipment is due in mid to late January; brokerages flag possible delays. The government says memory-chip prices have risen two to three times. Kaynes fell 9.9%, while Cyient DLM recovered 3.2%. Oil gave some relief, with Brent near $88.
 - **2026-12-29, builds on:** China has tightened control over machinery sent to India, delaying shipments and recalling engineers, the Economic Times reports. Cyient DLM closed down 16.7%, its second heavy fall. KPI Green says it ordered its battery plant equipment before the curbs. Brent is above $91.
 - **2026-12-28, builds on:** Cyient DLM hit its 20% lower limit on the first session after its cut. Kaynes also calls raw-material buying a challenge and FY27 challenging. Brent is above $90 and the rupee at a one-month low of 93.49.
@@ -26,13 +18,15 @@ Affects: Electronics manufacturing, Oil importers
 - **2026-12-23, new:** Gulf Oil Lubricants says cost pressure could last two more quarters, with relief depending on crude settling at $80–85. Gopal Snacks is getting relief: palm oil is down from ₹150 to ₹125–130 a kg.
 
 ### Foreign money into Indian lenders (`foreign-lenders`)
-Affects: Private banks, Non-bank lenders
+Affects: Private banks
 
+- **2026-12-31, goes against:** Yes Bank closed 4.5% lower. Nomura stays neutral and warns of lower earnings per share. By its sums, every ₹100 crore of shares sold into the open offer cuts the new money by about ₹260 crore, down to a floor of ₹16,000 crore. SMBC's voting rights stay capped at 26%, Financial Express says.
 - **2026-12-30, new:** SMBC will put up to ₹53,180 crore into Yes Bank at ₹22.10 a share, lifting its stake from 24.9% to about 62%, and make an open offer at the same price. Approvals are still needed. Former SBI chairman Dinesh Khara says capital adequacy could reach almost 27%. Financial Express says Japanese firms are also looking at payments companies.
 
 ### Bank cyber attacks (`bank-cyber`)
-Affects: Private banks, Payments banks, Cybersecurity firms
+Affects: Private banks, Cybersecurity firms
 
+- **2026-12-31, builds on:** DCB Bank disclosed an incident and says accounts and payments are unaffected. Karur Vysya Bank and Saraswat Bank reported suspected attacks. RBI-regulated firms have logged 384 incidents in 2026. ICICI Bank says its outage was an internal fault, not a breach. UTI's Ajay Tyagi calls cyber security the market's main unknown risk.
 - **2026-12-30, builds on:** Jio Payments Bank confirmed an incident found on 19 December at a vendor's system; Jio Financial says it is not material, and closed 2.1% lower. In an RBI survey nearly a third of lenders report a moderate or significant rise in cyber risk. Quick Heal sees more customer trials but cannot yet say how many will turn into orders.
 - **2026-12-29, builds on:** Bandhan Bank, CreditAccess Grameen and Info Edge joined the list; Business Today now names ten banks. Info Edge says Naukri was not affected. The RBI told lenders outside banking to be more vigilant. JK Paper sees little sign of offices going back to paper.
 - **2026-12-28, builds on:** At least nine banks and a life insurer have reported incidents. The finance ministry asked state-owned banks to review defences and recovery plans. Bank of India closed 3% lower after flagging a breach. City Union Bank and IndusInd both plan to spend more next year.
@@ -40,9 +34,20 @@ Affects: Private banks, Payments banks, Cybersecurity firms
 - **2026-12-24, builds on:** IndusInd's chief calls cybersecurity the bank's biggest challenge and plans to add staff for it in 2026 and 2027.
 - **2026-12-23, new:** Fractal Analytics says AI-powered attacks are pushing every company to spend more on security, only part of it from existing technology budgets.
 
-### Drought and rural credit (`drought`)
-Affects: Microfinance lenders, Sugar and ethanol
+### Gold loans under falling gold (`gold-loans`)
+Affects: Gold-loan lenders
 
+- **2026-12-31, builds on:** RBI data show 7.8% of non-bank gold loans were 31–90 days overdue in September, against 2.7% at private banks. Capri Global now puts its loan-to-value at about 85% and says fewer than 5% of customers may be unable to pay. It expects somewhat higher provisions and slower gold-loan growth, about 30% rather than 40%.
+- **2026-12-30, goes against:** The RBI says delinquencies are rising and some non-bank lenders gave fresh loans to borrowers already in default, or top-ups without more gold. Average loan-to-value is 85.4% at non-banks and 74.3% at banks. City Union Bank again reports no auctions caused by price, but says a further 10–12% fall in gold could lead to breaches. Muthoot closed 2.8% lower.
+- **2026-12-29, builds on:** IIFL Finance says it will set nothing aside for the ₹9,292 crore tax notice; brokerages trimmed earnings estimates on slower gold-loan growth. Prime Securities thinks gold could drift lower; Shanti Gold expects a move of 7–8% either way over the year.
+- **2026-12-28, goes against:** City Union Bank sees no stress in its ₹21,000 crore gold book: average loan-to-value is 74% and bad loans about 0.03–0.04%. Separately, IIFL Finance disputes a proposed ₹9,292 crore tax penalty over cash repayments of gold loans; Blackstone says it will still invest.
+- **2026-12-24, builds on:** A report puts nearly 28% of outstanding gold loans in elevated-risk categories after the price fall.
+- **2026-12-23, new:** Capri Global: some accounts have moved from 74% to about 85% loan-to-value and 3–4% may need partial gold sales; it calls the pressure temporary. IIFL Finance says calls and auctions are in the normal course.
+
+### Drought and rural credit (`drought`)
+Affects: Microfinance lenders, Tractors and farm inputs
+
+- **2026-12-31, builds on:** Winter sowing was 7.6% behind last year on 25 December, and wheat 10.3% behind. Reservoirs are 52% full, and below 40% in the north and south. One relief: the weather office expects above-normal rain in the north-west from January to March, which could help wheat and mustard.
 - **2026-12-30, builds on:** About 91% of Maharashtra's talukas are now declared drought-hit and its winter sowing is down 48%. The Centre approved ₹10,339 crore for Maharashtra and Karnataka. The RBI says microfinance delinquencies eased overall but rose among borrowers owing ₹1.5 lakh or more. Northern Arc repeats that rural collections are 99.7%.
 - **2026-12-29, goes against:** Paisalo, with about 20% of its loans in Maharashtra, calls the drought manageable and Northern Arc's rural collections are 99.7%. Crisil still expects microfinance credit costs to fall to about 2.5%, an eight-year low, but sees early stress in Maharashtra and Karnataka. All of Tamil Nadu is now drought-hit.
 - **2026-12-28, builds on:** Svatantra Microfin, listed last week, fell as much as 10% early on before recovering; 16–18% of its loans are in Maharashtra. IndusInd sees microfinance stress in pockets there. TruAlt puts maize supply at 32–33 million tonnes against 44 expected.
@@ -51,8 +56,9 @@ Affects: Microfinance lenders, Sugar and ethanol
 - **2026-12-23, new:** Northern Arc flags drought-like conditions in Maharashtra as a risk to microfinance; IIFL Finance says its collection efficiency there has fallen; Gulf Oil calls farm demand soft.
 
 ### Deposits and tight liquidity (`deposits`)
-Affects: Private banks, PSU banks
+Affects: Private banks, PSU banks, Non-bank lenders
 
+- **2026-12-31, goes against:** The 10-year government bond yield rose back to 7.30%, up 0.71 percentage points in 2026, the worst year for bonds since 2022. Banks are competing harder for funds through certificates of deposit, Moneycontrol reports. The government left small-savings rates unchanged. Capri Global is raising its lending rates from January to pass on most of its higher costs.
 - **2026-12-30, goes against:** The 10-year government bond yield fell 3 basis points to 7.27%, a one-week low, as oil and US yields eased. The pressure on banks has not gone: an RBI stress test finds two banks could miss the minimum liquidity ratio in a severe case.
 - **2026-12-29, builds on:** The 10-year government bond yield rose to 7.30%, its highest since 4 December. The RBI may add cash through bond purchases and swaps, but BusinessLine says banks may be reluctant to sell. Union Bank plans another ₹10,000 crore bond in January.
 - **2026-12-28, builds on:** The system's cash shortfall stood at ₹3.53 lakh crore on Sunday. The finance ministry asked state-owned banks to keep credit flowing; lenders say it is normal. Banks are leaning more on certificates of deposit. IndusInd will need to raise capital within 6–12 months.
@@ -60,8 +66,9 @@ Affects: Private banks, PSU banks
 - **2026-12-23, new:** Northern Arc expects new borrowing to cost 20–25 basis points more and is passing part of it on. Capri Global does not expect its spreads to improve.
 
 ### Data-centre build-out (`data-centres`)
-Affects: Data centres, Power utilities
+Affects: Data centres, Cooling equipment
 
+- **2026-12-31, builds on:** KRN Heat Exchanger expects data-centre revenue of almost ₹400 crore this year, up from ₹100 crore, and at least ₹600 crore in FY28. Data centres took nearly 30% of institutional money going into commercial property in 2026, Moneycontrol reports.
 - **2026-12-30, builds on:** Tata Power says it is pursuing 3.8 GW of data-centre work with 20 operators: about 2,150 MW of green power, 1,236 MW linked to transmission and 430 MW of load on its own network. These are opportunities, not orders. ICRA sees Hyderabad's share of capacity rising from 4% to 24% by March 2029.
 - **2026-12-29, builds on:** ICRA expects capacity to double from 1.90 GW to 3.85–3.90 GW by March 2029, with ₹1.6–1.7 lakh crore of spending. A study by Empower India warns that 41.8% of the water needed falls in highly water-stressed regions.
 - **2026-12-28, builds on:** Anant Raj plans to go from 28 MW to 357 MW by 2032 without debt and to list the business separately. Aeroflex now sees FY30 revenue of ₹1,600–1,700 crore, up from ₹1,500 crore. A Sterlite Technologies unit won $108 million of hyperscaler orders.
@@ -71,6 +78,7 @@ Affects: Data centres, Power utilities
 ### Tata Trusts dispute (`tata-control`)
 Affects: Tata group companies
 
+- **2026-12-31, builds on:** A second front has opened. Tata Trusts told the RBI that trustee appointments fall under Maharashtra's charity law, not the central bank, in its reply to draft rules for lenders and holding companies owned by trusts.
 - **2026-12-30, goes against:** The regulator will let the Sir Ratan Tata Trust appoint three trustees by 15 January, BusinessLine reports, which could clear the way for Tata Sons' shareholder vote. It also asked the larger Sir Dorabji Tata Trust for full records of the meeting that appointed Neville Tata, due by 18 January.
 - **2026-12-29, builds on:** The Sir Dorabji Tata Trust, which owns nearly 28% of Tata Sons, is expected to discuss the regulator's letter on 4 January, eleven days before the deadline.
 - **2026-12-28, new:** Maharashtra's charity regulator gave the two main Tata trusts until 15 January to settle their differences or face legal action. They own 51.54% of Tata Sons, whose annual meeting, leadership and possible listing are held up.
@@ -82,6 +90,30 @@ Affects: IT services, Flexible offices
 - **2026-12-28, new:** A US presidential memorandum orders a review of white-collar jobs moved overseas. Awfis expects clients may pause for about 90 days. Info Edge fell about 3%. Equirus says any limits look aimed at federal contracts.
 
 ## Day by day
+
+### 2026-12-31: A US copper tariff splits the market as the Nifty ends its first losing year since 2015
+
+The US will tax refined copper imports at 15% from 1 January and 30% from 2028. Copper jumped, and Indian stocks split on it. Hindustan Copper closed up 6.9%, and cable makers Polycab and KEI rose 8.2% and 7.6%. Air-conditioner makers, who buy copper, fell: Voltas lost 3.2% and Blue Star 2.0%. Blue Star says it still has to raise prices by about 5% to cover this year's costs.
+
+Yes Bank fell 4.5% the day after SMBC agreed to take control. Nomura points out that the ₹53,200 crore of new money is a ceiling: if many shareholders sell in the open offer, the bank could get as little as ₹16,000 crore. DCB Bank became the latest lender to report a cyber incident. ICICI Bank's apps also went down, which it blames on an internal fault, not an attack.
+
+The Nifty rose 0.9% to 25,310, but ended 2026 down 3.1%, its first yearly fall since 2015. The bounce was broad: 138 stocks rose 4% or more and 35 fell as much. It was a recovery from a low base, as only 28.3% trade above their 20-day average. Oil climbed back towards $89 on a report that the US may strike Iran again. Patanjali Foods recovered 11.2% after Wednesday's 23% fall.
+
+- Copper and cables (helped): Copper prices jumped on the US tariff; producers and cable makers rose 7–8%.
+- Air conditioners (hurt): Copper is a main input, and Blue Star expects buyers to resist more price rises.
+- Private banks (mixed): Yes Bank slid on dilution worries and DCB reported a cyber incident.
+- Gold-loan lenders (mixed): RBI data show early overdue loans rising, yet the shares steadied and Capri Global gained 8.2%.
+- Pharma (hurt): Profit-taking after a 35% gain in 2026, Business Standard reports.
+- Paper and packaging (helped): JK Paper expects a better FY28 on cheaper raw materials; dumping from China and Indonesia is the drag.
+
+Checked or set aside:
+- Yes Bank: StockScans lists a CNBC-TV18 panel under the bank, but its summary does not say who speaks for the bank, so it is not counted as the company speaking.
+- Yes Bank: reports give falls of 3.2% to over 9%, mixing exchanges and early trade. The NSE close is used: ₹22.02 to ₹21.02.
+- Nifty in 2026: Zee Business says about 4% down; the Economic Times gives 3.1%, which is used.
+- Blue Star: this interview gives cost and price rises of 19% and 14%. Moneycontrol quotes 18% and 13% from earlier in the month. Both leave a gap of about 5%.
+- Capri Global: on 23 December it said some accounts were at about 85% loan-to-value. Today's summary gives 85% as the current level without saying whether it is the average.
+- ITC: the summary says FMCG went "from 10 to 24" and agriculture "from 8 to 20" without units, so both are left out.
+- Iran: the New York Times report says no final decision has been made on strikes.
 
 ### 2026-12-30: RBI warns on gold loans as the Nifty falls to a near two-month low
 

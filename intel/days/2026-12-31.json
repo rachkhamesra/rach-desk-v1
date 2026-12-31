@@ -1,0 +1,458 @@
+{
+ "date": "2026-12-31",
+ "covers": "31 Dec",
+ "headline": "A US copper tariff splits the market as the Nifty ends its first losing year since 2015",
+ "story": [
+  "The US will tax refined copper imports at 15% from 1 January and 30% from 2028. Copper jumped, and Indian stocks split on it. Hindustan Copper closed up 6.9%, and cable makers Polycab and KEI rose 8.2% and 7.6%. Air-conditioner makers, who buy copper, fell: Voltas lost 3.2% and Blue Star 2.0%. Blue Star says it still has to raise prices by about 5% to cover this year's costs.",
+  "Yes Bank fell 4.5% the day after SMBC agreed to take control. Nomura points out that the ₹53,200 crore of new money is a ceiling: if many shareholders sell in the open offer, the bank could get as little as ₹16,000 crore. DCB Bank became the latest lender to report a cyber incident. ICICI Bank's apps also went down, which it blames on an internal fault, not an attack.",
+  "The Nifty rose 0.9% to 25,310, but ended 2026 down 3.1%, its first yearly fall since 2015. The bounce was broad: 138 stocks rose 4% or more and 35 fell as much. It was a recovery from a low base, as only 28.3% trade above their 20-day average. Oil climbed back towards $89 on a report that the US may strike Iran again. Patanjali Foods recovered 11.2% after Wednesday's 23% fall."
+ ],
+ "threads": [
+  {
+   "key": "input-costs",
+   "title": "Input costs and supplies",
+   "stance": "against",
+   "today": "Both copper and oil turned up. Indian copper futures rose as much as 9% after the US tariff, and Brent moved towards $89 on a report of possible US strikes on Iran. Blue Star has copper in stock until about April. KRN Heat Exchanger says it passes on all copper costs each quarter. Dixon recovered 2.6%; brokerages are split on it.",
+   "before": "Oil was giving some relief, with Brent near $88 and falling.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Air-conditioner makers",
+    "Cables and wires",
+    "Oil importers"
+   ],
+   "src": [
+    [
+     "Zee Business",
+     "https://www.zeebiz.com/market-news/news-trumps-copper-tariff-hindustan-copper-to-polycab-voltas-metal-cable-other-stocks-that-could-gain-or-lose-407917"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/market/stock-market-news/hindustan-copper-share-price-jumps-nearly-10-after-trump-imposes-tariffs-on-copper-imports-mcx-copper-futures-surge-9-11798690139074.html"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/markets/voltas-shares-fall-4-blue-star-slips-3-as-surging-copper-prices-spark-margin-concerns-14114405.html"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/markets/sensex-nifty-snap-10-year-winning-run/article71876374.ece"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=kM1kzHLajwY&t=0"
+    ],
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=gH9fxb7876A&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "foreign-lenders",
+   "title": "Foreign money into Indian lenders",
+   "stance": "against",
+   "today": "Yes Bank closed 4.5% lower. Nomura stays neutral and warns of lower earnings per share. By its sums, every ₹100 crore of shares sold into the open offer cuts the new money by about ₹260 crore, down to a floor of ₹16,000 crore. SMBC's voting rights stay capped at 26%, Financial Express says.",
+   "before": "SMBC would put up to ₹53,180 crore into Yes Bank and take about 62%.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Private banks"
+   ],
+   "src": [
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/market/yes-bank-smbc-deal-why-nomura-stays-cautious-flags-eps-dilution-4423125/"
+    ],
+    [
+     "Financial Express",
+     "https://www.financialexpress.com/business/banking-finance-with-62-smbc-to-take-yes-bank-reins-4422719/"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/markets/yes-bank-shares-fall-6-after-smbc-s-rs-53-180-crore-investment-proposal-nomura-flags-earnings-dilution-14114234.html"
+    ]
+   ]
+  },
+  {
+   "key": "bank-cyber",
+   "title": "Bank cyber attacks",
+   "stance": "builds",
+   "today": "DCB Bank disclosed an incident and says accounts and payments are unaffected. Karur Vysya Bank and Saraswat Bank reported suspected attacks. RBI-regulated firms have logged 384 incidents in 2026. ICICI Bank says its outage was an internal fault, not a breach. UTI's Ajay Tyagi calls cyber security the market's main unknown risk.",
+   "before": "Jio Payments Bank had confirmed an incident at a vendor's system.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Private banks",
+    "Cybersecurity firms"
+   ],
+   "src": [
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/money-and-banking/dcb-bank-detects-cybersecurity-incident-says-no-financial-impact-on-customers/article71877373.ece"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/companies/news/shut-down-within-32-minutes-jio-payments-bank-flags-cyber-incident-says-no-material-impact-rbi-issues-advisory-11798695053503.html"
+    ],
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/personal-finance/icici-bank-clarifies-digital-banking-outage-was-due-to-technical-glitch-rules-out-cyber-breach-20063691.htm"
+    ],
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=su9UZG-0x4Q&t=8"
+    ]
+   ]
+  },
+  {
+   "key": "gold-loans",
+   "title": "Gold loans under falling gold",
+   "stance": "builds",
+   "today": "RBI data show 7.8% of non-bank gold loans were 31–90 days overdue in September, against 2.7% at private banks. Capri Global now puts its loan-to-value at about 85% and says fewer than 5% of customers may be unable to pay. It expects somewhat higher provisions and slower gold-loan growth, about 30% rather than 40%.",
+   "before": "The RBI said delinquencies were rising and average loan-to-value at non-banks was 85.4%.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Gold-loan lenders"
+   ],
+   "src": [
+    [
+     "Business Today",
+     "https://www.businesstoday.in/personal-finance/story/rbi-flags-rising-stress-in-nbfc-gold-loans-bad-loans-nearly-double-overdue-payments-hit-7-8-576530-2026-12-31"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=2AkJ42-qUdE&t=0"
+    ],
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=zclzhCY3aQ8&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "drought",
+   "title": "Drought and rural credit",
+   "stance": "builds",
+   "today": "Winter sowing was 7.6% behind last year on 25 December, and wheat 10.3% behind. Reservoirs are 52% full, and below 40% in the north and south. One relief: the weather office expects above-normal rain in the north-west from January to March, which could help wheat and mustard.",
+   "before": "About 91% of Maharashtra's talukas were drought-hit and its winter sowing was down 48%.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Microfinance lenders",
+    "Tractors and farm inputs"
+   ],
+   "src": [
+    [
+     "Mint",
+     "https://www.livemint.com/industry/agriculture/wheat-mustard-likely-to-benefit-from-above-normal-northwest-rains-11798721783358.html"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/economy/agri-business/indias-reservoirs-storage-situation-turns-grim-as-water-level-drops-below-40-in-north-and-south/article71877425.ece"
+    ]
+   ]
+  },
+  {
+   "key": "deposits",
+   "title": "Deposits and tight liquidity",
+   "stance": "against",
+   "today": "The 10-year government bond yield rose back to 7.30%, up 0.71 percentage points in 2026, the worst year for bonds since 2022. Banks are competing harder for funds through certificates of deposit, Moneycontrol reports. The government left small-savings rates unchanged. Capri Global is raising its lending rates from January to pass on most of its higher costs.",
+   "before": "The 10-year yield had eased to 7.27%, a one-week low.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Private banks",
+    "PSU banks",
+    "Non-bank lenders"
+   ],
+   "src": [
+    [
+     "Economic Times",
+     "https://economictimes.indiatimes.com/markets/bonds/indian-bonds-suffer-worst-year-since-2022-on-oil-shock-rate-hikes/articleshow/137201377.cms"
+    ],
+    [
+     "Mint",
+     "https://www.livemint.com/news/small-savings-rates-unchanged-for-january-march-quarter-despite-rising-bond-yields-11798729670763.html"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/banks/corporate-bond-market-turns-to-funding-lifeline-as-liquidity-tightens-borrowing-costs-rise-14114200.html"
+    ],
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=zclzhCY3aQ8&t=0"
+    ]
+   ]
+  },
+  {
+   "key": "data-centres",
+   "title": "Data-centre build-out",
+   "stance": "builds",
+   "today": "KRN Heat Exchanger expects data-centre revenue of almost ₹400 crore this year, up from ₹100 crore, and at least ₹600 crore in FY28. Data centres took nearly 30% of institutional money going into commercial property in 2026, Moneycontrol reports.",
+   "before": "Tata Power was pursuing 3.8 GW of data-centre work.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Data centres",
+    "Cooling equipment"
+   ],
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=gH9fxb7876A&t=0"
+    ],
+    [
+     "Moneycontrol",
+     "https://www.moneycontrol.com/news/business/real-estate/data-centres-steal-the-show-as-indian-real-estate-draws-7-billion-institutional-investment-in-2026-14114680.html"
+    ]
+   ]
+  },
+  {
+   "key": "tata-control",
+   "title": "Tata Trusts dispute",
+   "stance": "builds",
+   "today": "A second front has opened. Tata Trusts told the RBI that trustee appointments fall under Maharashtra's charity law, not the central bank, in its reply to draft rules for lenders and holding companies owned by trusts.",
+   "before": "The state regulator had opened a possible path to Tata Sons' shareholder vote.",
+   "before_date": "2026-12-30",
+   "industries": [
+    "Tata group companies"
+   ],
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.cnbctv18.com/business/tata-trusts-questions-rbis-authority-over-its-administration-in-response-to-draft-nbfc-norms-20063760.htm"
+    ],
+    [
+     "BusinessLine",
+     "https://www.thehindubusinessline.com/companies/tata-trusts-opposes-rbi-oversight-of-trustee-appointments/article71877171.ece"
+    ]
+   ]
+  }
+ ],
+ "industries": [
+  {
+   "name": "Copper and cables",
+   "effect": "helped",
+   "why": "Copper prices jumped on the US tariff; producers and cable makers rose 7–8%.",
+   "stocks": [
+    "HINDCOPPER",
+    "POLYCAB",
+    "KEI"
+   ]
+  },
+  {
+   "name": "Air conditioners",
+   "effect": "hurt",
+   "why": "Copper is a main input, and Blue Star expects buyers to resist more price rises.",
+   "stocks": [
+    "VOLTAS",
+    "BLUESTARCO"
+   ]
+  },
+  {
+   "name": "Private banks",
+   "effect": "mixed",
+   "why": "Yes Bank slid on dilution worries and DCB reported a cyber incident.",
+   "stocks": [
+    "YESBANK",
+    "DCBBANK"
+   ]
+  },
+  {
+   "name": "Gold-loan lenders",
+   "effect": "mixed",
+   "why": "RBI data show early overdue loans rising, yet the shares steadied and Capri Global gained 8.2%.",
+   "stocks": [
+    "CGCL",
+    "MUTHOOTFIN",
+    "MANAPPURAM"
+   ]
+  },
+  {
+   "name": "Pharma",
+   "effect": "hurt",
+   "why": "Profit-taking after a 35% gain in 2026, Business Standard reports.",
+   "stocks": [
+    "SUNPHARMA",
+    "BIOCON"
+   ]
+  },
+  {
+   "name": "Paper and packaging",
+   "effect": "helped",
+   "why": "JK Paper expects a better FY28 on cheaper raw materials; dumping from China and Indonesia is the drag.",
+   "stocks": [
+    "JKPAPER",
+    "ITC"
+   ]
+  }
+ ],
+ "voices": [
+  {
+   "sym": "BLUESTARCO",
+   "company": "Blue Star",
+   "said": "Targets a 6.5% margin and over 30% revenue growth this year. Costs call for price rises of about 19%; 14% is done. Sees 8–8.5% margins in stable conditions.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=kM1kzHLajwY&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "CGCL",
+   "company": "Capri Global Capital",
+   "said": "New: profit target of ₹1,550–1,600 crore this year, after ₹771 crore in the first half. Keeps its ₹50,000 crore loan-book target and aims for ₹1.25 lakh crore in four years.",
+   "src": [
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=zclzhCY3aQ8&t=0"
+    ],
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=2AkJ42-qUdE&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "KRN",
+   "company": "KRN Heat Exchanger",
+   "said": "Targets about ₹1,250 crore of revenue this year, from ₹600 crore; plans no equity raise for at least 18 months.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=gH9fxb7876A&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "LASERPOWER",
+   "company": "Laser Power & Infra",
+   "said": "Plans to raise underground-cable capacity two to three times, mostly from its own cash; puts the high-capacity conductor market at about ₹6,000 crore a year.",
+   "src": [
+    [
+     "NDTV Profit",
+     "https://www.youtube.com/watch?v=vsnQsQalcXM&t=687"
+    ]
+   ]
+  },
+  {
+   "sym": "MMFL",
+   "company": "M M Forgings",
+   "said": "Targets over ₹2,400 crore by FY28, perhaps a quarter late. The US is down to 15–17% of sales from 27–28%; no customer has left over duties.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=8zjnSoxssG0&t=690"
+    ]
+   ]
+  },
+  {
+   "sym": "JKPAPER",
+   "company": "JK Paper",
+   "said": "Sees paper demand growing 3–4% and packaging board 8–10%; expects more textbook printing in FY28.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=qmXE-mFIyKI&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "ITC",
+   "company": "ITC",
+   "said": "Says the Lalkuan mill adds 50% to paperboard capacity and that it can lift the plant's EBITDA by 30–40%.",
+   "src": [
+    [
+     "Business Today",
+     "https://www.youtube.com/watch?v=Htq2JdGVKe4&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "NEPHROPLUS",
+   "company": "Nephrocare Health",
+   "said": "Keeps its 15–20% yearly growth guidance and margins near 23%. Bids for a large Saudi dialysis tender are due in February; it calls the outcome all or nothing.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=WoZSCyUuVOc&t=0"
+    ],
+    [
+     "ET Now Swadesh",
+     "https://www.youtube.com/watch?v=GNIMNjq8Edo&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "KRSNAA",
+   "company": "Krsnaa Diagnostics",
+   "said": "Wants test materials made in India to ease costs in smaller towns, as a proposed ₹6,000 crore national diagnostics mission is discussed.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=6PJTJ0Njiy4&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "WAKEFIT",
+   "company": "Wakefit Innovations",
+   "said": "Expects its EBITDA margin to fall, as price rises only cover costs. Opened about 40 stores last quarter, for close to 240.",
+   "src": [
+    [
+     "CNBC-TV18",
+     "https://www.youtube.com/watch?v=7u5kxcdk0rQ&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "RENTOMOJO",
+   "company": "Rentomojo",
+   "said": "Says first-half revenue grew 52–55%, and that item orders are still growing by more than 30–35%.",
+   "src": [
+    [
+     "CNBC Awaaz",
+     "https://www.youtube.com/watch?v=uabwNdDQupo&t=0"
+    ]
+   ]
+  },
+  {
+   "sym": "MANINFRA",
+   "company": "Man Infraconstruction",
+   "said": "Plans its largest launches in 2027 but expects some sales slowdown from too much unsold housing. Says it has no debt.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=kBq_l6ibS-8&t=20"
+    ]
+   ]
+  },
+  {
+   "sym": "ABSLAMC",
+   "company": "Aditya Birla Sun Life AMC",
+   "said": "Expects a mixed but reasonably good earnings quarter, with parts of the auto sector falling short, and more upgrades than downgrades overall.",
+   "src": [
+    [
+     "ET Now",
+     "https://www.youtube.com/watch?v=HetCAFxER2A&t=536"
+    ]
+   ]
+  },
+  {
+   "sym": "UTIAMC",
+   "company": "UTI Asset Management",
+   "said": "Expects more sideways trade: a stronger rally needs earnings growth of 16–17%, against the 12–13% expected, or cheaper valuations.",
+   "src": [
+    [
+     "Zee Business",
+     "https://www.youtube.com/watch?v=su9UZG-0x4Q&t=8"
+    ]
+   ]
+  }
+ ],
+ "checks": [
+  "Yes Bank: StockScans lists a CNBC-TV18 panel under the bank, but its summary does not say who speaks for the bank, so it is not counted as the company speaking.",
+  "Yes Bank: reports give falls of 3.2% to over 9%, mixing exchanges and early trade. The NSE close is used: ₹22.02 to ₹21.02.",
+  "Nifty in 2026: Zee Business says about 4% down; the Economic Times gives 3.1%, which is used.",
+  "Blue Star: this interview gives cost and price rises of 19% and 14%. Moneycontrol quotes 18% and 13% from earlier in the month. Both leave a gap of about 5%.",
+  "Capri Global: on 23 December it said some accounts were at about 85% loan-to-value. Today's summary gives 85% as the current level without saying whether it is the average.",
+  "ITC: the summary says FMCG went \"from 10 to 24\" and agriculture \"from 8 to 20\" without units, so both are left out.",
+  "Iran: the New York Times report says no final decision has been made on strikes."
+ ]
+}
