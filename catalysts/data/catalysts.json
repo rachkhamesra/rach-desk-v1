@@ -1,34 +1,13 @@
 {
   "meta": {
-    "edition_date": "2026-12-19",
+    "edition_date": "2027-01-01",
     "fx_inr_per_usd": 95,
     "note": "Impacts are FY28E unless stated. Basis: guided = management gave the number; derived = my arithmetic on management anchors; analyst = broker or media estimate; none = not quantified anywhere.",
     "hero": {
       "company": "Dr. Reddy's",
-      "headline": "Abatacept FDA decision on 22 Dec, then the semaglutide ramp",
+      "headline": "Abatacept got a CRL, so semaglutide is now the swing factor",
       "unit": "FY28E PAT added, ₹ cr",
       "blocks": [
-        {
-          "name": "Abatacept",
-          "rows": [
-            [
-              "CRL",
-              0
-            ],
-            [
-              "Slow",
-              244
-            ],
-            [
-              "Base",
-              570
-            ],
-            [
-              "Strong",
-              895
-            ]
-          ]
-        },
         {
           "name": "Semaglutide",
           "rows": [
@@ -47,7 +26,7 @@
           ]
         }
       ],
-      "note": "Base case with both: EPS about ₹66 and P/E about 21x, against about ₹44 on the Q2 run-rate. Same scale on both charts."
+      "note": "Abatacept is out of the FY28E numbers after the 18 Dec CRL. Core EPS about ₹52; with semaglutide weak / base / push it is about ₹55 / ₹59 / ₹65, or about 25x / 23x / 21x at ₹1,366 (ET, 28 Dec). Q2 run-rate EPS is about ₹44."
     },
     "chips_note": "chips: short scannable impact lines per catalyst. dir = pos (tailwind), neg (headwind), neu (a number with no clear direction), none (not quantified). basis = guided, derived, analyst, none."
   },
@@ -57,56 +36,68 @@
       "company": "Dr. Reddy's",
       "ticker": "DRREDDY",
       "title": "Abatacept biosimilar: US FDA decision",
-      "date_start": "2026-12-22",
+      "date_start": "2026-12-18",
       "date_end": "2026-12-22",
-      "window": "22 Dec 2026",
-      "status": "pending",
-      "headline": "Approved at base ramp adds about ₹570 cr to FY28E PAT (+₹6.8 EPS, about 12%). A CRL adds nothing in FY28 in my model.",
-      "what": "FDA goal date. Plant inspected; management has said a CRL is possible. Launch is in small quantities at first, with full ramp about 6 months later.",
+      "window": "CRL dated 18 Dec; PAAL 22 Dec 2026",
+      "status": "happened",
+      "headline": "CRL, not approval. Abatacept is out of my FY28E: that removes the ₹570 cr PAT (₹6.8 EPS) base case. No resubmission date given.",
+      "what": "FDA letter dated 18 Dec, disclosed 19 Dec; reasons not disclosed. On 22 Dec the company disclosed a Post-Application Action Letter on its response to the pre-license inspection observations at the Bachupally biologics plant. Management says no impact on approved or other pipeline products and that it will resolve the points 'within the stipulated timeline'.",
       "impact": [
         {
           "metric": "Revenue",
-          "text": "CRL 0 / slow +₹600 cr / base +₹1,400 cr / strong +₹2,200 cr",
+          "text": "FY28E abatacept now 0 (was base +₹1,400 cr)",
           "basis": "derived"
         },
         {
           "metric": "EBITDA",
-          "text": "CRL 0 / slow +₹330 cr / base +₹770 cr / strong +₹1,210 cr (55% margin assumed)",
+          "text": "FY28E 0 (was base +₹770 cr at 55% margin)",
           "basis": "derived"
         },
         {
           "metric": "PAT",
-          "text": "CRL 0 / slow +₹244 cr / base +₹570 cr / strong +₹895 cr",
+          "text": "FY28E 0 (was base +₹570 cr)",
           "basis": "derived"
         },
         {
           "metric": "EPS",
-          "text": "CRL 0 / slow +₹2.9 / base +₹6.8 / strong +₹10.7",
+          "text": "-₹6.8 versus prior base case",
           "basis": "derived"
         },
         {
-          "metric": "Earnings",
-          "text": "About 30% earnings upside on approval (Nomura, 22 Oct)",
+          "metric": "Market",
+          "text": "$3.8bn market, $2.7bn US; Amneal may be the only other 2028-29 launch (Goldman Sachs, 21 Dec)",
           "basis": "analyst"
+        },
+        {
+          "metric": "Timing",
+          "text": "No resubmission or approval date from the company",
+          "basis": "none"
         }
       ],
-      "watch": "FDA action letter or company exchange filing. A CRL moves the CRL-and-weak-semaglutide corner to about 25x FY28E P/E.",
+      "watch": "Resubmission date and whether the PAAL points clear; any FY29 restart in the model. Goldman Sachs kept Sell after the CRL (Business Today, 21 Dec).",
       "sources": [
-        "StockScans Q2 FY27 concall, Dr. Reddy's",
-        "Moneycontrol, Nomura note, 22 Oct 2026"
+        "Dr. Reddy's exchange filings, 19 and 22 Dec 2026",
+        "RTTNews and Indian Pharma Post on the CRL",
+        "Business Today, Goldman Sachs note, 21 Dec 2026"
       ],
       "chips": [
         {
           "metric": "PAT",
-          "text": "+₹570 cr base · ₹0 on CRL",
+          "text": "₹0 in FY28E; was +₹570 cr base",
           "basis": "derived",
-          "dir": "pos"
+          "dir": "neg"
         },
         {
           "metric": "EPS",
-          "text": "+₹6.8 (~12%)",
+          "text": "-₹6.8 vs prior base",
           "basis": "derived",
-          "dir": "pos"
+          "dir": "neg"
+        },
+        {
+          "metric": "Timing",
+          "text": "no resubmission date",
+          "basis": "none",
+          "dir": "none"
         }
       ]
     },
@@ -116,11 +107,11 @@
       "ticker": "DRREDDY",
       "title": "Semaglutide: Canada relaunch and supply ramp",
       "date_start": "2026-12-01",
-      "date_end": "2027-01-31",
-      "window": "Dec 2026 to Jan 2027",
-      "status": "pending",
+      "date_end": "2027-03-31",
+      "window": "Q4 FY27 (Jan to Mar 2027); November relaunch target missed",
+      "status": "slipped",
       "headline": "Each 1m pens at base economics is about ₹53 cr of PAT (₹0.6 EPS). FY28E semaglutide step: weak +₹259 cr, base +₹592 cr, push +₹1,066 cr PAT.",
-      "what": "API supply resumed 30 Nov (exchange filing). Shelf relaunch in Canada is not confirmed. Finished pens are made by OneSource; Emcure is the Canada partner.",
+      "what": "API supply resumed 30 Nov (exchange filing). G V Prasad said on 28 Dec that Canada has had 'logistical issues' tied to a third-party device business and they are still being fixed. Goldman Sachs (Business Today, 21 Dec) expects the full impact in Q4. Finished pens are made by OneSource; Emcure is the Canada partner.",
       "impact": [
         {
           "metric": "Revenue",
@@ -148,11 +139,13 @@
           "basis": "derived"
         }
       ],
-      "watch": "Canada shelf availability, OneSource Q3 commentary, and any pen-count update on the Q3 call.",
+      "watch": "Canada shelf availability, OneSource Q3 commentary, and any pen-count update on the 21 Jan Q3 results.",
       "sources": [
         "Dr. Reddy's supply-resumption filing, 30 Nov 2026",
         "StockScans Q2 FY27 concalls, Dr. Reddy's and OneSource",
-        "Business Standard, 18 Nov 2026"
+        "Business Standard, 18 Nov 2026",
+        "Economic Times, G V Prasad interview, 28 Dec 2026",
+        "Business Today, Goldman Sachs note, 21 Dec 2026"
       ],
       "chips": [
         {
@@ -166,6 +159,12 @@
           "text": "6-7m pens in H2 FY27",
           "basis": "guided",
           "dir": "pos"
+        },
+        {
+          "metric": "Timing",
+          "text": "Nov Canada relaunch missed; logistics",
+          "basis": "none",
+          "dir": "neg"
         }
       ]
     },
@@ -220,9 +219,9 @@
       "date_start": "2027-02-01",
       "date_end": "2027-03-31",
       "window": "Feb to Mar 2027",
-      "status": "pending",
-      "headline": "Matters for FY29 more than FY28. Not in my FY28E numbers.",
-      "what": "Subcutaneous filing follows the IV approval. Europe follows the US shortly after IV launch.",
+      "status": "slipped",
+      "headline": "Follows the IV approval, which the CRL has delayed. No new date; not in my FY28E.",
+      "what": "The subcutaneous filing was to follow the IV approval. With the IV CRL on 18 Dec, Feb to Mar 2027 is unlikely to hold; the company has given no new date.",
       "impact": [
         {
           "metric": "All",
@@ -230,7 +229,7 @@
           "basis": "none"
         }
       ],
-      "watch": "Filing confirmation; timing of the EU filing.",
+      "watch": "Any revised filing timeline after the PAAL response.",
       "sources": [
         "StockScans Q2 FY27 concall, Dr. Reddy's"
       ],
@@ -364,7 +363,7 @@
       "window": "Ramp through FY27 exit (Mar 2027)",
       "status": "pending",
       "headline": "Target is US revenue of about $250m a quarter by exit, from about $170m. That is roughly +₹3,000 cr annualised revenue.",
-      "what": "Four large respiratory approvals and one peptide approval were expected this year. Albuterol launched late because the new US plant's first inhaler took longer. Supply is the constraint.",
+      "what": "Four large respiratory approvals and one peptide approval were expected this year. Albuterol launched late because the new US plant's first inhaler took longer. Supply is the constraint. Investec raised its target by 20% on 24 Dec, citing US respiratory launches in H2 FY27 and FY28 (CNBC-TV18).",
       "impact": [
         {
           "metric": "Revenue",
@@ -377,9 +376,10 @@
           "basis": "guided"
         }
       ],
-      "watch": "Albuterol share (22% in the crowded Proventil generics), Q3 US revenue, lanreotide (not in this year's run-rate).",
+      "watch": "Albuterol share (22% in the crowded Proventil generics), Q3 US revenue, lanreotide (not in this year's run-rate). Q3 results on 22 Jan.",
       "sources": [
-        "StockScans Q2 FY27 concall, Cipla"
+        "StockScans Q2 FY27 concall, Cipla",
+        "CNBC-TV18, Investec note, 24 Dec 2026"
       ],
       "chips": [
         {
@@ -486,13 +486,13 @@
       "id": "gsk-blenrep",
       "company": "GSK Pharma",
       "ticker": "GLAXO",
-      "title": "Blenrep launch in India",
-      "date_start": "2026-10-01",
-      "date_end": "2026-12-31",
-      "window": "December quarter 2026",
-      "status": "pending",
+      "title": "Blenrep launch in India (CDSCO-approved)",
+      "date_start": "2026-11-24",
+      "date_end": "2026-11-24",
+      "window": "Launched 24 Nov 2026",
+      "status": "happened",
       "headline": "Not quantified. Aspiration is about ₹8,000 cr revenue, about double FY26, with margins held flat.",
-      "what": "First ADC in multiple myeloma for the company. Innovation portfolio was 7% of revenue in Q2 versus 3% a year ago.",
+      "what": "Launched on 24 Nov (exchange press release) for relapsed or refractory multiple myeloma. First ADC in myeloma for the company. Innovation portfolio was 7% of revenue in Q2 versus 3% a year ago.",
       "impact": [
         {
           "metric": "All",
@@ -500,9 +500,10 @@
           "basis": "none"
         }
       ],
-      "watch": "Launch confirmation and early prescriptions.",
+      "watch": "Early prescriptions and any product-level number on the Q3 call.",
       "sources": [
-        "StockScans Q2 FY27 concall, GSK Pharma"
+        "StockScans Q2 FY27 concall, GSK Pharma",
+        "GSK Pharma press release filed 24 Nov 2026"
       ],
       "chips": [
         {
@@ -716,11 +717,11 @@
       "company": "Sector",
       "ticker": "PHARMA",
       "title": "Q3 FY27 results season",
-      "date_start": "2027-01-20",
+      "date_start": "2027-01-21",
       "date_end": "2027-02-14",
-      "window": "Typically late Jan to mid Feb; StockScans has no dates yet",
+      "window": "Dr. Reddy's 21 Jan and Cipla 22 Jan announced; others not yet",
       "status": "pending",
-      "headline": "This is where most H2-loaded guides are tested: Biocon, Cipla US, DRL pens, Zydus margin, Lupin Tolvaptan.",
+      "headline": "This is where most H2-loaded guides are tested: Biocon, Cipla US, DRL pens, Zydus margin, Lupin Tolvaptan and vortioxetine.",
       "what": "Dates will be added as boards announce them.",
       "impact": [
         {
@@ -739,6 +740,129 @@
           "text": "see each name",
           "basis": "none",
           "dir": "none"
+        }
+      ]
+    },
+    {
+      "id": "drl-ceo-exit",
+      "company": "Dr. Reddy's",
+      "ticker": "DRREDDY",
+      "title": "CEO Erez Israeli to leave; successor search",
+      "date_start": "2026-12-24",
+      "date_end": "2027-03-31",
+      "window": "Exit effective 31 Mar 2027; successor not named",
+      "status": "pending",
+      "headline": "Not quantified. G V Prasad oversees the business until a successor is named; the stock rose about 3% on 28 Dec (Economic Times).",
+      "what": "Resignation letter dated 24 Dec; reason not given. Nomura (Business Today, 28 Dec) calls it sudden and expects no change to strategy, guidance or launch timelines; it flags four other management-council exits since November 2025 and recent execution slips (semaglutide, abatacept).",
+      "impact": [
+        {
+          "metric": "All",
+          "text": "No number from management or brokers",
+          "basis": "none"
+        }
+      ],
+      "watch": "Successor name (Prasad has said about six months); any guidance change on the 21 Jan Q3 results.",
+      "sources": [
+        "Dr. Reddy's board outcome, 24 Dec 2026",
+        "Business Today and Economic Times, 28 Dec 2026"
+      ],
+      "chips": [
+        {
+          "metric": "All",
+          "text": "not quantified; execution risk flagged by Nomura",
+          "basis": "none",
+          "dir": "none"
+        }
+      ]
+    },
+    {
+      "id": "lupin-vortioxetine",
+      "company": "Lupin",
+      "ticker": "LUPIN",
+      "title": "Vortioxetine (Trintellix generic): US launch",
+      "date_start": "2026-12-31",
+      "date_end": "2027-06-29",
+      "window": "Launched 31 Dec 2026; 180-day shared exclusivity",
+      "status": "happened",
+      "headline": "Launched in four strengths. Lupin is a first-to-file and eligible for 180 days of shared exclusivity. No revenue figure from the company.",
+      "what": "The exclusivity is shared, so the number of co-holders decides the price and share. Lupin has not quantified the launch. Ventura Securities cites a $1.4bn brand for the drug.",
+      "impact": [
+        {
+          "metric": "Revenue",
+          "text": "Not quantified by Lupin; shared exclusivity",
+          "basis": "none"
+        },
+        {
+          "metric": "Market",
+          "text": "About $1.4bn brand (Ventura Securities)",
+          "basis": "analyst"
+        }
+      ],
+      "watch": "Number of co-holders, price erosion after 180 days, and Q3 US commentary.",
+      "sources": [
+        "Lupin press release, 31 Dec 2026",
+        "Ventura Securities on the Alembic approval"
+      ],
+      "chips": [
+        {
+          "metric": "Revenue",
+          "text": "not quantified; 180-day shared exclusivity",
+          "basis": "none",
+          "dir": "none"
+        },
+        {
+          "metric": "Market",
+          "text": "~$1.4bn brand",
+          "basis": "analyst",
+          "dir": "neu"
+        }
+      ]
+    },
+    {
+      "id": "aurobindo-lightning",
+      "company": "Aurobindo",
+      "ticker": "AUROPHARMA",
+      "title": "Lightning Intermediate (US supplements): 70% stake",
+      "date_start": "2026-12-18",
+      "date_end": "2027-03-31",
+      "window": "Agreement 18 Dec 2026; closing not confirmed",
+      "status": "pending",
+      "headline": "Management guides EPS accretion of about ₹2.8 a share from year 1, roughly 3.6% of the Q2 annualised EPS of ₹78.",
+      "what": "Filing says a definitive agreement was signed on 18 Dec; Business Today reports completion that day at $115.5m for 70%, from internal accruals. I have not confirmed closing. Target turnover was $83.4m in FY25 and an estimated $85.5m for calendar 2026; combined VMS revenue is expected to exceed $120m.",
+      "impact": [
+        {
+          "metric": "EPS",
+          "text": "About +₹2.8 a share from year 1, subject to deal assumptions",
+          "basis": "guided"
+        },
+        {
+          "metric": "EBITDA",
+          "text": "Margin above 32% on $85.5m: at least about ₹260 cr a year on 100%",
+          "basis": "derived"
+        },
+        {
+          "metric": "Revenue",
+          "text": "About ₹810 cr a year on 100% ($85.5m at ₹95)",
+          "basis": "derived"
+        }
+      ],
+      "watch": "Closing confirmation, consolidation from Q4 FY27, and the year-1 accretion on the Q4 call.",
+      "sources": [
+        "Aurobindo exchange filing, 19 Dec 2026",
+        "Business Today, 21 Dec 2026"
+      ],
+      "chips": [
+        {
+          "metric": "EPS",
+          "text": "+₹2.8 a share from year 1",
+          "basis": "guided",
+          "dir": "pos"
+        },
+        {
+          "metric": "EBITDA",
+          "text": ">32% margin, ≥₹260 cr (100%)",
+          "basis": "derived",
+          "dir": "pos"
         }
       ]
     }
