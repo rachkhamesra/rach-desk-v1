@@ -1,5 +1,5 @@
 {
- "covered_pr": 156,
+ "covered_pr": 157,
  "phases": [
   {
    "key": "foundation",
@@ -1479,6 +1479,18 @@
    "title": "Revenue estimates for vehicle makers and miners",
    "what": "Estimates now cover only Angel One and IEX. The estimate columns for every other company are gone.",
    "insight": "Only those two earn a fee on each order or unit, so volume leads directly to revenue. For the others, price and mix get in the way."
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "efficiency",
+   "prs": [
+    157
+   ],
+   "kind": "fixed",
+   "tab": "All tabs",
+   "title": "The phone’s MORE menu no longer breaks the bottom bar",
+   "what": "Opening MORE now shows the extra tabs in full rows above the main bar, which stays on one line at the bottom.",
+   "insight": "The menu was built for four extra tabs. Monthly was the fifth, and it pushed the main buttons onto two lines. The layout now holds for any number of tabs."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
