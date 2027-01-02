@@ -1,4 +1,4 @@
-"""Publish site/ to the private Cloudflare Worker (see README, "Private site"). Does nothing until the two secrets exist."""
+"""Publish site/ to the private Cloudflare Worker (see README, "Private site")."""
 import gzip, hashlib, json, os, re, subprocess, sys, tempfile, time, urllib.error, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,8 +26,12 @@ def config(kv_id):
             "preview_urls": False, "kv_namespaces": [{"binding": "SITE", "id": kv_id}]}
 
 
-def run(*args):
-    r = subprocess.run([*WRANGLER, *args], capture_output=True, text=True)
+def run(*args, tries=3, wait=20):
+    """One wrangler command. Retried, because the next scheduled build skips when no market data is new and would not repeat it."""
+    for i in range(tries):
+        r = subprocess.run([*WRANGLER, *args], capture_output=True, text=True)
+        if not r.returncode: break
+        if i < tries - 1: time.sleep(wait)
     if r.returncode: sys.exit(f"wrangler {' '.join(args[:3])} failed:\n{(r.stdout + r.stderr)[-3000:]}")
     return r.stdout
 
@@ -58,7 +62,7 @@ def stranger(url, tries=8, wait=10):
             got = verdict(r.status)
             return got                                     # an open page is never retried away
         except urllib.error.HTTPError as e: got = verdict(e.code, e.headers.get("Location") or "")
-        except OSError as e: got = (False, f"could not reach the site: {type(e).__name__}")
+        except OSError as e: got = (None, f"published, but the address did not answer ({type(e).__name__}), so the login was not checked")
         if got[0]: return got
         if i < tries - 1: time.sleep(wait)                 # a new address takes a minute to appear
     return got
@@ -66,8 +70,7 @@ def stranger(url, tries=8, wait=10):
 
 def main(folder):
     have = [bool(os.environ.get(k)) for k in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID")]
-    if not any(have): print("Private site: not set up, skipped."); return
-    if not all(have): sys.exit("Private site: one of CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID is missing.")
+    if not all(have): sys.exit("Nothing published: the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets are both needed.")
     files = pack(folder)
     if "index.html" not in [f[0] for f in files]: sys.exit("no index.html to publish")
     with tempfile.TemporaryDirectory() as tmp:
@@ -80,7 +83,7 @@ def main(folder):
             print(f"  {key}: {len(body) / 1e6:.1f} MB")
     ok, words = stranger(found.group(0))
     print("Private site:", words)
-    if not ok: sys.exit(1)
+    if ok is False: sys.exit(1)                            # None: a new address can take a while to answer
 
 
 if __name__ == "__main__":

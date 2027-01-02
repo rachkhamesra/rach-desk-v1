@@ -35,8 +35,21 @@ def test_an_open_page_fails_the_check():
     assert not P.verdict(200)[0] and not P.verdict(302, "https://elsewhere.com")[0] and not P.verdict(404)[0]
 
 
-def test_skips_without_secrets_and_stops_on_half(monkeypatch, capsys):
+def test_missing_secrets_fail_the_run(monkeypatch):
     for k in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"): monkeypatch.delenv(k, raising=False)
-    P.main("nowhere"); assert "skipped" in capsys.readouterr().out
+    with pytest.raises(SystemExit): P.main("nowhere")
     monkeypatch.setenv("CLOUDFLARE_ACCOUNT_ID", "x")
     with pytest.raises(SystemExit): P.main("nowhere")
+
+
+def test_a_failed_command_is_tried_again(monkeypatch):
+    codes = [1, 1, 0]; R = lambda c: type("R", (), {"returncode": c, "stdout": "ok", "stderr": ""})()
+    monkeypatch.setattr(P.subprocess, "run", lambda *a, **k: R(codes.pop(0)))
+    assert P.run("x", wait=0) == "ok" and codes == []
+    codes = [1, 1, 1]
+    with pytest.raises(SystemExit): P.run("x", wait=0)
+
+
+def test_nothing_is_published_to_github_pages():
+    y = (ROOT / ".github/workflows/daily.yml").read_text()
+    assert "deploy-pages" not in y and "upload-pages-artifact" not in y and "private_site/publish.py" in y

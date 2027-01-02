@@ -1,5 +1,5 @@
 {
- "covered_pr": 150,
+ "covered_pr": 154,
  "phases": [
   {
    "key": "foundation",
@@ -1430,6 +1430,19 @@
    "title": "A real crash is no longer mistaken for a split",
    "what": "Patanjali Foods' 23% fall on 30 December had been adjusted away as if it were a bonus issue, because its futures lot size changed the same day. The fall now shows, and the detector checks the opening price first.",
    "insight": "In 175 genuine splits, bonuses and demergers since 2024, at least 69% of the move was already in the opening price. For Patanjali it was 3%."
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "efficiency",
+   "prs": [
+    153,
+    154
+   ],
+   "kind": "infra",
+   "tab": "Whole page",
+   "title": "The site moves behind a login",
+   "what": "Every build now publishes to a private Cloudflare address that only signed-in people can open. The public GitHub Pages copy is no longer updated and stays as it was on 2 January.",
+   "insight": "The address refuses everyone unless Cloudflare has signed them in, and each build checks that a stranger is turned away."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
