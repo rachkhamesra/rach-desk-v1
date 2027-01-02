@@ -1,5 +1,5 @@
 {
- "covered_pr": 155,
+ "covered_pr": 156,
  "phases": [
   {
    "key": "foundation",
@@ -1455,6 +1455,30 @@
    "title": "Monthly business updates from 23 companies",
    "what": "A new tab charts what 23 companies file every month, from January 2026: orders, vehicles, coal, steel, power, cargo, passengers and premiums. It keeps 142 dated quotes from management, each linked to its filing.",
    "insight": "For Angel One it estimates quarterly revenue (past misses averaged 2.4%) and EBITDA margin (3.8 points, over only four quarters). Six other companies get a revenue estimate; the rest show none, because volume alone did not explain their revenue well enough or there was too little history."
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "efficiency",
+   "prs": [
+    156
+   ],
+   "kind": "added",
+   "tab": "Monthly",
+   "title": "Pre-quarter updates from 30 companies",
+   "what": "A separate view shows what 16 banks, 3 lenders, 3 jewellers, 4 retailers and 4 staples companies file before their results, for every quarter from December 2025, read from 122 filings. Growth that companies give only in words is kept in their words and shaded.",
+   "insight": "The RBI’s one-off FCNR(B) window flattered September 2026: without it, Kotak’s deposit growth falls from 23% to 13% and IndusInd’s from 10% to 1.5%."
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "efficiency",
+   "prs": [
+    156
+   ],
+   "kind": "removed",
+   "tab": "Monthly",
+   "title": "Revenue estimates for vehicle makers and miners",
+   "what": "Estimates now cover only Angel One and IEX. The estimate columns for every other company are gone.",
+   "insight": "Only those two earn a fee on each order or unit, so volume leads directly to revenue. For the others, price and mix get in the way."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"

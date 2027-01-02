@@ -5,7 +5,7 @@ import technicals
 import intel
 import theme, keyboard
 import sectors as sectors_mod
-import exhaustion, monthly, sectors_tab
+import exhaustion, monthly, prequarter, sectors_tab
 import readout as readout_mod
 import html, json, re
 import numpy as np, pandas as pd
@@ -2202,8 +2202,8 @@ def render(M, asof_text):
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
     foot = off_note + f'<footer>{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE and BSE delivery. Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
-    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS + exhaustion.CSS + monthly.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
-            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M) + exhaustion.data_script(M) + monthly.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS + exhaustion.JS + monthly.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
+    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS + exhaustion.CSS + monthly.CSS + prequarter.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
+            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M) + exhaustion.data_script(M) + monthly.data_script(M) + prequarter.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS + exhaustion.JS + monthly.JS + prequarter.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
 
 
 HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
