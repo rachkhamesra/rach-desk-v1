@@ -39,11 +39,15 @@ def test_a_missing_month_is_assumed_to_grow_like_the_filed_ones_and_is_named():
     total, assumed = monthly.projected(s, "Q3FY27"); assert total == pytest.approx(330) and assumed == ["2026-12"]
 
 
-def test_a_company_whose_volumes_do_not_explain_revenue_gets_no_estimate():
-    d = {c["sym"]: c for c in monthly.load()["companies"]}
-    assert d["TVSMOTOR"]["est"]["ok"] and d["TVSMOTOR"]["est"]["est"] > 0
-    for k in ("M&M", "NMDC", "COALINDIA"): assert not d[k]["est"]["ok"] and "est" not in d[k]["est"] and d[k]["est"]["why"]
-    assert "est" not in d["TMPV"]                                # most of its revenue is Jaguar Land Rover
+def test_only_angel_one_and_iex_get_a_revenue_estimate(raw):
+    d = monthly.load(); est = {c["sym"] for c in d["companies"] if "est" in c}
+    assert est == {"IEX"} and d["angel"] and {c["sym"] for c in raw["companies"] if c.get("rev")} == {"IEX"}
+    e = next(c for c in d["companies"] if c["sym"] == "IEX")["est"]; assert len(e["tests"]) >= monthly.MIN_TESTS and e["miss"] < e["naive"] / 2
+
+
+def test_an_estimate_that_missed_badly_before_is_not_shown():
+    s = {f"{y}-{m:02d}": [100, None, None] for y in (2025, 2026) for m in range(1, 13)}; rev = {q: v for q, v in zip(("Q4FY25", "Q1FY26", "Q2FY26", "Q3FY26", "Q4FY26", "Q1FY27", "Q2FY27"), (100, 160, 90, 170, 80, 150, 95))}
+    e = monthly.revenue_estimate(s, rev, "Q3FY27"); assert not e["ok"] and "est" not in e and "missed by" in e["why"]
 
 
 def test_angels_past_estimates_use_only_earlier_quarters(raw):

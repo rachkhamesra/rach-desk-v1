@@ -7,10 +7,13 @@ import html, json, os, re
 
 import numpy as np
 
+import prequarter
+
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "monthly", "data.json")
 MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 START = "2026-01"                          # the series shown; an earlier month in the file only completes a quarter
 LEVEL = {("FINOPB", "dep")}                # a balance, so a quarter is its latest month, not a sum
+DIRECT = {"IEX"}                           # revenue is a fee on each unit, so volume gives revenue; Angel One has its own sum below. No other company gets an estimate
 MAX_MISS, MIN_TESTS = 4.0, 5               # a revenue estimate is shown only when past ones missed by 4% or less on average, over at least five quarters, and by under half of what repeating the last quarter did
 QUOTE_MAX = 420
 
@@ -133,7 +136,7 @@ def load(path=PATH):
         d = {k: c[k] for k in ("sym", "name", "sector", "head", "notes", "say", "filings")}
         d["metrics"] = [dict(m, months={k: v for k, v in m["months"].items() if k >= START}) for m in c["metrics"]]
         d["last"] = max(s); d["qtd"] = so_far(s, q, (c["sym"], c["head"]) in LEVEL)
-        if c.get("rev"): d["est"] = revenue_estimate(s, c["rev"], q)
+        if c["sym"] in DIRECT and c.get("rev"): d["est"] = revenue_estimate(s, c["rev"], q)
         out.append(d)
     a = next((c for c in D["companies"] if c["sym"] == "ANGELONE"), None)
     return dict(asof=D["asof"], latest=latest, quarter=q, companies=out, angel=angel_estimate(a, D["angel"], q) if a and D.get("angel") else None)
@@ -150,13 +153,13 @@ def tab(M, subtabs):
     n = len(d["companies"]); y, m = d["latest"].split("-")
     opts = "".join(f'<option value="{html.escape(c["sym"])}">{html.escape(c["name"])}</option>' for c in sorted(d["companies"], key=lambda c: c["name"]))
     return (head + f'<div class="subl">{n} companies that report business numbers every month, since January 2026 · latest month {MON[int(m) - 1]} {y}</div>'
-            + subtabs([("mu-all", "ALL COMPANIES"), ("mu-one", "ONE COMPANY"), ("mu-qtr", "THIS QUARTER")])
+            + subtabs([("mu-all", "ALL COMPANIES"), ("mu-one", "ONE COMPANY"), ("mu-qtr", "THIS QUARTER"), ("mu-pre", "PRE-QUARTER")])
             + '<div class="subview" data-sub="mu-all"><div class="fobar"><div class="urgrp" id="mu-chips"></div></div><div id="mu-table"></div><h3 class="fuh">What they said last</h3><div id="mu-said"></div></div>'
             + f'<div class="subview" data-sub="mu-one" hidden><div class="hctl"><label>Company <select id="mu-pick">{opts}</select></label><span id="mu-key" class="ylegendrow"></span></div><div id="mu-co"></div></div>'
-            + '<div class="subview" data-sub="mu-qtr" hidden><div id="mu-angel"></div><h3 class="fuh">Every company, quarter so far</h3><div id="mu-qtd"></div></div>'
-            + '<details class="callblock"><summary>WHERE THIS COMES FROM</summary><ul><li>Each company’s own monthly filing with the exchanges, read by hand from the PDF; every month links to it. Figures are provisional and unaudited.</li>'
+            + '<div class="subview" data-sub="mu-qtr" hidden><div id="mu-angel"></div><div id="mu-iex"></div><h3 class="fuh">Every company, quarter so far</h3><div id="mu-qtd"></div></div>' + prequarter.view(M)
+            + '<details class="callblock"><summary>WHERE THE MONTHLY NUMBERS COME FROM</summary><ul><li>Each company’s own monthly filing with the exchanges, read by hand from the PDF; every month links to it. Figures are provisional and unaudited.</li>'
               '<li>A month a company did not file is left blank. Growth is on the same month a year earlier, as restated in the latest filing.</li><li>Quotes are word for word. Companies that file only a table (Maruti, NMDC, Bajaj Auto, Ashok Leyland, Bajaj Finserv, Bharat Coking Coal) have none.</li>'
-              '<li>Estimates are arithmetic on past quarters, not forecasts by the companies. Not investment advice.</li></ul></details>')
+              '<li>Revenue is estimated only for Angel One and IEX, which earn a fee on each order or unit. Estimates are arithmetic on past quarters, not forecasts by the companies. Not investment advice.</li></ul></details>')
 
 
 CSS = """
@@ -194,14 +197,15 @@ JS = r"""
   const fil=Object.keys(c.filings).sort().reverse();$('mu-co').innerHTML=`<div class="mugrid">${c.metrics.map((x,i)=>{const k=Object.keys(x.months).sort().pop(),r=x.months[k];return `<div class="mubox"><div class="muh"><b>${escH(x.label)}</b><span class="mut">${ml(k)}</span></div><div class="mun">${short(r[0],x)}${short(r[0],x).endsWith('lakh')?'':`<small class="mut">${escH(unit(x))}</small>`}<span>${chg(x,r)}</span></div><div class="ycbox" style="min-height:0" id="mu-c${i}"></div></div>`}).join('')}</div>${c.notes.map(n=>`<p class="munote">${escH(n)}</p>`).join('')}
    <h3 class="fuh">What management said</h3>${c.say.length?'<ul class="musay">'+[...new Set(c.say.map(s=>s[0]))].map(m=>{const s=c.say.filter(x=>x[0]===m);return `<li><div><b>${ml(m)}</b><br><a href="${escH(s[0][2])}" target="_blank" rel="noopener">Filing ↗</a></div><div>${s.map(x=>'“'+escH(x[1])+'”').join('<br>')}</div></li>`}).join('')+'</ul>':'<p class="munote">This company files only its numbers, without comments.</p>'}
    <h3 class="fuh">Filings</h3><div class="mufil">${fil.map(m=>c.filings[m].map(f=>`<a href="${escH(f[1])}" target="_blank" rel="noopener">${ml(m)} ↗</a>`).join('')).join('')}</div>`;c.metrics.forEach((x,i)=>chart($('mu-c'+i),x))}
- function qtr(){const A=MU.angel,cr=v=>'₹'+Number(v).toLocaleString('en-IN')+' cr',names=a=>a.map(m=>MN[+m.slice(5)-1]).join(', ');
+ function qtr(){const A=MU.angel,xw=e=>Math.max(...e.tests.map(t=>Math.abs(t.miss))),cr=v=>'₹'+Number(v).toLocaleString('en-IN')+' cr',names=a=>a.map(m=>MN[+m.slice(5)-1]).join(', ');
   if(A&&A.est){const e=A.est,tile=(a,b,c,d)=>`<div class="alttile"><div class="mut">${a}</div><b>${b}</b><div>${c}</div><div class="mut">${d}</div></div>`,avg=k=>(A.tests.reduce((s,t)=>s+Math.abs(t[k]),0)/A.tests.length).toFixed(1),L=A.quarters[A.quarters.length-1];
    $('mu-angel').innerHTML=`<h3 class="fuh">Angel One, ${A.q}: what the monthly numbers point to</h3><div class="alttiles">${tile('Revenue, estimate','about '+cr(e.rev),`${cr(e.lo)} to ${cr(e.hi)}`,`${L.q} was ${cr(L.rev)}`)}${tile('EBITDA margin, estimate',`about ${e.margin.toFixed(0)}%`,`${e.mlo}% to ${e.mhi}%`,`${L.q} was ${L.margin}%`)}${tile('Orders',e.orders+' mn','for the full quarter',A.assumed.length?names(A.months)+' filed; '+names(A.assumed)+' assumed at their average':'all three months filed')}${tile('Client funding book','₹'+e.book+' bn','average',A.assumed.length?names(A.months)+' filed':'all three months filed')}</div>
    <p class="munote">Revenue follows orders and the funding book closely: past estimates missed by ${avg('rev_miss')}% on average. The margin is much looser, because it depends on how much is spent on winning clients, which the monthly filing does not show. It missed by ${avg('margin_miss')} points on average, against ${avg('same')} for simply repeating the last quarter, over only ${A.tests.length} quarters. Treat the range, not the middle, as the answer.</p>
    ${tbl('<th class="l">QUARTER</th><th>REVENUE, ESTIMATE</th><th>ACTUAL</th><th>MISS</th><th>EBITDA MARGIN, ESTIMATE</th><th>ACTUAL</th><th>MISS, POINTS</th>',[...A.tests].reverse().map(t=>`<tr><td class="l">${t.q}</td><td>${cr(t.rev)}</td><td>${cr(t.rev_act)}</td><td>${t.rev_miss>0?'+':'−'}${Math.abs(t.rev_miss).toFixed(1)}%</td><td>${t.margin.toFixed(1)}%</td><td>${t.margin_act.toFixed(1)}%</td><td>${t.margin_miss>0?'+':'−'}${Math.abs(t.margin_miss).toFixed(1)}</td></tr>`).join(''))}
    <details class="callblock"><summary>HOW IT IS WORKED OUT</summary><p class="munote">Revenue is a straight-line fit of reported revenue on the quarter’s orders and average funding book. EBITDA is that revenue less the average operating cost of the last four quarters (${cr(A.cost)}). Each past quarter above was estimated using only the quarters before it. The ranges use the widest past miss. June quarters have cost more in both years on record.</p></details>`}
-  const L=[...MU.companies].sort((a,b)=>(!!(b.est&&b.est.ok)-!!(a.est&&a.est.ok))||((b.qtd&&b.qtd.yoy!=null?b.qtd.yoy:-1e9)-(a.qtd&&a.qtd.yoy!=null?a.qtd.yoy:-1e9)));
-  $('mu-qtd').innerHTML=tbl('<th class="l">COMPANY</th><th class="l">MONTHS FILED</th><th>'+MU.quarter+' SO FAR</th><th>ON A YEAR EARLIER</th><th>REVENUE, ESTIMATE</th><th class="l">HOW GOOD IS THE ESTIMATE</th>',L.map(c=>{const x=head(c),q=c.qtd,e=c.est,an=c.sym==='ANGELONE'&&A&&A.est;return `<tr><td class="l">${name(c)}<div class="mut">${escH(x.label)}</div></td><td class="l">${q?names(q.months):'<span class="mut">none yet</span>'}</td><td>${q?short(q.now,x)+(short(q.now,x).endsWith('lakh')?'':escH(unit(x))):'–'}</td><td>${q?pct(q.yoy):'–'}</td><td>${an?'<b>'+cr(A.est.rev)+'</b>':e&&e.ok?'<b>'+cr(e.est)+'</b>':'<span class="mut">–</span>'}</td><td class="l muwrap mut">${an?'See above':e&&e.ok?`Missed by ${e.miss}% on average over ${e.tests.length} quarters`+(e.assumed.length?`; ${names(e.assumed)} assumed`:''):e?'Not shown: '+escH(e.why):'Not attempted'}</td></tr>`}).join(''))+'<p class="munote">The estimate is the last reported quarter’s revenue per unit times this quarter’s volume. It is shown only where the same sum missed by 4% or less on average before, and by under half of what repeating the last quarter would have.</p>'}
+  const X=MU.companies.find(c=>c.est&&c.est.ok),xe=X&&X.est;$('mu-iex').innerHTML=xe?`<h3 class="fuh">${escH(X.name)}, ${MU.quarter}: what the monthly numbers point to</h3><div class="alttiles"><div class="alttile"><div class="mut">Revenue, estimate</div><b>about ${cr(xe.est)}</b><div>${cr(Math.round(xe.est*(1-xw(xe)/100)))} to ${cr(Math.round(xe.est*(1+xw(xe)/100)))}</div><div class="mut">${xe.tests[xe.tests.length-1].q} was ${cr(xe.tests[xe.tests.length-1].actual)}</div></div><div class="alttile"><div class="mut">Past estimates missed by</div><b>${xe.miss}%</b><div>on average, ${xe.tests.length} quarters</div><div class="mut">repeating the last quarter: ${xe.naive}%</div></div></div><p class="munote">The exchange earns a fee on each unit traded, so this is last quarter’s revenue per unit times this quarter’s volume${xe.assumed.length?`, with ${names(xe.assumed)} assumed to grow like the months filed`:''}. The range uses the widest past miss. The next quarter’s fees may differ.</p>`:'';
+  const L=[...MU.companies].sort((a,b)=>(b.qtd&&b.qtd.yoy!=null?b.qtd.yoy:-1e9)-(a.qtd&&a.qtd.yoy!=null?a.qtd.yoy:-1e9));
+  $('mu-qtd').innerHTML=tbl('<th class="l">COMPANY</th><th class="l">MONTHS FILED</th><th>'+MU.quarter+' SO FAR</th><th>ON A YEAR EARLIER</th>',L.map(c=>{const x=head(c),q=c.qtd;return `<tr><td class="l">${name(c)}<div class="mut">${escH(x.label)}</div></td><td class="l">${q?names(q.months):'<span class="mut">none yet</span>'}</td><td>${q?short(q.now,x)+(short(q.now,x).endsWith('lakh')?'':escH(unit(x))):'–'}</td><td>${q?pct(q.yoy):'–'}</td></tr>`}).join(''))}
  function drawMU(){const el=$('monthly-data');if(!MU){if(!el)return;MU=JSON.parse(el.textContent)}const v=[...document.querySelectorAll('#p-monthly > .subview')].find(x=>!x.hidden),k=v&&v.dataset.sub;k==='mu-one'?one():k==='mu-qtr'?qtr():all()}
  document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.tab[data-t="monthly"],#p-monthly .subtab,[data-musec],[data-mu]');if(!t)return;if(t.dataset.musec){sector=t.dataset.musec;all();return}if(t.dataset.mu){co=t.dataset.mu;document.querySelector('#p-monthly .subtab[data-sub="mu-one"]').click();window.scrollTo(0,0);return}setTimeout(drawMU)});
  document.addEventListener('change',e=>{if(e.target.id==='mu-pick'){co=e.target.value;one()}});window.addEventListener('resize',()=>{const p=$('p-monthly');if(p&&!p.hidden&&MU)drawMU()})})();
