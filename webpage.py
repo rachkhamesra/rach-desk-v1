@@ -2178,6 +2178,12 @@ def tab_calls(M):
     return tab_call_library(M)                                # Upcoming Results now lives under Catalysts
 
 
+def more_span(i, n, first=5):
+    """On a phone the tabs after the first five open three to a row above the main row; a short last row is stretched to fill its width."""
+    if i < first: return ""
+    short = (n - first) % 3; return f' style="--span:{24 // short if short and i >= n - short else 8}"'
+
+
 def render(M, asof_text):
     M["hist_label"] = f"{max(1, round(M['N'] / 252))}Y"
     sj = stocks_json(M); sj["today"] = today_data(M); sj["water"] = M.get("water"); sj["air"] = M.get("airlines")
@@ -2193,7 +2199,7 @@ def render(M, asof_text):
                   ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("monthly", "MONTHLY", lambda: monthly.tab(M, _subtabs)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
-    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}>{tab_icon(k)}<span>{lbl.replace(" TRACKER", "<em> TRACKER</em>")}</span></button>' for i, (k, lbl, _) in enumerate(panels)) + f'<button type="button" id="moretabs" aria-expanded="false">{tab_icon("more")}<span>MORE</span></button>'
+    nav = "".join(f'<button class="tab{" on" if i == 0 else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}{more_span(i, len(panels))}>{tab_icon(k)}<span>{lbl.replace(" TRACKER", "<em> TRACKER</em>")}</span></button>' for i, (k, lbl, _) in enumerate(panels)) + f'<button type="button" id="moretabs" aria-expanded="false">{tab_icon("more")}<span>MORE</span></button>'
     LAZY_PANELS = ("patterns", "calls", "high52", "exchange", "timeline", "catalysts")          # held as inert text until their tab is first opened: most of the page's HTML, none of it in the DOM at start
     lazy = lazy_panel
     body = "".join(f'<section class="panel" id="p-{k}"{"" if i == 0 else " hidden"}{" data-lazy=\"1\"" if k in LAZY_PANELS and i else ""}>{lazy(k, tuck(h)) if k in LAZY_PANELS and i else tuck(h)}</section>' for i, (k, _, h) in enumerate(panels))
@@ -2370,8 +2376,8 @@ table{font-size:12.5px}th{font:600 10.5px var(--sans);letter-spacing:.05em;borde
 @media(max-width:700px){
 .exmain .ch{flex-wrap:wrap;gap:8px 14px}.exmain .ch>span:last-child{flex:0 0 auto;font-size:11.5px}
 body{padding-bottom:62px}nav.tabs em{display:none}nav.tabs{align-items:stretch;position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;height:auto;display:grid;grid-template-columns:repeat(24,1fr);gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line2);border-bottom:0;background:var(--panel);overflow:visible}
-nav.tabs .tab,#moretabs{grid-column:span 4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;min-width:0;font:600 9.5px var(--sans);letter-spacing:.02em;color:var(--mut);background:none;border:0;cursor:pointer;border-radius:4px}.tico{display:block;width:21px;height:21px}nav.tabs .tab.on{background:none;color:var(--ac)}
-nav.tabs .tab:nth-of-type(n+6){display:none}nav.tabs.open .tab:nth-of-type(n+6){display:flex;grid-column:span 6;order:-1;padding:11px 0;margin-bottom:4px;background:var(--raise);border-radius:0}nav.tabs:has(.tab.on:nth-of-type(n+6)) #moretabs,nav.tabs.open #moretabs{color:var(--ac)}
+nav.tabs .tab,#moretabs{grid-row:20;grid-column:span 4;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 5px;min-width:0;font:600 min(9.5px,2.4vw) var(--sans);letter-spacing:.02em;color:var(--mut);background:none;border:0;cursor:pointer;border-radius:4px}.tico{display:block;width:21px;height:21px}nav.tabs .tab.on{background:none;color:var(--ac)}
+nav.tabs .tab:nth-of-type(n+6){display:none}nav.tabs.open .tab:nth-of-type(n+6){display:flex;grid-row:auto;grid-column:span var(--span,8);order:-1;padding:11px 0;background:var(--raise);border-radius:0}nav.tabs:has(.tab.on:nth-of-type(n+6)) #moretabs,nav.tabs.open #moretabs{color:var(--ac)}
 .today .tdjump{display:none}.today.folds .tdsec{padding:0;border-top:1px solid var(--line);scroll-margin-top:8px}.today.folds .tdsec:last-of-type{border-bottom:1px solid var(--line)}.today.folds .tdsech{margin:0;gap:0 12px}.today.folds .tdsech h2{flex:1 0 100%}.tdfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:0;background:none;border:0;color:var(--ink);font:700 16.5px var(--sans);text-align:left;cursor:pointer}.tdfold:after{content:"";width:8px;height:8px;margin-right:5px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}.tdsec.open .tdfold:after{transform:rotate(-135deg) translate(-2px,-2px)}.today.folds .tdsec:not(.open)>*:not(.tdsech),.today.folds .tdsec:not(.open) .tdsech>*:not(h2){display:none!important}.today.folds .tdsec.open{padding-bottom:20px}.today.folds .tdsec.open .tdsech{margin-bottom:12px}
 }
 """
