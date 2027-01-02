@@ -5,7 +5,7 @@ import technicals
 import intel
 import theme, keyboard
 import sectors as sectors_mod
-import exhaustion, sectors_tab
+import exhaustion, monthly, sectors_tab
 import readout as readout_mod
 import html, json, re
 import numpy as np, pandas as pd
@@ -1250,7 +1250,7 @@ def fl_detail(r, kind, unit):
 
 
 TAB_ICONS = dict(sectors="M3 3h10v10H3zM16 3h5v7h-5zM16 13h5v8h-5zM3 16h10v5H3z", today="M4 11 12 4l8 7v9h-5v-6H9v6H4z", stocks="M4 20V10M10 20V4M16 20v-8M21 20H3", high52="M4 17l6-6 4 4 7-8M15 7h6v6", patterns="M3 18 9 8l5 6 7-10M3 21h18", cash="M12 4v10M8 10l4 4 4-4M4 20h16", exchange="M4 8h14l-3-3M20 16H6l3 3",
-                 alt="M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", catalysts="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4", more="M5 12h.01M12 12h.01M19 12h.01")
+                 alt="M12 3v2M12 19v2M3 12h2M19 12h2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z", monthly="M4 5h16v15H4zM4 9h16M8 16v-3M12 16v-5M16 16v-2", catalysts="M5 6h14v14H5zM5 10h14M9 3v4M15 3v4", more="M5 12h.01M12 12h.01M19 12h.01")
 
 
 def tab_icon(k):
@@ -2190,7 +2190,7 @@ def render(M, asof_text):
                   ("signals", "SIGNAL CONFLUENCE", lambda: views(tab_signal_confluence)), ("patterns", "TECHNICALS", lambda: tab_patterns(M)),
                   ("cash", "ACCUMULATION", lambda: tab_cash_accumulation(M)), ("calls", "CALL LIBRARY", lambda: tab_calls(M)),
                   ("exchange", "EXCHANGE TRACKER", lambda: tab_exchange(M)), ("credit", "PEER RADAR", lambda: tab_credit(M)),
-                  ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
+                  ("alt", "ALTERNATIVES", lambda: tab_alt_data(M)), ("monthly", "MONTHLY", lambda: monthly.tab(M, _subtabs)), ("catalysts", "CATALYSTS", lambda: tab_catalysts(M)), ("timeline", "TIMELINE", lambda: tab_timeline(M))]
     M["_ntabs"] = len([c for c in candidates if c[0] not in archived])
     panels = [(k, lbl, build()) for k, lbl, build in candidates if k not in archived]
     nav = "".join(f'<button class="tab{" on" if i == 0 else ""}" data-t="{k}"{" title=\"Experimental\"" if k == "alt" else ""}>{tab_icon(k)}<span>{lbl.replace(" TRACKER", "<em> TRACKER</em>")}</span></button>' for i, (k, lbl, _) in enumerate(panels)) + f'<button type="button" id="moretabs" aria-expanded="false">{tab_icon("more")}<span>MORE</span></button>'
@@ -2202,8 +2202,8 @@ def render(M, asof_text):
     off = [names[k] for k in ("calls", "credit", "timeline", "signals") if k in archived and k in names]
     off_note = (f'<div class="offtabs"><b>SWITCHED-OFF TABS</b> {" · ".join(o.title() for o in off)}. These tabs can be enabled if needed.</div>' if off else "")
     foot = off_note + f'<footer>{M["N"]} sessions since {M["dates"][0]:%d %b %Y} · top 1,000 NSE shares · NSE and BSE delivery. Splits, bonuses and demergers are detected and adjusted automatically (prices, averages and delivered shares are all on today\'s share basis). Delivery % is shown for reference and never used to rank.</footer>'
-    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS + exhaustion.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
-            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M) + exhaustion.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS + exhaustion.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
+    return (HTML.replace("%%THEME%%", theme.HEAD_JS).replace("%%CSS%%", theme.css() + CSS + keyboard.CSS + sectors_tab.CSS + exhaustion.CSS + monthly.CSS).replace("%%HEAD%%", head).replace("%%NAV%%", nav).replace("%%BODY%%", body + foot)
+            .replace("%%DATA%%", data.replace("</", "<\\/")).replace("%%SECDATA%%", sectors_tab.data_script(M) + exhaustion.data_script(M) + monthly.data_script(M)).replace("%%JS%%", JS + keyboard.JS + sectors_tab.JS + exhaustion.JS + monthly.JS).replace("%%TITLE%%", f"The Daily Tape · {M['dates'][-1]:%d %b %Y}"))
 
 
 HTML = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

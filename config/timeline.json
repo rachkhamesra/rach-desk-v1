@@ -1,5 +1,5 @@
 {
- "covered_pr": 154,
+ "covered_pr": 155,
  "phases": [
   {
    "key": "foundation",
@@ -1443,6 +1443,18 @@
    "title": "The site moves behind a login",
    "what": "Every build now publishes to a private Cloudflare address that only signed-in people can open. The public GitHub Pages copy is no longer updated and stays as it was on 2 January.",
    "insight": "The address refuses everyone unless Cloudflare has signed them in, and each build checks that a stranger is turned away."
+  },
+  {
+   "date": "2027-01-02",
+   "phase": "efficiency",
+   "prs": [
+    155
+   ],
+   "kind": "added",
+   "tab": "Monthly",
+   "title": "Monthly business updates from 23 companies",
+   "what": "A new tab charts what 23 companies file every month, from January 2026: orders, vehicles, coal, steel, power, cargo, passengers and premiums. It keeps 142 dated quotes from management, each linked to its filing.",
+   "insight": "For Angel One it estimates quarterly revenue (past misses averaged 2.4%) and EBITDA margin (3.8 points, over only four quarters). Six other companies get a revenue estimate; the rest show none, because volume alone did not explain their revenue well enough or there was too little history."
   }
  ],
  "repo": "rachkhamesra/rach-desk-v1"
